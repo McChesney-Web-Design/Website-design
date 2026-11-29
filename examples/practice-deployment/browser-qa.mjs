@@ -27,9 +27,9 @@ try {
   await page.goto(url);
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").textContent(),"Skip to content");
-  await page.getByRole("link",{name:"Services"}).click();
+  await page.getByRole("link",{name:"Services",exact:true}).click();
   assert.match(page.url(),/services\/$/);
-  await page.getByRole("link",{name:"Contact"}).click();
+  await page.getByRole("link",{name:"Contact",exact:true}).click();
   await page.getByLabel("Name",{exact:true}).fill("Synthetic Test");
   await page.getByLabel("Email",{exact:true}).fill("test@example.com");
   await page.getByLabel("Project description").fill("Practice only.");
