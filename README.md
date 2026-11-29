@@ -10,6 +10,8 @@ Local setup: Python 3.10+, Git, Node.js LTS and a browser. Run `python3 scripts/
 ## URL-to-redesign (new)
 Use `$redesign-website https://example.com` or simply "Redesign this website for a sales pitch: [URL]." Default: evidence-backed audit, a complete multi-page preview for ordinary small business sites, before/after comparison, QA report and outreach draft. Larger sites receive an explicit scope and coverage ledger, never a false claim of full migration. `$build-website-demo` remains the fast homepage-only alternative. Stardust's `uplift` is optional for multiple homepage directions; its extract/direct/prototype/migrate path is the preferred full-site pattern. Node 22+, Playwright Chromium and the vendored impeccable skill are required for the Stardust browser workflow. Never publish an unofficial demo without approval.
 
+**Static demo quality gate:** `python3 scripts/check_static_demo.py <build-dir> --json` verifies every generated HTML route (including directory-index links, cross-page anchors, assets, metadata and fail-closed demo forms). Run `python3 -m unittest discover -s tests -p 'test_*.py'` for its synthetic regression tests. Pair this gate with the vendored site auditor, current browser checks, responsive screenshots and verified private access; it does not certify WCAG, measure Lighthouse or test production security.
+
 ## Layout
 - AGENTS.md: routing and operating rules
 - .agents/skills/: original orchestration skills and vendored upstream skills
