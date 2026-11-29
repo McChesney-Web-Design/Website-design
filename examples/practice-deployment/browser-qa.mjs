@@ -6,7 +6,8 @@ const url = process.argv[2] || "http://127.0.0.1:8765";
 assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
 const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
 try {
-  const page = await browser.newPage();
+  const context = await browser.newContext();
+  const page = await context.newPage();
   const errors = [];
   page.on("pageerror", e=>errors.push(e.message));
   let checks = 0;
