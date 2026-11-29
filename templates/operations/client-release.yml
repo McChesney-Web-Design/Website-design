@@ -45,6 +45,8 @@ jobs:
           npm run build
           npm test
           python3 operations/static_qa.py dist
+          npm run test:performance
+          npm audit --audit-level=high
           python3 operations/ops.py --registry config/client.json deploy-plan "$CLIENT_ID" . dist "$APPROVED_COMMIT" > /tmp/client-plan.json
           python3 -c 'import json,os; assert json.load(open("/tmp/client-plan.json"))["build_sha256"] == os.environ["APPROVED_BUILD_SHA"]'
       - name: Deploy approved build

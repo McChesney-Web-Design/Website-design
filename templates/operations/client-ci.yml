@@ -22,5 +22,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: python3 operations/static_qa.py dist
+      - run: npm run test:performance
+      - run: npm audit --audit-level=high
       # Run client-specific Playwright + axe tests in npm test; never expose production keys.
       # Review local/client-authorized Access-protected preview. No external preview deploy here.

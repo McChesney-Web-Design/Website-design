@@ -14,6 +14,8 @@ import ops
 import release
 import static_qa
 import render
+import inspect_infrastructure
+import provision
 
 REGISTRY = ops.read(ROOT / "templates/operations/client-registry.example.json")
 CLIENT = REGISTRY["clients"][0]
@@ -230,6 +232,42 @@ class OperationsTest(unittest.TestCase):
         self.assertNotIn("<script>mock", page)
         self.assertIn("&lt;script&gt;",page)
         self.assertIn("Unavailable",render.markdown(ops.report(CLIENT,{},[],"2026-11")))
+
+    def test_public_intake_is_dry_run_and_bounded(self):
+        with patch("inspect_infrastructure.dns_answer") as dns, patch("inspect_infrastructure.homepage") as home:
+            result = inspect_infrastructure.inspect("practice.example")
+        self.assertEqual(result["mode"],"dry-run")
+        self.assertEqual(len(result["requested_queries"]),9)
+        self.assertTrue(all(q["name"] in ("practice.example","www.practice.example","_dmarc.practice.example") for q in result["requested_queries"]))
+        dns.assert_not_called(); home.assert_not_called()
+
+    def test_public_intake_masks_nonmail_txt(self):
+        data = {"Status":0,"Answer":[{"name":"practice.example.","type":16,"TTL":300,"data":"verification=example"},
+                                   {"name":"practice.example.","type":16,"TTL":300,"data":"v=spf1 -all"}]}
+        with patch("inspect_infrastructure.urlopen") as url:
+            url.return_value.__enter__.return_value.read.return_value = json.dumps(data).encode()
+            result = inspect_infrastructure.dns_answer("practice.example","TXT")
+        self.assertNotIn("verification=example",json.dumps(result))
+        self.assertIn("v=spf1",json.dumps(result))
+
+    def test_provisioning_target_auth_and_mock_response(self):
+        c = copy.deepcopy(CLIENT); c["hosting"]["kind"]="pages"; c["status"]="onboarding"
+        plan = provision.plan(c)
+        approval = {"approved":True,"approved_by":"Fictional","plan_sha256":ops.digest(plan),
+                    "expires_at":(ops.now()+dt.timedelta(hours=1)).isoformat()}
+        with patch("provision.urlopen") as url:
+            with self.assertRaises(ops.OpsError):
+                provision.create(c,plan,approval,None,None)
+            url.assert_not_called()
+            result = {"success":True,"result":{"id":"mock","name":c["hosting"]["project"],"production_branch":"main"}}
+            url.return_value.__enter__.return_value.read.return_value = json.dumps(result)
+            created = provision.create(c,plan,approval,"mock",c["hosting"]["account"])
+        self.assertTrue(created["created"])
+        self.assertFalse(created["deployed"])
+
+    def test_provisioning_rejects_active_or_worker(self):
+        with self.assertRaises(ops.OpsError):
+            provision.plan(CLIENT)
 
     def test_offline_build_bad_link_blocks(self):
         with tempfile.TemporaryDirectory() as tmp:

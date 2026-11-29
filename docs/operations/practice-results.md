@@ -12,7 +12,7 @@ Agency main baseline commit 01aeabda04872bd70e068d4011c118043e3cae84. Existing c
 |---|---|
 | Original skills, importer syntax, original redesign validator | Passed at baseline |
 | Seven new operations skill entry points | Passed existing official quick validator |
-| Python operations unit tests | 24/24 passed locally: client isolation, configuration, approvals, missing credentials, DNS preservation, failed provider/CLI release, monitoring, backup, allowance and report |
+| Python operations unit tests | 28/28 passed locally: client isolation, configuration, approvals, missing credentials, DNS preservation, bounded public inspection, mocked empty-project creation, failed provider/CLI release, monitoring, backup, allowance and report |
 | Worker form unit tests | 11/11 passed: valid provider acceptance, inputs, fixed target, origin, rate/Turnstile, malformed responses, quota, retry and duplicate-key behavior |
 | Static QA | Passed for three fictional pages; intentionally broken local link failed |
 | Local practice rehearsal | Passed: separate synthetic local Git repo, commits/branch and exact target/digest, build, hours update, failed QA gate, independent artifact hash restore |
@@ -23,7 +23,7 @@ Agency main baseline commit 01aeabda04872bd70e068d4011c118043e3cae84. Existing c
 | Lighthouse | Not run; browser/performance acceptance pending. |
 | Remote private practice repo, live GitHub/Cloudflare deployment, domain and email | Not attempted; remote repo-creation CLI unauthenticated, no connected provider credentials/authorization established. |
 
-Final regression: 71/71 skill entry points present; 7 new skills individually validated; Python compile and workflow YAML syntax passed. The test runner has 35 automated unit cases (24 Python + 11 Node), plus local integration rehearsal and HTML checks.
+Final regression: 71/71 skill entry points present; 7 new skills individually validated; Python compile and workflow YAML syntax passed. The test runner has 39 automated unit cases (28 Python + 11 Node), plus local integration rehearsal and HTML checks. Public intake and Pages provisioning were rehearsed with dry-run/mock responses only.
 
 Reproduce:
 

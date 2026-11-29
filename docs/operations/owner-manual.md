@@ -31,7 +31,7 @@ Example: open the repo in Codex or ChatGPT with GitHub access, say “Run websit
 
 - [Architecture](architecture.md), [research](research.md), [deployment](deployment.md), [migration](migration.md), [forms](forms.md), [maintenance](maintenance.md), [practice results](practice-results.md).
 - Registry, onboarding, approval, update logs, draft agreements, checklists and reports: templates/operations.
-- Deterministic commands: operations/ops.py --help, operations/release.py --help and operations/render.py --help.
+- Deterministic commands: operations/ops.py --help, operations/inspect_infrastructure.py --help, operations/provision.py --help, operations/release.py --help, operations/monitor_all.py --help and operations/render.py --help.
 
 ## Pricing and support
 

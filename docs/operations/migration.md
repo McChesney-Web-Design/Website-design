@@ -2,6 +2,8 @@
 
 Only ordinary public lookups for the specific client-authorized domain. No vulnerability scans, hidden origin discovery, guessed DKIM selectors or unrelated subdomain enumeration.
 
+Use `python3 operations/inspect_infrastructure.py --domain example.com` to preview, and `--execute` on the exact authorized apex domain for bounded [public DNS JSON](https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/) queries and one ordinary HTTPS homepage request. Report unavailable queries distinctly. It infers CMS markers without asserting origin host, masks unrelated TXT values, and requires [ICANN RDAP lookup](https://lookup.icann.org/) and provider corroboration for registrar/ownership. Never use public answers as the full zone export.
+
 | Evidence | Read-only method | Interpretation |
 |---|---|---|
 | Registrar/expiry | ICANN Lookup or registrar RDAP for domain | Public privacy redaction; confirm ownership/expiry in authorized registrar |
