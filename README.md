@@ -1,3 +1,19 @@
-# Website Design Agency
+# Website Design Agency OS
 
-AI-assisted website agency operating system. Agent entry point: `AGENTS.md` (being assembled). This public repository is for reusable tools only; keep client data, credentials and private projects elsewhere.
+A reusable agent system for finding qualified local business prospects, auditing websites, producing custom website demos, building production sites, selling with approval, launching and maintaining client sites.
+
+## Start
+Open this repository in Codex or another coding agent with filesystem, browser and terminal access. Ask it to read AGENTS.md and invoke `$website-agency`. Use normal language, e.g. "Find 10 landscaping businesses around Monroe NC with poor websites and prepare an evidence-based shortlist." Or "Build a private redesign demo for [company URL]."
+
+Local setup: Python 3.10+, Git, Node.js LTS and a browser. Run `python3 scripts/import_skills.py` to hydrate/refresh the full pinned upstream skill library; then `python3 scripts/check_skills.py`. Review downloaded code before executing any third-party script. Install Playwright in the individual project when needed. For live deployments, connect a client-owned Cloudflare account and obtain approval. No paid services are required for basic static development; usage limits and third-party fees vary.
+
+## Layout
+- AGENTS.md: routing and operating rules
+- .agents/skills/: original orchestration skills and vendored upstream skills
+- workflows/: deliverable specifications
+- standards/: design, security, launch, client ownership
+- templates/: prospect, brief and QA artifacts
+- sources.json and licenses/: pinned provenance and licenses
+- scripts/: repeatable import and validation
+
+**Public repo:** Never store client leads, contact lists, credentials, proposals or unpublished client projects here. Use separate private repositories. This is a toolkit, not a continuously running autonomous agent, and no live hosting or browser credentials are configured.

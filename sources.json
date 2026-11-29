@@ -1,0 +1,99 @@
+{
+  "sources": [
+    {
+      "repo": "ChuluuMGL/business-website-skill",
+      "ref": "c99cbb3c9501d11e8844bf1dd5a0d5aabcbadf18",
+      "license": "MIT",
+      "root": "",
+      "skills": [
+        "business-website"
+      ],
+      "mode": "builder"
+    },
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "ref": "2bf95edb4ebd37198ab7fd18b99ba95c2145ec64",
+      "license": "MIT",
+      "root": "skills",
+      "skills": [
+        "prospecting",
+        "copywriting",
+        "copy-editing",
+        "cold-email",
+        "cro",
+        "seo-audit",
+        "ai-seo",
+        "competitors",
+        "competitor-profiling",
+        "site-architecture",
+        "schema",
+        "analytics",
+        "conversion-tracking",
+        "pricing",
+        "revops",
+        "sales-enablement",
+        "referrals",
+        "product-marketing",
+        "customer-research",
+        "offers",
+        "marketing-plan"
+      ]
+    },
+    {
+      "repo": "techking007/agency-client-audit-skill",
+      "ref": "77807aa5006aa35d7647418a19e2a9bd0ca915dd",
+      "license": "MIT",
+      "root": "skills",
+      "skills": [
+        "agency-client-audit"
+      ]
+    },
+    {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "ref": "968fb3156775cd86f2b2be8652fa25971b9ecacd",
+      "license": "MIT; preserve data provenance and third-party notices",
+      "root": ".claude/skills",
+      "skills": [
+        "ui-ux-pro-max"
+      ]
+    },
+    {
+      "repo": "ahmettasdemirusa/local-seo-skills",
+      "ref": "4ad93b1f43154cf8a9b0571a0d8353223653489e",
+      "license": "MIT",
+      "root": "skills",
+      "skills": [
+        "local-seo-audit",
+        "local-business-schema",
+        "google-business-profile",
+        "review-management",
+        "location-pages",
+        "local-site-migration"
+      ]
+    },
+    {
+      "repo": "cloudflare/skills",
+      "ref": "ff191de7d903788eceaf516a514ae7d3b56b924a",
+      "license": "Apache-2.0",
+      "root": "skills",
+      "skills": [
+        "cloudflare",
+        "workers-best-practices",
+        "wrangler",
+        "web-perf",
+        "frameworks-on-cloudflare"
+      ]
+    },
+    {
+      "repo": "openai/skills",
+      "ref": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": "per-skill LICENSE.txt; verify before reuse",
+      "root": "skills/.curated",
+      "skills": [
+        "playwright",
+        "security-best-practices"
+      ],
+      "mode": "individual-license"
+    }
+  ]
+}
