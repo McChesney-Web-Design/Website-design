@@ -20,3 +20,5 @@ Use `$redesign-website https://example.com` or simply "Redesign this website for
 - scripts/: repeatable import and validation
 
 **Public repo:** Never store client leads, contact lists, credentials, proposals or unpublished client projects here. Use separate private repositories. This is a toolkit, not a continuously running autonomous agent, and no live hosting or browser credentials are configured.
+
+For private dependency-free static concept QA, run `python3 scripts/check_private_demo.py /path/to/private/site --json`. This offline, conservative structural gate checks links, assets, metadata, accessibility basics and non-transmitting demo conventions; it does not substitute for rendered browser, network performance, real-device, or production QA. Run toolkit tests with `python3 -m unittest discover -s tests -p 'test_*.py'`.
