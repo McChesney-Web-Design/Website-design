@@ -16,7 +16,7 @@ Local site built; basic HTML and assets passed. Fictional hours changed, broken-
 
 ## Form, domain and traffic
 
-Local form handler unit tests passed; mock provider acceptance only. Actual inbox receipt, production certificate, domain renewal, live DNS, SEO metrics, traffic, search and Lighthouse are unavailable.
+Local form handler unit tests passed; mock provider acceptance only. Actual inbox receipt, production certificate, domain renewal, live DNS, traffic and search metrics are unavailable. Separately, actual Lighthouse lab tests of the **fictional loopback homepage** on GitHub Actions run #6 measured median scores of 100/100 performance, accessibility and SEO over three runs. Browser/axe checked three pages at three widths. These are measured test-fixture results, not a claim about a real business website.
 
 ## Next steps
 
