@@ -20,3 +20,6 @@ Use `$redesign-website https://example.com` or simply "Redesign this website for
 - scripts/: repeatable import and validation
 
 **Public repo:** Never store client leads, contact lists, credentials, proposals or unpublished client projects here. Use separate private repositories. This is a toolkit, not a continuously running autonomous agent, and no live hosting or browser credentials are configured.
+
+## Managed website operations
+Use `$website-operations` for post-sale hosting, migration, deployment, care plans, incidents and portfolio management. Start with [the owner manual](docs/operations/owner-manual.md), [architecture](docs/operations/architecture.md) and [practice results](docs/operations/practice-results.md). All example data is fictional. Run `python3 -m unittest discover -s tests/operations -v` and `node --test tests/operations/forms.test.mjs`. Copy templates into **private** client workspaces only; never deploy the public toolkit.

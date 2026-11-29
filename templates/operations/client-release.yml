@@ -1,0 +1,57 @@
+# OPT-IN after private-repo production environment protection/drill and budget review.
+# Copies a prebuilt approved static or Worker project; review exact commit and tree hash.
+# On GitHub Free private repo use the operator release.py route, not this workflow.
+name: Approved client release
+on:
+  workflow_dispatch:
+    inputs:
+      approved_commit:
+        description: Exact approved main commit
+        required: true
+      approved_build_sha:
+        description: Approved ops.deploy_plan build_sha256
+        required: true
+      approval_reference:
+        description: Private written approval and verified backup reference
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: client-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && vars.PRODUCTION_WORKFLOW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      - name: Check approval and build without credentials
+        env:
+          APPROVED_COMMIT: ${{ inputs.approved_commit }}
+          APPROVED_BUILD_SHA: ${{ inputs.approved_build_sha }}
+          APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+          CLIENT_ID: ${{ vars.CLIENT_ID }}
+        run: |
+          test -n "$APPROVAL_REFERENCE"
+          test "$APPROVED_COMMIT" = "$(git rev-parse HEAD)"
+          npm ci
+          npm run build
+          npm test
+          python3 operations/static_qa.py dist
+          python3 operations/ops.py --registry config/client.json deploy-plan "$CLIENT_ID" . dist "$APPROVED_COMMIT" > /tmp/client-plan.json
+          python3 -c 'import json,os; assert json.load(open("/tmp/client-plan.json"))["build_sha256"] == os.environ["APPROVED_BUILD_SHA"]'
+      - name: Deploy approved build
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLIENT_ID: ${{ vars.CLIENT_ID }}
+        run: |
+          # The production environment is a required independently enforced gate.
+          python3 operations/ci_release.py --registry config/client.json --client "$CLIENT_ID" --plan /tmp/client-plan.json

@@ -1,0 +1,6 @@
+[
+  {"client":"fictional-practice","date":"2026-11-01","category":"minor-content","minutes":15,
+   "request":"Fictional hours update","approval":"synthetic only","billable":false,"release":"local rehearsal"},
+  {"client":"fictional-practice","date":"2026-11-01","category":"technical-maintenance","minutes":20,
+   "request":"Fictional maintenance check","approval":"synthetic only","billable":false,"release":"none"}
+]

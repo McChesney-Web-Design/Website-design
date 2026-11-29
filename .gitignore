@@ -12,3 +12,8 @@ prospects/
 artifacts/
 playwright-report/
 test-results/
+client-registry.json
+client-config.json
+approval.json
+operations-state/
+release-backups/

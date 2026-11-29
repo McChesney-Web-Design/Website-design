@@ -1,0 +1,11 @@
+{
+  "name": "agency-operations-fictional-qa",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {"test:browser": "node browser-qa.mjs"},
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "playwright-core": "1.62.1",
+    "@axe-core/playwright": "4.14.1"
+  }
+}

@@ -1,0 +1,35 @@
+# Deployment, updates and restoration runbook
+
+## Provision once (authorized test account first)
+
+1. Client creates GitHub private repository and Cloudflare account, enables MFA and delegates roles. Add unique client ID to private registry. Record ownership, provider plan and cost consent.
+2. Choose Pages Direct Upload or Workers Static Assets. Create project in client dashboard with unique name and main production branch. A Worker template is in templates/operations/wrangler.worker.example.json. Do not enable public workers.dev or preview URLs; configure Access-protected staging or keep entirely local. Pages preview policy protects previews only, not the production pages.dev hostname. No initial public release without permission.
+3. Copy operations files, chosen templates and CI into private repository; add real client config under config/client.json (private only). Review all scripts. Pin the actual package version (Wrangler 4.168.0 verified 2026-11-29, upstream release commit 4dff55a55a5d801c2cd5cd5321eb3272092ccdb7); use npm install --save-dev --save-exact wrangler@4.168.0 once, commit package-lock.json, review dependency changes, then npm ci. Do not run unknown third-party scripts with tokens. Use Node LTS compatible with the chosen Wrangler version. Client npm build should produce dist/index.html; commit tests and config, ignore dist/node_modules and private state.
+4. Configure scoped Cloudflare API token limited to client's account (Pages Edit for Pages, Workers Scripts Edit and required route/zone permissions only if approved for Workers). Store in password manager or protected secret environment; no global API key. Use distinct DNS credentials; never let a deployment token change unrelated DNS. Confirm account/project through dashboard. Use existing project; bootstrap first Worker through authorized dashboard/operator with exact approved source. Do not use CLI login scopes that could permit billing without review.
+5. Set up per-client CI from templates/operations/client-ci.yml. PR/push builds, tests, static QA. Add client browser/axe, redirects/404, form tests and Lighthouse thresholds to npm test. Review dependency issues; do not deploy on failures. Set default branch checks and restrictions if available. Protect workflow files against unauthorized changes.
+6. Optional production workflow: copy client-release.yml ONLY after private repo supports independently enforced production environment access/reviewers, restricted main branch, protected secrets and quota limits. Set CLIENT_ID and CLOUDFLARE_ACCOUNT_ID vars, PRODUCTION_WORKFLOW_ENABLED=true after test. Store token in environment. Manual dispatch approved main commit and exact build SHA, written approval and previously verified backup reference. GitHub Free private repos do not have protected environments; required reviewer availability depends on plan, so use the operator route when unsupported. No copy to public repo. Manual dispatch is intentional explicit approval; CI does not deploy every arbitrary push.
+
+## Routine change / manual release
+
+- Confirm exact client ID, plan/allowance, requested change and approvals. For update: create branch, edit the content source, run build, tests, browser QA at 360/768/1440, keyboard/axe, console, link, canonical, robots/sitemap, redirects, form sandbox and performance tests. No real form data during staging. Track time including QA.
+- Submit private preview and PR; only merge approved changes. Build clean checked-out approved commit without credentials. Run from toolkit or copy scripts into private repo:
+
+```sh
+python3 operations/ops.py --registry private/client-registry.json deploy-plan CLIENT /path/to/client /path/to/client/dist FULL_COMMIT_SHA
+```
+
+Save output privately as plan.json. Verify exact target, build SHA, scope, tests, costs and known-good backup. Calculate canonical approval digest: from the operations directory run `python3 -c 'from ops import read,digest; print(digest(read("/private/plan.json")))' `. Record written approval, approver and expiry (max seven days) in approval.json using template. Approval record is not itself authenticated: confirm the approver and evidence. Backup previous known-good release, independently copy it to encrypted storage. Never invent a prior backup. **First launch:** no prior deployment exists; retain tested candidate and legacy site/zone rollback baseline, obtain explicit approval and use provider's initial deployment procedure (starter release.py intentionally requires previous backup).
+
+```sh
+python3 operations/release.py --registry private/client-registry.json --client CLIENT --repo /path/to/client --build /path/to/client/dist --commit FULL_COMMIT_SHA --plan private/plan.json --approval private/approval.json --backup /private/known-good
+```
+
+Without `--execute` this validates target, backup, approval and command only. In an authorized private shell with client-scoped token and account ID, add `--execute` only after approval. Script checks provider project, locked Wrangler and asset digest. It runs the reviewed CLI deploy and basic HTTPS checks. Confirm provider's active deployment ID, commit, canonical site, all critical links, redirects, inquiry endpoint and error states independently; record deployment logs and state. If failed, stop and use incident procedure. A successful CLI exit is not proof of form delivery or full website quality.
+
+## Cloudflare custom domain and publishing
+
+Read migration.md. For Pages apex requires Cloudflare-managed DNS; subdomain can use appropriate CNAME after Pages domain attachment, not just DNS first. Workers custom domains require existing eligible Cloudflare zone. Configure www/root redirect intentionally; confirm certificate/HTTPS, old redirects and canonical. This starter's Worker release adapter rejects route config; attach routes in a separate authorized provider action and confirm that normal Wrangler deployments preserve the approved attachments in the practice account before using it. Confirm account/project and current production before attach/change.
+
+## Rollback
+
+Identify last known-good **production** deployment ID plus commit/build hash, backup manifest, DNS baseline and owner. Pages preview deployments cannot be rollback targets and older releases may expire (see official [rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/) and [limits](https://developers.cloudflare.com/pages/platform/limits/)). Workers version/route configuration may need separate recovery. Verify private backup; prepare exact restore plan and obtain approval. In provider dashboard roll back to retained known-good production release; if unavailable rebuild/redeploy approved clean previous commit with verified retained artifact and approval. Reconcile main by reviewed revert/new commit, not destructive force-push. DNS restoration separately approved, with mail verification. Recheck provider deployment, HTTPS, key pages, forms and monitoring. Log incident, cause, exact evidence, and postmortem. Never auto-rollback real production without explicit authorization.

@@ -1,0 +1,17 @@
+---
+name: website-operations
+description: Orchestrate authorized post-sale website hosting, migrations, deployment, client updates, forms, backups, incidents, care plans, reports, portfolio management and offboarding.
+---
+# Website operations
+Read AGENTS.md, standards/agency-standards.md, docs/operations/architecture.md and docs/operations/owner-manual.md. Confirm operation, exact client ID, private repository, domain, environment, plan and authorization. Never infer the target from a similar business name. No credentials or real client records in the agency's public repository. Use only authorized access; never probe vulnerabilities or enumerate unrelated infrastructure.
+
+Route to:
+- Infrastructure discovery or domain migration: inspect-client-infrastructure, migrate-managed-website.
+- New client: onboard-website-client for requirements, then manage-client-portfolio for private intake.
+- Deploy, update, or restore: deploy-managed-website; reuse launch-client-website for quality and acceptance.
+- Forms: configure-managed-forms.
+- Outages, backups and periodic maintenance: operate-managed-website; reuse maintain-client-website.
+- Care plan tracking and reporting: manage-client-portfolio and operate-managed-website.
+- Offboarding: manage-client-portfolio.
+
+Read the routed skill, relevant runbook, templates and verified provider docs. Start with dry-run/inspection, collect evidence, verify costs and authorization, stop before external changes unless explicitly approved. Use `python3 operations/ops.py --help` for deterministic local checks; no credentials required for practice. Never equate a prepared template, mock test, provider acceptance or scheduled job with actual live success. Record client, approved scope, exact target, evidence, timestamps, errors and next action privately.
