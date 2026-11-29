@@ -47,6 +47,31 @@
         "no fabricated facts",
         "partial only"
       ]
+    },
+    {
+      "input": "Search index shows old services but live homepage cards return not found; current sidebar links point to new URLs",
+      "expect": [
+        "live browser destination evidence overrides cached content",
+        "recover current routes from navigation",
+        "record conflicting legacy labels and conditional redirects",
+        "no migration completeness claim for unconfirmed retired services"
+      ]
+    },
+    {
+      "input": "Source contact page lists conflicting public phone numbers",
+      "expect": [
+        "record both and the exact locations",
+        "use strongest corroborated candidate only in private concept with owner confirmation gate",
+        "no production contact integration until confirmed"
+      ]
+    },
+    {
+      "input": "Home links pass but deeper built directory-index routes contain broken anchors",
+      "expect": [
+        "check all emitted HTML pages",
+        "resolve directory indexes and fragments",
+        "fix failures before demo readiness"
+      ]
     }
   ]
 }
