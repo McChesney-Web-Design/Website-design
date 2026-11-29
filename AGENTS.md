@@ -21,6 +21,8 @@ For a URL plus a request to improve, rebuild, redesign, modernize or prepare a s
 
 Discover -> qualify -> audit -> design -> build private demo -> QA -> draft proposal -> approval -> onboard -> production -> QA -> authorized launch -> maintenance. Every handoff records sources, artifacts, tests, unresolved assumptions, and next action. Read workflows/pipeline.md and templates/.
 
+For redesign pilots, audit the actual user journey before design: click the primary service and contact links in a current public browser, record the visible destination and title/status, and compare labels with canonical page content. Search-index results may be stale; never treat cached success as live verification. Record contradictions (especially phone numbers and legacy service names) separately from confirmed facts. Stop at an owner-only authenticated or local demo and draft proposal. For static demos, run `python3 scripts/check_static_demo.py <build-dir>` in addition to the upstream audit and browser QA; a single entry-file pass does not establish full-site coverage. Execute and report the applicable skills/capabilities, not a claim that all vendored instructions ran.
+
 ## Guardrails
 - No scraping prohibited by site terms, bypassing access controls, or bulk unsolicited contact. No sending outreach, buying domains, charging clients, changing production DNS, or deploying publicly without explicit approval.
 - No client PII or credentials in this public repo; use private client workspaces and environment secrets. No invented ratings, testimonials, pricing, awards, licenses or form success. Obtain permission for logos, images and copy; use licensed placeholders in private demos.
