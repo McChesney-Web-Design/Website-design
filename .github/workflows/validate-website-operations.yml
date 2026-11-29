@@ -58,3 +58,8 @@ jobs:
             sleep 1
           done
           npm run test:browser
+      - name: Measure fictional homepage performance
+        working-directory: examples/practice-deployment
+        run: |
+          npm run test:performance
+          node performance-summary.mjs
