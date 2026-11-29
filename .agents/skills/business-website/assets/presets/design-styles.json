@@ -1,0 +1,144 @@
+{
+  "version": "1.3.0",
+  "presets": [
+    {
+      "id": "executive-b2b-trust",
+      "name": "Executive B2B Trust",
+      "best_for": ["consulting", "professional services", "enterprise suppliers", "corporate websites"],
+      "tone": "credible, restrained, evidence-led",
+      "layout": ["hero proof panel", "service matrix", "credential band", "case cards", "process timeline"],
+      "motion": ["subtle reveal", "CTA hover", "metric count-up"]
+    },
+    {
+      "id": "industrial-precision",
+      "name": "Industrial Precision",
+      "best_for": ["manufacturing", "energy", "engineering", "environmental technology"],
+      "tone": "technical, stable, precise",
+      "layout": ["capability grid", "process axis", "case map", "certificates", "technical parameters"],
+      "motion": ["scroll reveal", "specification tabs", "SVG process-line draw"]
+    },
+    {
+      "id": "ai-saas-data-cloud",
+      "name": "AI SaaS / Data Cloud",
+      "best_for": ["AI tools", "SaaS", "analytics", "automation", "diagnostics"],
+      "tone": "modern, product-led, data-backed",
+      "layout": ["product hero", "feature grid", "workflow diagram", "dashboard preview", "integrations"],
+      "motion": ["staggered cards", "dashboard counters", "scroll-linked product reveals"]
+    },
+    {
+      "id": "premium-editorial-brand",
+      "name": "Premium Editorial Brand",
+      "best_for": ["brand studios", "strategy consultancies", "thought leadership"],
+      "tone": "refined, narrative, editorial",
+      "layout": ["narrative hero", "manifesto", "capability essays", "selected work", "insights"],
+      "motion": ["page transitions", "image mask reveal", "typography reveal"]
+    },
+    {
+      "id": "minimal-luxury",
+      "name": "Minimal Luxury",
+      "best_for": ["premium products", "founder brands", "boutique services"],
+      "tone": "quiet, premium, precise",
+      "layout": ["full-bleed hero", "service story", "craft proof", "selective case details"],
+      "motion": ["slow fades", "image parallax", "refined hover states"]
+    },
+    {
+      "id": "dark-data-command-center",
+      "name": "Dark Data Command Center",
+      "best_for": ["diagnostics", "AI ops", "dashboards", "monitoring"],
+      "tone": "operational, data-dense, high-contrast",
+      "layout": ["command center hero", "live metrics", "data panels", "scenario tabs", "technical workflow"],
+      "motion": ["metric tickers", "panel reveals", "animated traces"]
+    },
+    {
+      "id": "sustainable-green-tech",
+      "name": "Sustainable Green Tech",
+      "best_for": ["ESG", "climate", "energy", "environmental protection", "water treatment"],
+      "tone": "responsible, grounded, impact-led",
+      "layout": ["impact metrics", "solution process", "case evidence", "qualification", "map coverage"],
+      "motion": ["impact count-up", "process line", "before-after reveal"]
+    },
+    {
+      "id": "bold-creative-agency",
+      "name": "Bold Creative Agency",
+      "best_for": ["creative agencies", "production studios", "marketing services", "campaign proposals"],
+      "tone": "confident, expressive, case-led",
+      "layout": ["statement hero", "service packages", "selected work", "process", "reports"],
+      "motion": ["staggered work cards", "text reveal", "media preview hover"]
+    },
+    {
+      "id": "public-sector-civic",
+      "name": "Public Sector Civic",
+      "best_for": ["public service", "NGO", "education", "civic campaigns", "institutional projects"],
+      "tone": "accessible, clear, accountable",
+      "layout": ["mission overview", "services", "impact proof", "resources", "FAQ", "contact"],
+      "motion": ["minimal reveal", "accessible focus states", "progressive disclosure"]
+    },
+    {
+      "id": "fintech-secure",
+      "name": "Fintech Secure",
+      "best_for": ["finance", "insurance", "compliance", "B2B fintech", "enterprise payment services"],
+      "tone": "trustworthy, secure, precise",
+      "layout": ["trust hero", "risk proof", "feature matrix", "security section", "case examples"],
+      "motion": ["subtle data reveal", "security badge hover", "comparison toggles"]
+    }
+  ],
+  "visual_system_rules": [
+    "A style preset is not a complete direction. Pair it with a named visual system for premium, public, or multi-demo work.",
+    "Each visual system must define layout grammar, signature element, proof treatment, motion signature, and mobile behavior.",
+    "Reject systems that only change colors, copy, icons, or background effects."
+  ],
+  "visual_systems": [
+    {
+      "id": "editorial-evidence-chroma",
+      "name": "Editorial Evidence Chroma",
+      "best_for": ["creative studios", "brand strategy", "public skill pages", "editorial professional services"],
+      "tone": "expressive, editorial, proof-aware",
+      "visual_thesis": "A confident editorial surface with high-saturation accents used as evidence or category rails.",
+      "layout_grammar": ["asymmetric editorial intro", "chroma bands", "publication proof boards", "selected case spreads"],
+      "signature_element": "Chroma rail or diagonal evidence band.",
+      "proof_treatment": "Source cards, report frames, case snapshots, and tags are built into the visual rhythm.",
+      "motion": ["mask reveal", "band sweep", "section progress indicator"],
+      "mobile_behavior": "Keep the chroma rail as a compact section marker instead of collapsing into plain stacked cards.",
+      "avoid_for": ["regulated trust pages", "conservative government sites", "dense technical specification sites"]
+    },
+    {
+      "id": "executive-proof-dossier",
+      "name": "Executive Proof Dossier",
+      "best_for": ["B2B services", "consulting", "agencies", "operations partners", "proposal pages"],
+      "tone": "management-ready, structured, evidence-led",
+      "visual_thesis": "A management-ready dossier rather than a generic service brochure.",
+      "layout_grammar": ["source labels", "ledger rows", "stakeholder paths", "memo panels", "decision tables"],
+      "signature_element": "Evidence ledger with source, scope, review, and action rows.",
+      "proof_treatment": "Every claim is paired with a source state, pending state, or safe placeholder.",
+      "motion": ["process stepper", "active evidence row", "restrained tabs"],
+      "mobile_behavior": "Convert ledgers into compact source blocks while preserving labels and row logic.",
+      "avoid_for": ["consumer lifestyle brands", "image-led brand launches"]
+    },
+    {
+      "id": "industrial-field-blueprint",
+      "name": "Industrial Field Blueprint",
+      "best_for": ["engineering", "environmental protection", "equipment", "manufacturing", "energy"],
+      "tone": "technical, grounded, field-ready",
+      "visual_thesis": "A field-ready blueprint that shows process, constraints, handoff, and proof boundaries.",
+      "layout_grammar": ["process line", "site map", "equipment/spec matrix", "compliance board", "project lifecycle"],
+      "signature_element": "Technical flow map with hotspots or node states.",
+      "proof_treatment": "Certificates, reports, site images, equipment photos, and parameters are separated by source status.",
+      "motion": ["SVG line draw", "hotspot tour", "spec tab switch", "before-after comparison"],
+      "mobile_behavior": "Turn the blueprint into a vertical site route with node states and clear section boundaries.",
+      "avoid_for": ["projects without process assets", "projects without equipment or site material"]
+    },
+    {
+      "id": "product-command-theater",
+      "name": "Product Command Theater",
+      "best_for": ["AI SaaS", "data tools", "monitoring", "automation", "diagnostics"],
+      "tone": "product-led, operational, stateful",
+      "visual_thesis": "A product system in motion, with clear trust boundaries and user actions.",
+      "layout_grammar": ["command hero", "product state sequence", "workflow map", "integration matrix", "risk/approval module"],
+      "signature_element": "Stateful command surface or dashboard sequence.",
+      "proof_treatment": "Screenshots, docs, integrations, approval states, and safety boundaries are visible as product evidence.",
+      "motion": ["panel morph", "dashboard sequence", "integration orbit", "reduced-motion fallback"],
+      "mobile_behavior": "Convert the command surface into swipe-free stacked states with persistent action labels.",
+      "avoid_for": ["products without confirmed workflow", "products without screenshots", "products without feature scope"]
+    }
+  ]
+}
