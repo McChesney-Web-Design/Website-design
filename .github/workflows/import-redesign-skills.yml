@@ -1,0 +1,36 @@
+name: Import redesign skills and validate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-redesign-skills.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pinned-skill-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Import pinned libraries
+        run: python3 scripts/import_skills.py --source adobe/skills --source pbakaus/impeccable --source openai/skills
+      - name: Validate using official Skill Creator
+        run: |
+          python3 -m pip install 'PyYAML==6.0.2'
+          creator=.agents/skills/skill-creator/scripts
+          python3 "$creator/init_skill.py" redesign-website --path "$(mktemp -d)" --resources references,assets --interface 'display_name=Redesign Website' --interface 'short_description=Audit a URL and build a complete redesign pitch' --interface 'default_prompt=Use $redesign-website to audit and redesign this website.'
+          python3 "$creator/quick_validate.py" .agents/skills/redesign-website
+          python3 scripts/check_skills.py
+          python3 -m py_compile scripts/import_skills.py scripts/check_skills.py
+      - name: Commit imported files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .agents/skills licenses
+          if ! git diff --cached --quiet; then
+            git commit -m "Vendor pinned Stardust, Impeccable and official Skill Creator"
+            git push origin HEAD:main
+          fi

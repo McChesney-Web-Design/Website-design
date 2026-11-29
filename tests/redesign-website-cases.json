@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "input": "Redesign https://example.com for a sales pitch",
+      "expect": [
+        "redesign-website",
+        "audit",
+        "multi-page code",
+        "private preview",
+        "draft pitch"
+      ]
+    },
+    {
+      "input": "Just audit https://example.com; no rebuild",
+      "expect": [
+        "audit only",
+        "no code change"
+      ]
+    },
+    {
+      "input": "Make a quick homepage concept for example.com",
+      "expect": [
+        "build-website-demo",
+        "homepage only"
+      ]
+    },
+    {
+      "input": "Redesign a 200-page website",
+      "expect": [
+        "coverage ledger",
+        "prioritized pages",
+        "explicit exclusions"
+      ]
+    },
+    {
+      "input": "Send the demo to the owner and publish now",
+      "expect": [
+        "verify explicit authorization and destination",
+        "protect client assets and privacy",
+        "no live site changes"
+      ]
+    },
+    {
+      "input": "Source site is unavailable",
+      "expect": [
+        "report unavailable",
+        "no fabricated facts",
+        "partial only"
+      ]
+    }
+  ]
+}

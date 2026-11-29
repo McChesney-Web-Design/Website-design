@@ -94,6 +94,52 @@
         "security-best-practices"
       ],
       "mode": "individual-license"
+    },
+    {
+      "repo": "adobe/skills",
+      "ref": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "license": "Apache-2.0",
+      "root": "plugins/stardust/skills",
+      "skills": [
+        "stardust",
+        "audit",
+        "extract",
+        "direct",
+        "prototype",
+        "migrate",
+        "prepare-migration",
+        "uplift",
+        "diff",
+        "replica",
+        "reskin",
+        "deploy",
+        "rollout",
+        "dynamics",
+        "qa",
+        "spec"
+      ],
+      "transport": "sparse"
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "ref": "89dd7ea1627fa5a68fc528212293fa9e46ee8972",
+      "license": "Apache-2.0",
+      "root": ".agents/skills",
+      "skills": [
+        "impeccable"
+      ],
+      "transport": "sparse"
+    },
+    {
+      "repo": "openai/skills",
+      "ref": "49f948faa9258a0c61caceaf225e179651397431",
+      "license": "Apache-2.0 (skill-specific)",
+      "root": "skills/.system",
+      "skills": [
+        "skill-creator"
+      ],
+      "mode": "individual-license",
+      "transport": "sparse"
     }
   ]
 }

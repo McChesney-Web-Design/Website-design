@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json, pathlib, sys
 root=pathlib.Path(__file__).resolve().parents[1]
-expected=["website-agency","find-website-prospects","score-website-opportunity","build-website-demo","prepare-website-proposal","onboard-website-client","launch-client-website","maintain-client-website"]
+expected=["redesign-website","website-agency","find-website-prospects","score-website-opportunity","build-website-demo","prepare-website-proposal","onboard-website-client","launch-client-website","maintain-client-website"]
 for src in json.loads((root/"sources.json").read_text())["sources"]: expected.extend(src["skills"])
 missing=[]; invalid=[]
 for name in expected:

@@ -7,6 +7,9 @@ Open this repository in Codex or another coding agent with filesystem, browser a
 
 Local setup: Python 3.10+, Git, Node.js LTS and a browser. Run `python3 scripts/import_skills.py` to hydrate/refresh the full pinned upstream skill library; then `python3 scripts/check_skills.py`. Review downloaded code before executing any third-party script. Install Playwright in the individual project when needed. For live deployments, connect a client-owned Cloudflare account and obtain approval. No paid services are required for basic static development; usage limits and third-party fees vary.
 
+## URL-to-redesign (new)
+Use `$redesign-website https://example.com` or simply "Redesign this website for a sales pitch: [URL]." Default: evidence-backed audit, a complete multi-page preview for ordinary small business sites, before/after comparison, QA report and outreach draft. Larger sites receive an explicit scope and coverage ledger, never a false claim of full migration. `$build-website-demo` remains the fast homepage-only alternative. Stardust's `uplift` is optional for multiple homepage directions; its extract/direct/prototype/migrate path is the preferred full-site pattern. Node 22+, Playwright Chromium and the vendored impeccable skill are required for the Stardust browser workflow. Never publish an unofficial demo without approval.
+
 ## Layout
 - AGENTS.md: routing and operating rules
 - .agents/skills/: original orchestration skills and vendored upstream skills
