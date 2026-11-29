@@ -1,11 +1,11 @@
-const {chromium} = require("playwright");
+if (!process.env.CHROME_PATH) throw new Error("An approved sandbox-capable Chrome is required");
 module.exports = {
   ci: {
     collect: {
       staticDistDir: "./site",
       url: ["http://localhost/"],
       numberOfRuns: 3,
-      chromePath: chromium.executablePath()
+      chromePath: process.env.CHROME_PATH
     },
     assert: {assertions: {
       "categories:performance": ["error", {minScore:0.8,aggregationMethod:"median"}],

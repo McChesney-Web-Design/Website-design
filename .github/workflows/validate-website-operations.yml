@@ -58,8 +58,22 @@ jobs:
             sleep 1
           done
           npm run test:browser
-      - name: Measure fictional homepage performance
+  performance-practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - name: Measure fictional homepage with runner-provided Chrome
         working-directory: examples/practice-deployment
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          export CHROME_PATH="$(command -v google-chrome)"
+          test -n "$CHROME_PATH"
+          "$CHROME_PATH" --version
           npm run test:performance
           node performance-summary.mjs
