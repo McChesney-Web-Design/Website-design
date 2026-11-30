@@ -57,3 +57,9 @@ Run only in an explicitly authorized test account and private repo; authorize an
 - [ ] Complete actual Essential and Professional maintenance checklist, report review, usage/time/cost and offboarding rehearsal.
 
 **Readiness:** local starter implemented and usable for private preparation; not ready to promise managed production operations until the mandatory applicable live checks pass. No claim of live deployment, actual email receipt, real alert, or provider rollback.
+
+## Follow-up live estimate-form evidence — November 30, 2026
+
+A separate authorized private agency rehearsal successfully exercised the existing estimate handler on Cloudflare Workers, site-scoped managed Turnstile and a Resend sandbox sender. Static/browser and Worker unit QA passed; an isolated synthetic inquiry was accepted for delivery, and the designated inbox owner explicitly confirmed receipt. The enable switch was removed, the temporary sending-only API key was revoked, its runtime secret was deleted, and the test page confirmed sending disabled. No customer data, prospect contact, production DNS or billing change. Private evidence remains in the isolated repository; no provider/account IDs or inbox addresses are published here.
+
+The integration capability is now proven; follow [the fast path](forms.md#proven-fast-path) instead of repeating this agency rehearsal. Per-client live approval, verified sender, recipient, failure alerting and receipt still require client-specific checks. This evidence does not imply a real client migration, domain cutover, failure alert or other production gate passed.
