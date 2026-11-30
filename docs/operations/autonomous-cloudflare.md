@@ -2,7 +2,7 @@
 
 ## Decision and evidence (2026-11-30)
 
-Use independent private GitHub repositories, Workers Static Assets and **native Workers Builds** for ordinary sites. Keep the current rehearsal unchanged. Cloudflare's dashboard confirmed the current Workers plan is Free ($0), one listed Worker of 100 allowed; Free includes 3,000 monthly build minutes, one concurrent build and 100,000 daily Worker invocations. Current remaining build minutes, Access plan/seats and GitHub spending protections must be checked before any real operation. This is not authorization to upgrade or use a metered add-on.
+Use independent private GitHub repositories, Workers Static Assets and **native Workers Builds** for ordinary sites. Keep the current rehearsal unchanged. Cloudflare's dashboard confirmed the current Workers plan is Free ($0), one listed Worker of 100 allowed; Free includes 3,000 monthly build minutes, one concurrent build and 100,000 daily Worker invocations. GitHub's personal account Budgets dashboard confirmed five $0 enforced usage blocks: Actions, Packages, all AI credit SKUs, Git LFS and Codespaces, with $0 spent and included usage alerts on. A new organization needs its own verification. Current remaining build minutes and Access plan/seats must be checked before any real operation. This is not authorization to upgrade or use a metered add-on.
 
 | Capability | Selected approach | Verification |
 |---|---|---|
