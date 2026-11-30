@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Hydrate pinned, selected text/code skill directories from GitHub without executing upstream code."""
 import argparse, io, json, pathlib, shutil, tarfile, tempfile, urllib.request, subprocess
+try:
+    from .check_skills import ensure_separate_imports
+except ImportError:
+    from check_skills import ensure_separate_imports
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 def safe_relative(name):
     p = pathlib.PurePosixPath(name)
@@ -40,6 +44,7 @@ def main():
     ap.add_argument("--source", action="append", help="owner/repo to import; repeatable")
     args = ap.parse_args()
     sources = json.loads((ROOT/"sources.json").read_text())["sources"]
+    ensure_separate_imports(sources)
     for src in sources:
         repo, ref = src["repo"], src["ref"]
         if args.source and repo not in args.source: continue

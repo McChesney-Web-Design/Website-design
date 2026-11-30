@@ -1,0 +1,116 @@
+name: Agency project and private preview validation
+on:
+  pull_request:
+    paths:
+      - 'scripts/check_private_demo.py'
+      - 'scripts/project_workflow.py'
+      - 'scripts/agency_learning.py'
+      - 'scripts/site_inventory.py'
+      - 'scripts/browser_qa.mjs'
+      - 'scripts/check_skills.py'
+      - 'tests/test_*.py'
+      - 'workflows/**'
+      - 'knowledge/**'
+      - 'components/**'
+      - 'examples/agency-v2/**'
+      - 'examples/practice-deployment/package*.json'
+      - 'templates/project-state.json'
+      - 'templates/learning-review.json'
+      - '.agents/skills/redesign-website/**'
+      - '.agents/skills/agency-continuous-improvement/**'
+      - '.github/workflows/private-demo-qa-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check_private_demo.py'
+      - 'scripts/project_workflow.py'
+      - 'scripts/agency_learning.py'
+      - 'scripts/site_inventory.py'
+      - 'scripts/browser_qa.mjs'
+      - 'scripts/check_skills.py'
+      - 'tests/test_*.py'
+      - 'workflows/**'
+      - 'knowledge/**'
+      - 'components/**'
+      - 'examples/agency-v2/**'
+      - 'examples/practice-deployment/package*.json'
+      - 'templates/project-state.json'
+      - 'templates/learning-review.json'
+      - '.agents/skills/redesign-website/**'
+      - '.agents/skills/agency-continuous-improvement/**'
+      - '.github/workflows/private-demo-qa-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - run: python3 scripts/check_skills.py
+      - run: python3 scripts/agency_learning.py validate-index
+      - name: Official structure validation (separate from behavior tests)
+        run: |
+          python3 -m pip install 'PyYAML==6.0.2'
+          for skill in redesign-website agency-continuous-improvement website-agency build-website-demo reverse-engineer-business-website website-operations; do
+            python3 .agents/skills/skill-creator/scripts/quick_validate.py ".agents/skills/$skill"
+          done
+      - run: python3 examples/agency-v2/rehearse.py
+  benchmark-rendered:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - name: Reuse the existing locked QA dependencies
+        working-directory: examples/practice-deployment
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build, test and measure fictional loopback sites
+        shell: bash
+        run: |
+          set -e
+          python3 examples/agency-v2/build.py --output examples/agency-v2/dist/field --variant field
+          python3 examples/agency-v2/build.py --output examples/agency-v2/dist/garden --variant garden
+          python3 scripts/check_private_demo.py examples/agency-v2/dist/field --served
+          python3 scripts/check_private_demo.py examples/agency-v2/dist/garden --served
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -n "$CHROMIUM_PATH"
+          export CHROME_PATH="$CHROMIUM_PATH"
+          "$CHROME_PATH" --version
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory examples/agency-v2/dist/field &
+          field_pid=$!
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory examples/agency-v2/dist/garden &
+          garden_pid=$!
+          trap 'kill "$field_pid" "$garden_pid"' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:8766/ >/dev/null && curl -fsS http://127.0.0.1:8767/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/browser_qa.mjs --url http://127.0.0.1:8766 --routes examples/agency-v2/routes-field.json --output examples/agency-v2/dist/evidence/field --visual / --visual /services/excavation/ --visual /contact/ --demo-inquiry /contact/
+          node scripts/browser_qa.mjs --url http://127.0.0.1:8767 --routes examples/agency-v2/routes-garden.json --output examples/agency-v2/dist/evidence/garden --visual / --demo-inquiry /
+          python3 examples/agency-v2/rehearse.py --browser-report examples/agency-v2/dist/evidence/field/browser-report.json
+          cd examples/agency-v2
+          ../practice-deployment/node_modules/.bin/lhci autorun --config=lighthouserc.cjs
+          node performance-summary.mjs
+      - name: Retain fictional proof (no client material)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agency-v2-fictional-benchmark-evidence
+          path: |
+            examples/agency-v2/dist/evidence/field
+            examples/agency-v2/dist/evidence/garden
+            examples/agency-v2/dist/evidence/performance-summary.json
+          if-no-files-found: warn
+          retention-days: 14

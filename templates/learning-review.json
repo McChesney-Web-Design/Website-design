@@ -1,0 +1,9 @@
+{
+  "event":"completion",
+  "summary":"",
+  "no_reusable_lesson":false,
+  "checklist":{"state":"","feedback":"","technical":"","design":"","mistakes":"","validation":"","research":"","privacy":"","pending_proposals":""},
+  "lessons":[
+    {"id":"","classification":"hypothesis","visibility":"agency","topics":[],"industries":["all"],"summary":"","cause":"","conditions":"","limitations":"","evidence":[],"action":{"target":"","status":"proposed","validation":[]}}
+  ]
+}

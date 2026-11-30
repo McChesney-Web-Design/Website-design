@@ -18,3 +18,5 @@ approval.json
 operations-state/
 release-backups/
 .lighthouseci/
+.agency/
+.agency-private-knowledge/

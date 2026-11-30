@@ -1,0 +1,25 @@
+:root{--paper:#f8f4eb;--ink:#243f32;--rule:#a1aa91;--accent:#274d39;--button-ink:#fff;--focus:#8c4b24;--body:system-ui,sans-serif;--display:Georgia,"Times New Roman",serif}
+.garden .site-header{border-bottom:1px solid var(--rule)}
+.garden .header-inner{min-height:92px}
+.garden .wordmark{font-family:var(--display);font-weight:400;font-size:1.6rem;letter-spacing:-.06em}
+.garden .wordmark .mark{border:1px solid var(--ink);border-radius:50%;font-size:1rem;color:var(--ink)}
+.garden .wordmark small{font-family:var(--body);letter-spacing:.12em}
+.garden .hero-editorial{grid-template-columns:1fr;text-align:center;justify-items:center;padding-top:3.4rem}
+.garden .hero-copy{max-width:780px}
+.garden h1{font-weight:400;letter-spacing:-.055em;font-size:clamp(3.2rem,7vw,7rem)}
+.garden h2,.garden h3{font-weight:400}
+.garden .intro{margin-inline:auto}
+.garden .hero .visual{width:100%;max-width:1150px}
+.garden .hero .visual img{max-height:480px;object-fit:cover}
+.garden .visual figcaption{text-align:left;color:#354936}
+.garden .primary{border-radius:2px}
+.garden .services{background:#e9e8d9}
+.garden .section-heading{max-width:46rem;margin-inline:auto;text-align:center}
+.garden .services ol{max-width:900px;margin-inline:auto}
+.garden .services li{padding-block:2rem}
+.garden .number{color:#67693e}
+.garden .process{max-width:1100px;margin-inline:auto}
+.garden .cta{border-top:1px solid var(--rule);background:#e3e7d5}
+.garden .footer{background:#253f32;color:#f8f4eb;--rule:#b1baa1;--focus:#f1c686}
+.garden .estimate-panel{border-top:1px solid var(--rule)}
+@media(max-width:500px){.garden .wordmark{font-size:1.25rem}.garden .hero-editorial{padding-top:2.3rem}.garden h1{font-size:clamp(3rem,13vw,3.8rem)}}

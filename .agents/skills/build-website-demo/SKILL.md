@@ -1,5 +1,5 @@
 ---
 name: build-website-demo
-description: Produce a custom, functional, clearly unofficial private website redesign concept.
+description: Produce a quick, custom, functional, unofficial private homepage concept for a business; use Express scope.
 ---
-Read business-website, ui-ux-pro-max, copywriting and cro as available. Research verified public facts and competitors. Produce brief, design tokens, sitemap, responsive homepage with hero, services, trust proof only if verified and a clear CTA. Use licensed or synthetic placeholder images; no stolen content. Mark demo "Unofficial redesign concept"; disable outbound submissions and show that form is a demo. Prefer Astro or plain HTML/CSS with minimal JS. Build locally; inspect desktop/mobile browser screenshots, keyboard/focus, overflow, links, console errors, contrast and performance. Run test suite and document limitations. Deliver source and private preview instructions; public deployment requires approval.
+Invoke redesign-website with task demo, mode express. Preserve meaningful branding and source evidence, limit scope to agreed representative page(s), keep a noindex access-protected or local concept, and never collect personal data or send real inquiries. Use its state, quality and evidence gates. Clearly describe out-of-scope pages and real integrations; do not imply a complete website.

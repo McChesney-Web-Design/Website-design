@@ -1,0 +1,21 @@
+# Reconstruction contract and QA gates
+
+## Evidence package
+Keep all client artifacts in a private workspace. Record capture date, final canonical origin, page URL, viewport, device/browser, interaction state, and screenshot/evidence path. Respect site terms, robots, rights and access controls; use bounded discovery. If the normal small-site 30-page discovery cap is reached, record remaining scope and expand only where permitted. Never use restricted URLs, credentials, hidden private source or prohibited crawling.
+
+- routes.csv: original URL, new route, page type, state, discover method, scope, disposition, evidence, test, status.
+- components.csv: route, component, observed structure, style/behavior evidence, decision (preserve/repair/replace/add), reason, rights status, acceptance test, result.
+- design-tokens.md: measured source values vs inferred defaults for color, typography, widths, spacing, radii, shadows, responsive breakpoints, logo dimensions and image fit; cite capture or computed style.
+- assets.csv: original URL/path, asset type, placement, dimensions, ownership/license/permission, reuse decision, replacement if needed, approval status. Public availability is not permission; private preview alone does not authorize reuse. Use original client assets only with documented authority. Do not store assets in the agency toolkit.
+- facts.csv: claim, original wording or factual paraphrase, source URL, date, verified business fact/general industry practice/unconfirmed, allowed wording. For regulated or technical trades, use authoritative industry or government sources for general descriptions, not to attribute specific practices to the client.
+- interactions.csv: route, control, initial state, action, expected observed result, observed source evidence, reconstructed result, test status. Test menus, dropdowns, anchors, gallery controls, accordions, contact links and validation safely; never deliver real submissions, bookings or payments in a prospect demo.
+- changes.md: issue, evidence, severity, business/user impact, proposed fix, preserved dependencies, acceptance test, actual result. Explicitly state "no change needed" for strong components.
+- qa.md: tool/version, commands, real outputs, before/after screenshots, unresolved issues and tested/untested coverage.
+
+## Acceptance gates
+A. Discovery: all known in-scope routes and states logged; inaccessible pages and limits visible. No generic design before the source specification is captured.
+B. Baseline: runnable build and shared source-specific components; screenshot comparisons at 360/768/1440px and matching state, route and behavior checks. Where rights are secured, preserve real logo and original photography; otherwise record placeholders as blockers to brand fidelity. Mark source-vs-baseline differences individually, including typography and layout. No arbitrary screenshot similarity score; optional pixel comparisons require stable browser, fonts, viewport and masking dynamic content, and never replace human review.
+C. Improvement: each intentional change traces to a finding or explicit client request. Check route parity, content accuracy, responsive layout, accessibility, SEO, actual performance under comparable conditions, navigation, console/network errors and safe demo forms. Test regression on unchanged pages too. Do not copy insecure or broken behavior. Use local or authorized test endpoints only.
+D. Pitch-ready: no unresolved critical build, navigation or accessibility blockers; remaining limits clearly marked. Provide an actual runnable private preview or instructions, before/after pairs, preserved strengths, specific value added and remaining permissions/integrations. No public deployment, production DNS change or outreach without separate approval.
+
+A missing browser, authorized asset, source repository, or working backend can yield a partial deliverable, not a passed gate. For an authorized paid migration, inspect the client-provided original repository/export and reuse licensed source where practical; record provenance and dependency licenses and plan backups, redirects and rollback under launch-client-website. Do not attempt to recover inaccessible server code.

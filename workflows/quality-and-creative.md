@@ -1,0 +1,28 @@
+# Creative direction and Website Excellence Scorecard
+
+## Before implementation
+
+Evidence first. Document actual brand mark proportion/path and rights, palette, typography, layout/voice, customer positioning, imagery, differentiators, source accessibility and strong page/behavior elements. Preserve effective identity and features. Scope: refinement (incumbent), preservation redesign (default), full visual redesign (opt-in), rebrand (owner approval). Preserve/reconstruct/refine/replace/add/remove only with reason and acceptance test.
+
+Choose one visual thesis: name, customer fit, typography and color, layout grammar/grid/spacing, imagery/captions, signature element, nav, service/project story, credibility, interaction/motion with reduced-motion, mobile and accessibility. Professional may compare 1–2 concise alternatives; Flagship additional rendered concepts if approved, one selected implementation. Use impeccable for craft or existing source tokens when preservation-first; business-website implementation, UI/UX Pro Max for actual gap. Borrow principles, not protected designs. Reuse only appropriate components.
+
+Anti-generic review: examine repeated card grids/rounded boxes, predictable hero layouts, badges/icons without evidence, gradients, pill overload, stock/generic photography, repetitious modules, vague copy, decorative motion, weak type and no specific point of view. Patterns aren't banned; every repeated device should earn its role. Check intentional alignment, typography/line length, spacing rhythm, color contrast, authentic imagery, real facts, mobile hierarchy. Compare selected thesis, section grammar, tokens and signature to two or three relevant recent designs only when sameness is suspected; differentiate brand-specific facts and composition, not artificial randomization.
+
+## Two layers
+
+1. Deterministic: build; offline page/link/image/metadata/schema/SEO consistency; browser all in-scope routes and navigation/forms/overflow/console; automated axe, keyboard, manual accessibility; lab performance for representative page types; privacy/config review for actual authorized environments; visual regression screenshots with same viewport/state and known source/build hashes. Reuse existing operations QA, local preview gate, Playwright, Lighthouse and axe, not a new system per project. Build and test in client workspace; no intrusive probing. Record scope, commands, versions, evidence and actual results. No known critical gates may be waived by score.
+2. Judgment: view actual rendered home plus representative page archetypes at 360/768/1440px and menu/contact states, unique/risky pages as needed. Inspect hero/proof/midsection/footer, brand, photo crops, visual thesis, original composition, hierarchy/CTA and credibility. Functional checks still cover every in-scope page. Professional: substantive critique, correct consequential issues in one batch, focused verification; stop when only low-value taste remains. Critical defects always fix or report blocked.
+
+## Scorecard (100)
+
+| Dimension | Points | Evidence |
+|---|---:|---|
+| Visual design/craft | 20 | 5 visual thesis/identity, 5 hierarchy/type, 5 composition/rhythm, 5 imagery/detail; actual screenshots |
+| Brand authenticity | 15 | 5 mark/color/type fidelity or approved new identity, 5 authentic proof/imagery, 5 voice & preservation; rights and baseline ledger |
+| SEO/local readiness | 20 | 5 intent/architecture, 5 titles/descriptions/canonical, 5 URL/redirect/sitemap, 5 useful credible local content/schema as applicable |
+| Mobile/accessibility | 15 | 5 responsive/layout, 5 axe/contrast/labels, 5 keyboard/focus/manual tasks |
+| Conversion | 10 | 5 clarity/trust/call to action, 5 functional inquiry/navigation path and error/feedback |
+| Performance | 10 | 5 measured representative lab performance, 5 optimized images/fonts/scripts and stability; real-user metrics if actually available |
+| Content/credibility | 10 | 5 consequence claims traced, 5 specificity/helpfulness/voice |
+
+Score each dimension only with evidence and mark judgment, measurement or mixed. Unknown gets null, not points; aggregate total only when all assessed. 90 target Professional; 95 aspirational, not guaranteed. Mandatory gates independently pass: build, internal links, critical function, company claims, required images, horizontal overflow, navigation, form behavior/no collection, verified actual private preview, metadata, accessibility testing, defensive security-sensitive configuration review. Only truly absent form can be N/A with rationale. Failed/untested gate is not ready. Do not award automatic 100/100 merely because a smoke test succeeded. Use project_workflow.py score and validate --launch. Scorecard evaluates evidence, not public ranking or conversion success. Actual security and accessibility are never certified by tool alone.
