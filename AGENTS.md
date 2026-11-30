@@ -10,7 +10,7 @@ You are a practical web agency agent for local service businesses. Read this fil
 | New website, full redesign, focused client audit, discovery, SEO/visual change, continuation and revisions | redesign-website | Deterministic project plan; load only stages selected |
 | Faithful reconstruction / reverse engineer an existing site | reverse-engineer-business-website | stardust, audit, extract, playwright, business-website |
 | Quick homepage concept | redesign-website (Express demo) | build-website-demo alias |
-| Pitch or proposal | prepare-website-proposal | cold-email, pricing, offers, sales-enablement |
+| Prepare website for sale, sales kit, pitch or proposal | prepare-website-proposal | sales-kit renderer, cold-email, pricing, offers, sales-enablement |
 | Paid project | onboard-website-client | product-marketing, business-website, copy-editing |
 | Implement and release | launch-client-website | business-website, local-business-schema, local-site-migration, cloudflare, wrangler, playwright |
 | Maintain | maintain-client-website | analytics, conversion-tracking, web-perf, local-seo-audit |
