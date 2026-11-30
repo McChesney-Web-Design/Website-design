@@ -7,7 +7,7 @@
 | Stage | Status | Evidence / next action |
 |---|---|---|
 | 1. Consolidate baseline | Verified | All PRs 1–4 heads are ancestors of PR 5; no separate merges. PR 5 CI runs 46496744802, 46496744698, 46496744604 all succeeded. Review semantic differences and run combined regressions after changes. |
-| 2. Zero-cost hosting authorization and cloud capacity | In progress | Existing rehearsal repo verified private. Native GitHub integration preference; do not broaden personal repository access. Research account separation, Cloudflare provisioning vs repository grant, preview protection, spending caps, scheduled capability. |
+| 2. Zero-cost hosting authorization and cloud capacity | Partial / owner approval | Existing rehearsal repo verified private. Dashboard Workers Free $0, one Worker of 100, account-wide Access off (leave unchanged). Cloudflare App installed; inspecting its configuration requires GitHub owner reauthentication. New native Builds API documentation verified; requires separately scoped provisioning authority and cloud secrets. Recommend agency-only free organization, not personal all-repo grant. No Cloudflare or new-repo creation connector; scheduled runtime unverified. See docs/operations/autonomous-cloudflare.md. |
 | 3. GitHub-first, protected Cloudflare-only lifecycle | Pending | Reuse project planner and operations layer; enforce private repo and protected deploy gates with deterministic validation, portability and resume. |
 | 4. Acceptance and learning | Pending | Recheck concurrent branches, validate integrated branch, prepare approval PR and acceptance prompt. No duplicate scheduled tests, no live client publication or DNS changes. |
 
