@@ -17,6 +17,8 @@ try {
   const page=await context.newPage();
   const d=JSON.parse(await readFile(join(root,'templates/sales-evidence.json'),'utf8'));
   d.business='Fictional garden service';d.release='fixture';
+  d.improvements=[{category:'Navigation',finding:'Fixture finding',change:'Clearer service links',benefit:'Easier discovery',evidence:'Fixture only',status:'observed',verification:'Fictional'}];
+  d.business_evidence=[{change:'Clearer service links',source_title:'Fictional survey',source_url:'https://example.com/research',year:'2026',population:'Synthetic fixture',finding:'Fixture research finding',application:'Easier discovery for fictional customers',limitation:'Test only'}];
   for(const [width,height] of [[1440,900],[390,844]]) {
     await page.setViewportSize({width,height});
     for(const [variant,color] of [['before','#ddd'],['after','#e9ffe8']]){
@@ -34,10 +36,12 @@ try {
     assert(await page.locator('img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));
     await page.locator('input[type=range]').first().press('End');
     assert.equal(await page.locator('.overlay').first().evaluate(el=>el.style.getPropertyValue('--reveal')),'100%');
-    for(const [id,v] of Object.entries({investment:2000,care:99,inquiries:10,conversion:20,revenue:3000,profit:500})) await page.locator('#'+id).fill(String(v));
-    assert.match(await page.locator('#result').innerText(),/8812\.00/);
+    assert(await page.getByRole('heading',{name:'Why these changes can help win customers'}).isVisible());
+    await page.getByText('Source and limitations',{exact:true}).click();
+    assert.equal(await page.getByRole('link',{name:'Fictional survey'}).getAttribute('href'),'https://example.com/research');
+    assert.equal(await page.locator('#roi').count(),0);
     await page.getByRole('link',{name:'Draft proposal'}).click();
     assert.match(await page.locator('h1').innerText(),/Fictional/);
-    console.log(`PASS ${width}x${height}: responsive layout, image decode, slider, ROI, proposal navigation`);
+    console.log(`PASS ${width}x${height}: responsive layout, image decode, slider, business research, proposal navigation`);
   }
 }finally{await browser.close();await rm(dir,{recursive:true,force:true});}

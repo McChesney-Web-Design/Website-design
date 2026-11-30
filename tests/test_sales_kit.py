@@ -1,6 +1,5 @@
 import importlib.util
 import json
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +13,7 @@ class SalesKitTest(unittest.TestCase):
         d=json.loads((ROOT/'templates/sales-evidence.json').read_text())
         d['business']='Fictional <garden> service'
         d['improvements']=[dict(category='Navigation',finding='Broken fictional route',change='Corrected route',benefit='Easier discovery',evidence='Fixture only',status='observed',verification='Not real customer data')]
+        d['business_evidence']=[dict(change='Corrected route',source_title='Fictional survey',source_url='https://example.com/research',year='2026',population='Synthetic fixture',finding='Fixture finding',application='Clearer routes for fictional customers',limitation='Not empirical evidence; test only')]
         return d
 
     def test_render_and_reuse(self):
@@ -23,6 +23,8 @@ class SalesKitTest(unittest.TestCase):
             kit.render(source,out); self.assertEqual(original,(out/'manifest.json').read_bytes()); self.assertEqual(stamp,(out/'index.html').stat().st_mtime_ns)
             page=(out/'index.html').read_text(); self.assertIn('&lt;garden&gt;',page); self.assertIn('Matched screenshots are not yet available',page)
             self.assertIn('noindex',page); self.assertTrue((out/'proposal.html').exists())
+            self.assertIn('Why these changes can help win customers',page); self.assertIn('https://example.com/research',page)
+            self.assertIn('Fixture finding',(out/'report.md').read_text()); self.assertNotIn('return calculator',page.lower())
 
     def test_invalid_claim_and_privacy(self):
         d=self.fixture(); d['readiness']['presentation']='pass'
@@ -32,8 +34,11 @@ class SalesKitTest(unittest.TestCase):
         d=self.fixture(); d['preview_url']='javascript:alert(1)'
         with self.assertRaises(ValueError): kit.validate(d)
 
-    def test_roi(self):
-        js=(ROOT/'templates/sales-roi.html').read_text().split('<script>')[1].split('function updateROI')[0]
-        result=subprocess.check_output(['node','-e',js+'console.log(JSON.stringify(calculateROI(2000,99,10,20,3000,500)))'],text=True)
-        d=json.loads(result); self.assertEqual(d['jobs'],2); self.assertEqual(d['revenue'],6000); self.assertEqual(d['breakEven'],4); self.assertEqual(d['year'],8812)
-        self.assertAlmostEqual(d['payback'],2000/901)
+    def test_research_must_match_and_be_attributed(self):
+        for field, value in [('change','Different feature'),('source_url',''),('limitation',''),('population','')]:
+            d=self.fixture(); d['business_evidence'][0][field]=value
+            with self.assertRaises(ValueError): kit.validate(d)
+        d=self.fixture(); d['business_evidence']=[]; d['roi']=True
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp); source=p/'evidence.json'; source.write_text(json.dumps(d)); kit.render(source,p/'out')
+            page=(p/'out/index.html').read_text(); self.assertIn('Relevant empirical research is not yet verified',page); self.assertNotIn('return calculator',page.lower())
