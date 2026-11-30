@@ -3,6 +3,7 @@ name: website-operations
 description: Orchestrate authorized post-sale website hosting, migrations, deployment, client updates, forms, backups, incidents, care plans, reports, portfolio management and offboarding.
 ---
 # Website operations
+For authorized presales Worker previews, use `docs/operations/autonomous-cloudflare.md` before any provider operation. Native Workers Builds, independent private GitHub repositories, fail-closed preview protection and permanent $0 additional cost are required. Existing post-sale release and DNS approvals remain separate.
 Read AGENTS.md, standards/agency-standards.md, docs/operations/architecture.md and docs/operations/owner-manual.md. Confirm operation, exact client ID, private repository, domain, environment, plan and authorization. Never infer the target from a similar business name. No credentials or real client records in the agency's public repository. Use only authorized access; never probe vulnerabilities or enumerate unrelated infrastructure.
 
 Route to:

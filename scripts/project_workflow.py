@@ -526,6 +526,92 @@ def launch_issues(state, workspace):
     return problems
 
 
+def sales_ready_issues(state, workspace):
+    """Check recorded evidence, not live provider facts; missing evidence fails closed."""
+    problems = issue_list(state)
+    if problems:
+        return problems
+    required = ("intake", "research", "industry", "brand", "discovery", "seo", "direction",
+                "content", "build", "critique", "qa", "preview", "pitch", "closeout")
+    if state["project"]["kind"] == "existing":
+        required += ("audit",)
+        if state["project"]["redesign_level"] in {"preserve", "refinement"}:
+            required += ("baseline",)
+    for name in required:
+        ok, why = status_of(state, workspace, name, "professional")
+        if not ok:
+            problems.append(f"{name}: {why}")
+    problems.extend(f"mandatory QA gate: {x}" for x in evaluate_scorecard(state["qa"])["unpassed_gates"])
+    preview = state["preview"]
+    cloud = preview.get("cloud", {})
+    cloud = cloud if isinstance(cloud, dict) else {}
+    if preview.get("method") != "authenticated" or preview.get("privacy_verified") is not True:
+        problems.append("Actual authenticated remote preview required; loopback is QA only.")
+    if cloud.get("provider") != "cloudflare" or cloud.get("repository_private") is not True:
+        problems.append("Cloudflare and independent verified private GitHub repository required.")
+    repo = cloud.get("repository", "")
+    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or repo.casefold() == "dmcchesney96/website-design":
+        problems.append("Independent GitHub repository owner/name required.")
+    url = cloud.get("url", "")
+    if not isinstance(url, str) or not https_url(url) or not (urlsplit(url).hostname or "").endswith(".workers.dev"):
+        problems.append("Verified Cloudflare workers.dev preview URL required.")
+    commit = cloud.get("commit", "")
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        problems.append("Exact deployed Git commit required.")
+    if not all(isinstance(cloud.get(k), str) and cloud[k].strip() for k in ("worker_id", "deployment_id", "repository_id")):
+        problems.append("Immutable repository, Worker and deployment identifiers required.")
+    build_hash = state["stages"].get("build", {}).get("output_hash")
+    if not build_hash or cloud.get("build_hash") != build_hash or state["qa"].get("build_hash") != build_hash:
+        problems.append("Deployment and QA must bind to exact current build evidence.")
+    for key in ("access_before_content", "unauthenticated_denied", "authenticated_verified", "all_hostnames_checked", "free_capacity_verified", "zero_spend_verified"):
+        if cloud.get(key) is not True:
+            problems.append(f"Provider verification missing: {key}")
+    def recorded_file(path, stage):
+        try:
+            if not within(workspace, path).is_file() or hash_artifact(workspace, path) != state["stages"].get(stage, {}).get("artifacts", {}).get(path):
+                return False
+            return True
+        except (ValueError, OSError, TypeError):
+            return False
+    for path, stage in ((cloud.get("evidence"), "preview"), (".agency/sales-evidence.json", "pitch"),
+                        ("sales-kit/manifest.json", "pitch"), (state["sales"].get("handover"), "pitch")):
+        if not recorded_file(path, stage):
+            problems.append(f"Missing current recorded {stage} artifact: {path or 'unspecified'}")
+    try:
+        packet = json.loads(within(workspace, ".agency/sales-evidence.json").read_text())
+        manifest = json.loads(within(workspace, "sales-kit/manifest.json").read_text())
+        try:
+            from . import sales_kit
+        except ImportError:
+            import sales_kit
+        sales_kit.validate(packet)
+        if packet.get("release") != commit or packet.get("preview_url") != url or packet["readiness"].get("presentation") != "pass":
+            problems.append("Sales kit must match exact deployed commit and preview, with presentation gate passed.")
+        if manifest.get("private") is not True or manifest.get("input_sha256") != hash_artifact(workspace, ".agency/sales-evidence.json"):
+            problems.append("Sales kit manifest does not match the private input.")
+        outputs = manifest.get("outputs", {})
+        for name in ("index.html", "proposal.html", "report.md", "outreach-meeting-video.md"):
+            if outputs.get(name) != hash_artifact(workspace, "sales-kit/" + name):
+                problems.append(f"Missing or stale sales output: {name}")
+        if state["project"]["kind"] == "existing":
+            seen = set()
+            for comparison in packet["comparisons"]:
+                viewport = str(comparison.get("viewport", "")).replace("×", "x").replace(" ", "")
+                if viewport in {"1440x900", "390x844"} and urlsplit(comparison["after_url"]).hostname == urlsplit(url).hostname:
+                    if recorded_file(comparison.get("annotation"), "pitch"):
+                        seen.add(viewport)
+            if seen != {"1440x900", "390x844"}:
+                problems.append("Matched annotated original/deployed desktop and mobile evidence required.")
+    except (ValueError, KeyError, TypeError, OSError, AttributeError):
+        problems.append("Sales kit or comparison evidence incomplete or invalid.")
+    try:
+        if not within(workspace, ".agency/progress.md").is_file():
+            problems.append("Persistent progress checkpoint required.")
+    except (ValueError, OSError):
+        problems.append("Persistent progress checkpoint required.")
+    return problems
+
+
 def choose_mode(task, mode=None, stored=None):
     return mode or stored or ("express" if task in {"audit", "demo", "revision"} else "professional")
 
@@ -672,7 +758,9 @@ def main():
     record.add_argument("--evidence", action="append", default=[], help="Workspace-relative artifact; repeatable")
     record.add_argument("--note", default="")
     validate = sub.add_parser("validate")
-    validate.add_argument("--launch", action="store_true")
+    validation_mode = validate.add_mutually_exclusive_group()
+    validation_mode.add_argument("--launch", action="store_true")
+    validation_mode.add_argument("--sales-ready", action="store_true")
     sub.add_parser("questions")
     sub.add_parser("score")
     sub.add_parser("compare-design", help="Compare declared traits against a small curated fingerprint index; not pixel similarity")
@@ -720,7 +808,7 @@ def main():
                 save(workspace, state)
                 result = state["stages"][args.stage]
             elif args.command == "validate":
-                errors = launch_issues(state, workspace) if args.launch else []
+                errors = launch_issues(state, workspace) if args.launch else sales_ready_issues(state, workspace) if args.sales_ready else []
                 result = {"valid": not errors, "errors": errors}
                 print(json.dumps(result, indent=2))
                 return int(bool(errors))

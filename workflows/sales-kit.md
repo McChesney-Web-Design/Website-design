@@ -4,6 +4,8 @@ Use `plan --task sales` to select pitch and closeout without restarting a redesi
 
 Readiness gates are cumulative: internal (working concept, accurate brand/content, offline form safety), presentation (matched screenshot evidence, current QA, private access, approved presentation scope), agreement (scope, proposed pricing, exclusions and owner review), launch (verified contact/claims/rights, live integration consent and acceptance, DNS/email preservation and release approval). Mark pass, partial, blocked or unknown individually; do not equate missing launch approvals with an inability to request a meeting.
 
+Full sales-ready status is distinct from a meeting draft: require the protected Cloudflare-only deployment of exact committed private GitHub source, current QA, original/deployed annotated desktop/mobile captures, evidence-based sales kit/outreach draft, portable handover and completed learning. `project_workflow.py validate --sales-ready` checks evidence consistency; the agent must verify provider facts live. No alternative hosting or loopback-as-deliverable. Record blocked requirements; never send automatically.
+
 Reuse matched real captures when current; otherwise use existing `scripts/browser_qa.mjs` or authorized browser session, 1440×900 and 390×844, same routes and dimensions, date/URL/revision and screenshot hashes. Do not bypass login, submit forms, or use generated substitutes. For comparable speed evidence use existing locked Lighthouse runner under matching conditions; otherwise label historical metrics or omit comparison. Save screenshots beside input in `screenshots/`; relative paths only. Copy source artifacts into the private output with their permission and provenance.
 
 ## Research-backed customer acquisition case
