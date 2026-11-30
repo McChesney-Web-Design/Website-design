@@ -80,6 +80,26 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn("baseline", steps)
         self.assertIn("build", steps)
 
+    def test_unrelated_industry_does_not_load_construction_knowledge(self):
+        self.state = state(kind="new", industry="florist")
+        result = self.plan()
+        refs = {p for step in result["steps"] for p in step.get("references", [])}
+        self.assertNotIn("knowledge/industries/construction.md", refs)
+        self.assertNotIn("knowledge/design/benchmarks.md", refs)
+        ids = {x["id"] for x in result["relevant_lessons"]}
+        self.assertNotIn("noinvented-trade-claims", ids)
+        self.assertNotIn("verify-current-journeys", ids)
+        self.assertNotIn("preserve-before-improving", ids)
+
+    def test_declared_design_traits_distinguish_component_variants(self):
+        refs = json.loads((wf.ROOT / "knowledge/design/fingerprints.json").read_text())["examples"]
+        comparison = wf.compare_design(refs[0], refs)["comparisons"][0]
+        self.assertFalse(comparison["review_suggested"])
+        self.assertTrue(comparison["shared_components"])
+        self.assertEqual(comparison["matching_traits"], [])
+        clone = {**refs[0], "id": "new-design"}
+        self.assertTrue(wf.compare_design(clone, refs)["comparisons"][0]["review_suggested"])
+
     def test_flagship_only_explicit(self):
         self.assertEqual(self.plan(mode="flagship")["soft_budgets"]["competitors"], 5)
         self.assertEqual(self.plan()["soft_budgets"]["competitors"], 3)

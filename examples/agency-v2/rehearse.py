@@ -48,6 +48,9 @@ def rehearse(workspace, browser_report=None):
     s["discovery"] = {"status": "Fictional brief sufficient for practice; no real owner or production scope"}
     s["seo"]["pages"] = list(seo.values())
     s["creative"] = {"thesis": "Industrial field editorial", "signature": "Survey illustration and numbered scope rows", "tokens": s["brand"]["palette"], "mobile": "Stacked hierarchy, wrapped nav"}
+    fingerprints = json.loads((ROOT / "knowledge/design/fingerprints.json").read_text())["examples"]
+    s["creative"]["fingerprint"] = fingerprints[0]
+    assert not wf.compare_design(fingerprints[0], fingerprints)["comparisons"][0]["review_suggested"]
     s["claims"] = [{"id": "fictional-disclosure", "kind": "business", "text": "Fictional agency design example", "status": "verified", "fact_ids": ["fictional"], "routes": list(seo), "used": True}]
     s["content"] = {"status": "Fictional trade concepts; no real credentials, experiences or delivery promises"}
     s["implementation"] = {"output_dir": "site", "source_files": ["source"],

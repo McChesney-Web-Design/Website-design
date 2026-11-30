@@ -12,3 +12,5 @@ Use only what serves the client's identity. All files here are original agency r
 | CTA/footer | bold field panel or understated editorial closing | accessible contrast, navigation/disclosure |
 
 Copy base.css and choose/modify or replace a skin. Reuse behavior, not brand or visual sameness. For a genuine before/after comparison show authorized matched images side by side with equivalent captions; avoid heavy sliders unless useful. Add trust detail only from verified fact ledger. No external resources/trackers or new dependencies. Use local static check, browser axe, responsive screenshots and relevant QA. Existing operations forms remain the approved paid production baseline. Example builds: examples/agency-v2/build.py.
+
+Rendered review lesson: avoid fixed narrow heading measures at medium widths; let longer service labels wrap naturally and use specific link text. The same semantic list and process components can use distinct editorial vs numbered/grid composition; compare declared design traits and actual screenshots before reusing a visual skin.

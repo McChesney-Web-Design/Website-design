@@ -50,6 +50,9 @@ def validate_lesson(lesson, public=False):
         problems.append("Owner preferences stay in the private owner index")
     if public and visibility != "agency":
         problems.append("Public index contains private lesson")
+    kinds = lesson.get("project_kinds")
+    if kinds is not None and (not isinstance(kinds, list) or not kinds or not all(x in {"new", "existing"} for x in kinds)):
+        problems.append("Invalid project_kinds filter")
     if public and any(k in lesson for k in ("client", "client_name", "client_id", "owner", "owner_name", "private_evidence", "project_id", "personal_data")):
         problems.append("Private identifiers/evidence are not allowed in the public index")
     for key in ("topics", "industries", "evidence"):
@@ -109,13 +112,15 @@ def validate_index(lessons):
     return errors
 
 
-def select(lessons, industry, topics, limit=5):
+def select(lessons, industry, topics, limit=5, kind=None):
     """Small deterministic lookup; no unrelated full-text documents loaded."""
     wanted = {str(x).strip().casefold() for x in topics if x}
     trade = str(industry).casefold()
     candidates = []
     for lesson in lessons:
         if lesson.get("visibility") == "project":
+            continue
+        if kind and lesson.get("project_kinds") and kind not in lesson["project_kinds"]:
             continue
         trades = {x.casefold() for x in lesson.get("industries", [])}
         specific = any(t != "all" and (t in trade or trade in t and trade) for t in trades)
@@ -228,7 +233,7 @@ def main():
             raise ValueError("; ".join(errors))
         if args.command == "lookup":
             entries = load_index() + read_owner(workspace, args.private_index)
-            result = select(entries, state["project"]["industry"], args.topic)
+            result = select(entries, state["project"]["industry"], args.topic, kind=state["project"]["kind"])
         else:
             review = json.loads(project.within(workspace, args.review).read_text(encoding="utf-8"))
             result = closeout(state, workspace, review, args.private_index)

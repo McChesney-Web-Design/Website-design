@@ -7,8 +7,13 @@ def e(value):
 
 
 def nav(brand, routes, current, skin):
-    links = "".join(f'<a href="{e(path)}"{""" aria-current="page" """ if path == current else ""}>{e(label)}</a>'
-                    for path, label in routes)
+    def current_attr(path):
+        if path == current:
+            return ' aria-current="page"'
+        if path != "/" and path.endswith("/") and current.startswith(path):
+            return ' aria-current="location"'
+        return ""
+    links = "".join(f'<a href="{e(path)}"{current_attr(path)}>{e(label)}</a>' for path, label in routes)
     return f'''<a class="skip" href="#main">Skip to content</a><header class="site-header">
       <div class="header-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true">{e(brand["mark"])}</span>
       <span>{e(brand["name"])}<small>{e(brand["tagline"])}</small></span></a>
@@ -28,7 +33,7 @@ def hero(eyebrow, title, description, cta, href, visual, variant="split"):
 
 def service_rows(services, heading="What we do", variant="index"):
     items = "".join(f'<li><span class="number" aria-hidden="true">{i:02}</span><div><h3>{e(s["title"])}</h3><p>{e(s["description"])}</p></div>'
-                    + (f'<a class="text-link" href="{e(s["href"])}" aria-label="Explore {e(s["title"])}">Explore <span aria-hidden="true">↗</span></a>' if s.get("href") else "")
+                    + (f'<a class="text-link" href="{e(s["href"])}">View {e(s["title"])} <span aria-hidden="true">↗</span></a>' if s.get("href") else "")
                     + "</li>" for i, s in enumerate(services, 1))
     return f'<section class="services services-{e(variant)}" id="services"><div class="section-heading"><p class="eyebrow">Capabilities</p><h2>{e(heading)}</h2></div><ol>{items}</ol></section>'
 

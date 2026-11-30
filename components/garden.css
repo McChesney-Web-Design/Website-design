@@ -16,10 +16,17 @@
 .garden .services{background:#e9e8d9}
 .garden .section-heading{max-width:46rem;margin-inline:auto;text-align:center}
 .garden .services ol{max-width:900px;margin-inline:auto}
-.garden .services li{padding-block:2rem}
-.garden .number{color:#67693e}
+.garden .services li{display:block;padding-block:1.65rem}
+.garden .services li > div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:1.5rem;align-items:baseline}
+.garden .services li h3{margin:0;font-size:clamp(1.45rem,2.3vw,2rem)}
+.garden .services .number{display:none}
 .garden .process{max-width:1100px;margin-inline:auto}
+.garden .process ol{grid-template-columns:1fr;gap:0}
+.garden .process li{display:grid;grid-template-columns:4rem minmax(0,.7fr) minmax(0,1.4fr);gap:clamp(.65rem,2vw,2rem);align-items:baseline;padding-block:1.3rem}
+.garden .process li strong{font:400 clamp(1.35rem,2vw,1.9rem)/1.2 var(--display);margin:0}
+.garden .process li p,.garden .process li::before{margin:0}
 .garden .cta{border-top:1px solid var(--rule);background:#e3e7d5}
 .garden .footer{background:#253f32;color:#f8f4eb;--rule:#b1baa1;--focus:#f1c686}
 .garden .estimate-panel{border-top:1px solid var(--rule)}
+@media(max-width:600px){.garden .services li > div{grid-template-columns:1fr;gap:.5rem}.garden .process li{grid-template-columns:2.25rem minmax(0,1fr);gap:.45rem .8rem}.garden .process li p{grid-column:2}}
 @media(max-width:500px){.garden .wordmark{font-size:1.25rem}.garden .hero-editorial{padding-top:2.3rem}.garden h1{font-size:clamp(3rem,13vw,3.8rem)}}

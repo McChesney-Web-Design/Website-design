@@ -5,7 +5,8 @@
 .field .header-cta{color:#ffdb88}
 .field .hero{border-bottom:1px solid var(--rule)}
 .field .hero .eyebrow,.field .number{color:#78500d}
-.field h1{font-weight:900;line-height:.94;max-width:10ch}
+.field h1{font-weight:900;line-height:.98;max-width:15ch}
+.field .hero-split h1{max-width:13ch}
 .field h2{font-weight:800}
 .field .visual{background:#252e22;color:#ffefce}
 .field .visual figcaption{padding:.8rem 1rem;letter-spacing:.04em}
@@ -18,4 +19,4 @@
 .field .footer{background:#20271e;color:#efeee5;--rule:#767e71;--focus:#ffdb88}
 .field .estimate-panel{background:#e2ddcd;border-top:1px solid var(--rule)}
 .field .editorial .visual{order:2}
-@media(max-width:880px){.field .services{grid-template-columns:1fr;gap:1rem}.field .editorial .visual{order:0}}
+@media(max-width:880px){.field .services{grid-template-columns:1fr;gap:1rem}.field .editorial .visual{order:0}.field .hero-split h1,.field h1{max-width:none}.field .services h2{max-width:24ch}}

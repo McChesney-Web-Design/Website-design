@@ -22,6 +22,8 @@ STATE = ".agency/project.json"
 FACT_STATES = {"verified", "reported", "inferred", "industry", "unknown", "contradictory", "approval-required"}
 RIGHTS = {"owner-approved", "licensed", "original", "illustration", "unknown", "excluded"}
 DECISIONS = {"preserve", "refine", "reconstruct", "replace", "add", "remove", "repair"}
+CONSTRUCTION_TRADES = ("construction", "contractor", "excavat", "grading", "land clearing", "lot development", "septic", "utilities",
+                       "landscap", "hardscap", "roof", "concrete", "remodel", "home build", "hvac", "plumb", "electric", "tree service")
 WEIGHTS = {"visual": 20, "brand": 15, "seo": 20, "mobile_accessibility": 15, "conversion": 10, "performance": 10, "content": 10}
 GATES = ("build", "links", "functionality", "claims", "images", "overflow", "navigation", "forms",
          "preview_privacy", "metadata", "accessibility", "security_configuration")
@@ -50,6 +52,10 @@ def field(state, key):
             return None
         value = value[name]
     return value
+
+
+def construction_trade(industry):
+    return any(tag in str(industry).casefold() for tag in CONSTRUCTION_TRADES)
 
 
 def snapshot(state, paths):
@@ -452,6 +458,27 @@ def affected_pages(state, changed, requested, category):
     return sorted(affected) if affected and affected <= set(all_routes) else all_routes
 
 
+def compare_design(fingerprint, references, limit=3):
+    """Compare declared categorical design characteristics, not image pixels."""
+    traits = fingerprint.get("traits", {})
+    components = fingerprint.get("components", [])
+    if not isinstance(traits, dict) or not traits or not all(isinstance(v, str) and v for v in traits.values()):
+        raise ValueError("creative.fingerprint.traits must describe the actual visual system")
+    if not isinstance(components, list) or any(not isinstance(v, str) for v in components):
+        raise ValueError("creative.fingerprint.components must name reused component variants")
+    comparisons = []
+    for other in references:
+        if other.get("id") == fingerprint.get("id"):
+            continue
+        matches = sorted(k for k, v in traits.items() if str(other.get("traits", {}).get(k, "")).strip().casefold() == v.strip().casefold())
+        comparisons.append({"id": other["id"], "matching_traits": matches,
+                            "shared_components": sorted(set(components) & set(other.get("components", []))),
+                            "review_suggested": len(matches) >= 4,
+                            "evidence": other.get("evidence", "")})
+    return {"note": "Trait overlap is a focused review signal, not a perceptual similarity score or automatic rejection.",
+            "comparisons": sorted(comparisons, key=lambda x: (-len(x["matching_traits"]), x["id"]))[:limit]}
+
+
 def launch_issues(state, workspace):
     """Release authorization is deliberately stricter than an unofficial preview."""
     problems = issue_list(state)
@@ -568,7 +595,12 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
             pending.add(name)
         step = {"stage": name, "action": action, "reason": reason}
         if action in {"run", "recheck"}:
-            step.update({"skills": stage["skills"], "references": stage["references"], "completion": stage["completion"]})
+            references = stage["references"]
+            if not construction_trade(p["industry"]):
+                references = [r for r in references if r not in {"knowledge/industries/construction.md", "knowledge/design/benchmarks.md"}]
+            step.update({"skills": stage["skills"], "references": references, "completion": stage["completion"]})
+            if name == "industry" and not references:
+                step["industry_note"] = "No matching trade profile; use focused authoritative industry research, never unrelated construction knowledge."
             if stage.get("optional_skills"):
                 step["optional_skills"] = stage["optional_skills"]
         steps.append(step)
@@ -590,7 +622,9 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
     topics = [task, category] if task == "revision" else [task, *[s["stage"] for s in steps if s["action"] == "run"]]
     if p["kind"] == "new":
         topics = [x for x in topics if x not in {"redesign", "audit", "reconstruction", "brand", "visual"}]
-    result["relevant_lessons"] = learning.select(learning.load_index() + learning.read_owner(workspace), p["industry"], topics)
+    if task == "revision" and category in {"typography", "image", "navigation"}:
+        topics.append("visual")
+    result["relevant_lessons"] = learning.select(learning.load_index() + learning.read_owner(workspace), p["industry"], topics, kind=p["kind"])
     result["learning_events"] = pending_events
     if task == "revision":
         result["affected_routes"] = affected_pages(state, changed, routes, category)
@@ -641,6 +675,7 @@ def main():
     validate.add_argument("--launch", action="store_true")
     sub.add_parser("questions")
     sub.add_parser("score")
+    sub.add_parser("compare-design", help="Compare declared traits against a small curated fingerprint index; not pixel similarity")
     event = sub.add_parser("event")
     event.add_argument("event_type", choices=["milestone", "completion", "significant-problem", "consequential-feedback", "release"])
     event.add_argument("--summary", required=True)
@@ -693,6 +728,12 @@ def main():
                 result = initial_questions(state)
             elif args.command == "score":
                 result = evaluate_scorecard(state["qa"])
+            elif args.command == "compare-design":
+                fingerprint = state["creative"].get("fingerprint")
+                if not fingerprint:
+                    raise ValueError("Record selected creative.fingerprint (traits and component IDs) first")
+                references = json.loads((ROOT / "knowledge/design/fingerprints.json").read_text())["examples"]
+                result = compare_design(fingerprint, references)
             elif args.command == "event":
                 event = {"type": args.event_type, "summary": args.summary, "evidence": args.evidence}
                 event["id"] = digest(event)[:20]

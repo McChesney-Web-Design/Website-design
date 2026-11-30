@@ -24,11 +24,11 @@ FIELD_PROCESS = [
     ("Plan the handoff", "Discuss sequencing and project-specific constraints before any work begins."),
 ]
 DETAILS = {
-    "excavation": ("Excavation", "Start with the ground.", "Site excavation can make room for a foundation, access or a planned development. A useful estimate starts with a clear purpose and actual site conditions.",
+    "excavation": ("Excavation", "Excavation starts with the site.", "Site excavation can make room for a foundation, access or a planned development. A useful estimate starts with a clear purpose and actual site conditions.",
                    [("Access", "Where machinery and materials can reach the intended work."), ("Scope", "What needs to be moved, removed or left undisturbed."), ("Coordination", "Plans, known utilities and the responsibilities of other trades.")]),
-    "grading": ("Grading", "Shape what comes next.", "Grading prepares terrain for its intended use. Existing slope, elevations, soil and the owner's plans influence the appropriate scope.",
+    "grading": ("Grading", "Grading shapes what comes next.", "Grading prepares terrain for its intended use. Existing slope, elevations, soil and the owner's plans influence the appropriate scope.",
                  [("Intended use", "A building pad, approach or open area may call for different work."), ("Existing terrain", "Discuss water movement, access and features that should remain."), ("Project plans", "Confirm design elevations and requirements with the appropriate professionals.")]),
-    "septic": ("Septic installation", "Plan for the property.", "Onsite wastewater systems depend on the property, site evaluation, system design and approval from the relevant local authority. No two sites can be assumed identical.",
+    "septic": ("Septic installation", "Septic installation starts with the property.", "Onsite wastewater systems depend on the property, site evaluation, system design and approval from the relevant local authority. No two sites can be assumed identical.",
                [("Site evaluation", "Confirm the location and documented suitability of the intended system."), ("Responsibility", "Identify who will design, permit, install and inspect the system."), ("Scope", "Use an approved plan to discuss the installation, access and timing.")])
 }
 
@@ -37,7 +37,7 @@ def field_pages():
     picture = ui.figure("/assets/field-plan.svg", "Illustrated topographic field plan with excavator", "01 / Original concept illustration — not company project photography.")
     pages = {
         "/": ("Ridge & Grade | Sitework design concept", "Fictional contractor website practice: excavation, grading and septic installation with a clear inquiry path.",
-              ui.hero("Site preparation / Local contractor concept", "Good ground changes everything.", "A sitework concept built around the questions that matter before the first machine arrives: the site, the scope and what comes next.",
+              ui.hero("Site preparation / Local contractor concept", "Good ground changes everything.", "Excavation, grading and septic installation — three example services shaped around the questions that matter before the first machine arrives.",
                       "Explore the work", "/services/", picture)
               + ui.service_rows(FIELD_SERVICES, "From first cut to ready ground.")
               + ui.process(FIELD_PROCESS, "A clearer path to the first day.", "An example customer journey for a sitework inquiry.")

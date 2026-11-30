@@ -109,6 +109,8 @@ jobs:
         with:
           name: agency-v2-fictional-benchmark-evidence
           path: |
+            examples/agency-v2/dist/field
+            examples/agency-v2/dist/garden
             examples/agency-v2/dist/evidence/field
             examples/agency-v2/dist/evidence/garden
             examples/agency-v2/dist/evidence/performance-summary.json

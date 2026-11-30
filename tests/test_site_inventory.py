@@ -59,6 +59,18 @@ class SiteInventoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             site.seo_files(self.state, production=True)
 
+    def test_production_staging_canonical_plan(self):
+        self.state["project"]["production_origin"] = "https://example.com"
+        for page in self.state["seo"]["pages"]:
+            route = page["route"]
+            page["canonical"] = "https://example.com" + route
+            f = self.root / route.lstrip("/") / "index.html"
+            f.write_text(f.read_text().replace('content="noindex"', 'content="index,follow"').replace("</head>", f'<link rel="canonical" href="{page["canonical"]}"></head>'))
+        for name, body in site.seo_files(self.state, production=True).items():
+            (self.root / name).write_text(body)
+        self.assertTrue(site.seo_check(self.root, self.state, production=True)["passed"])
+        self.assertFalse(site.seo_check(self.root, self.state)["passed"])
+
     def test_schema_invalid_or_unverified(self):
         p = self.root / "index.html"
         p.write_text(p.read_text().replace("</head>", '<script type="application/ld+json">{"@type":"LocalBusiness","name":"Unsupported"}</script></head>'))

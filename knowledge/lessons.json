@@ -7,6 +7,7 @@
       "visibility": "agency",
       "topics": ["brand", "redesign", "reconstruction", "visual", "audit"],
       "industries": ["all"],
+      "project_kinds": ["existing"],
       "summary": "Extract the actual logo, visual identity, all substantive routes and working interactions before changing design. Preserve effective components and require evidence for changes; reuse authorized originals only.",
       "cause": "An earlier contractor rehearsal replaced useful identity and pages rather than solving business problems.",
       "conditions": "Existing business website; full rebranding requires explicit approval.",
@@ -59,12 +60,39 @@
       "visibility": "agency",
       "topics": ["audit", "redesign", "seo", "navigation", "discovery"],
       "industries": ["all"],
+      "project_kinds": ["existing"],
       "summary": "Check actual high-value service and contact destinations and capture competing source claims. A cached indexed page is not proof of a working live route; repair broken journeys and ask about contradictory facts before redesigning.",
       "cause": "Prior contractor audit found working-looking visible links led to not-found pages and public contact details conflicted.",
       "conditions": "Existing website in scope; use permitted ordinary public navigation, never submit real forms.",
       "limitations": "Offline link consistency does not verify live routes, stale caches or owner confirmation.",
       "evidence": ["docs/agency-v2/baseline-and-results.md"],
       "action": {"target": ".agents/skills/reverse-engineer-business-website/SKILL.md", "status": "implemented", "validation": ["tests/test_site_inventory.py", "tests/test_project_workflow.py"]}
+    },
+    {
+      "id": "component-variants-not-templates",
+      "classification": "component-improvement",
+      "visibility": "agency",
+      "topics": ["visual", "direction", "typography", "mobile", "components"],
+      "industries": ["all"],
+      "summary": "Reuse semantic behavior but vary composition, type rhythm and section structure. Inspect medium-width headings for arbitrary narrow text columns; write specific visible service link labels rather than repeated generic Explore labels.",
+      "cause": "Rendered fictional examples showed excess narrow headings at tablet width and nearly identical mid-page component compositions despite distinctive heroes.",
+      "conditions": "When building from the component starter or adapting a similar responsive system.",
+      "limitations": "Avoid a blanket ban on numbering or shared components; compare actual client identity, viewport and customer need.",
+      "evidence": ["docs/agency-v2/baseline-and-results.md", "knowledge/design/fingerprints.json"],
+      "action": {"target": "components/README.md", "status": "implemented", "validation": ["scripts/browser_qa.mjs", "examples/agency-v2/rehearse.py", "tests/test_project_workflow.py"]}
+    },
+    {
+      "id": "use-existing-skill-creator",
+      "classification": "workflow-improvement",
+      "visibility": "agency",
+      "topics": ["skills", "learning", "closeout", "workflow"],
+      "industries": ["all"],
+      "summary": "Reuse the pinned official Skill Creator for justified skill edits. Prefer correcting an existing skill, reference, component or script; validate structure and actual behavior separately. Do not add a parallel engineering layer.",
+      "cause": "Skill optimization could otherwise duplicate a capability already available and increase routine context consumption.",
+      "conditions": "When a meaningful lesson or owner request justifies a skill/capability change.",
+      "limitations": "A structurally valid skill does not demonstrate correct outcomes; real scenario evidence is still required, core changes need approval.",
+      "evidence": ["AGENTS.md", "workflows/continuous-improvement.md"],
+      "action": {"target": "AGENTS.md", "status": "verified", "validation": ["tests/test_project_workflow.py", "examples/agency-v2/rehearse.py"]}
     }
   ]
 }

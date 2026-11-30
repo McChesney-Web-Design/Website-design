@@ -15,7 +15,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,[tabindex]:focus-visib
 .mark{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;font-size:1.25rem;font-weight:900}
 nav{display:flex;gap:clamp(.7rem,2vw,2rem);align-items:center;flex-wrap:wrap}
 nav a,.header-cta{font-size:.9rem;font-weight:700;text-decoration:none;padding-block:.5rem}
-nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px}
+nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px}
 .header-cta{white-space:nowrap}
 main{max-width:1440px;margin:auto}
 section{padding-inline:clamp(1.25rem,5.5vw,5.25rem)}
@@ -39,7 +39,7 @@ h3{font-size:clamp(1.2rem,2vw,1.65rem)}
 .services li:last-child{border-bottom:1px solid var(--rule)}
 .services li p{max-width:47rem;margin-bottom:0}
 .number{font-variant-numeric:tabular-nums;font-weight:700}
-.text-link{font-size:.9rem;font-weight:800;white-space:nowrap}
+.text-link{font-size:.9rem;font-weight:800}
 .process ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,3vw,3rem);counter-reset:step;margin-top:2rem}
 .process li{border-top:2px solid var(--rule);padding-top:1.5rem}
 .process li::before{counter-increment:step;content:"0" counter(step) " /";display:block;font-weight:800;margin-bottom:.8rem}
