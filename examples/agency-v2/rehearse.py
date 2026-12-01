@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from scripts import project_workflow as wf, site_inventory as inventory, agency_learning as learning, check_private_demo
+from scripts import project_workflow as wf, site_inventory as inventory, agency_learning as learning, check_private_demo, resource_library as resources
 from build import build
 
 
@@ -39,6 +39,22 @@ def rehearse(workspace, browser_report=None):
         {"id": "priority", "field": "priority_services", "value": ["excavation", "grading", "septic"], "status": "verified", "source_ids": ["brief"]}
     ]
     initial = wf.make_plan(s, ws)
+    # Exercise the same catalog and rights/hash validation used by real projects.
+    # The fictional CI fixture intentionally has no private library access.
+    wf.save(ws, s)
+    matches = resources.search([resources.PUBLIC], "hero", "construction", "python-static")
+    assert any(row["id"] == "original-static-starter" and row["version"] == "1.0.0" for row in matches)
+    selected = resources.vendor([resources.PUBLIC], "original-static-starter", "1.0.0",
+                                ws, "vendor/agency", "python-static")
+    for item in selected["files"]:
+        original = Path(item["path"]).relative_to("vendor/agency/original-static-starter/1.0.0")
+        assert wf.hash_file(source / original) == item["sha256"]
+    resources.review(ws, {"access": "private-unavailable", "features": [{
+        "feature": "static site components", "query": "hero", "decision": "reuse",
+        "reason": "The fixture uses the same hash-verified original component files.",
+        "resource_id": "original-static-starter", "version": "1.0.0"
+    }]})
+    s = wf.read(ws)
     seo = build(ws / "site", "field")
     s["scope"]["routes"] = sorted(seo)
     s["routes"] = [{"path": p, "decision": "add", "files": ["site/" + p.lstrip("/") + "index.html"]} for p in seo]
