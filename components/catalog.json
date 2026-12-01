@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "resources": [{
+    "id": "original-static-starter", "version": "1.0.0", "name": "Original static component starter", "type": "component-bundle", "status": "approved",
+    "description": "Responsive navigation, hero, service rows, process, estimate demo, CTA and footer with shared CSS and two optional skins.",
+    "industries": ["general"], "tags": ["navigation", "hero", "service", "estimate", "form", "cta", "footer", "process"], "compatibility": ["python-static", "static-html"],
+    "source": "Agency original; components/README.md", "license": "Agency-original", "rights_evidence": "Original agency reference implementations documented in components/README.md", "commercial_use": true, "redistribution": true, "sanitized": true,
+    "files": [{"path":"components/site_parts.py","sha256":"8b32c472725a3218466869716618f3aea2883665a6cc791ff668cbb7d99871b7"},{"path":"components/base.css","sha256":"4ffd722defae6583baf25c6320df221cc59a425904e3ca4e782876372c2ebdef"},{"path":"components/field.css","sha256":"4a29141b5af723a4533b9b96ddf300751de5a554ce2c3c92d4f5de04be0ee851"},{"path":"components/garden.css","sha256":"82e9828f966427712b4157b7546fd834af19442cc7f0c997d274a71131674743"},{"path":"components/estimate.js","sha256":"88ee777c7acd972dec0fea89e6d1025102bef7b69e98f864c85a36f55ca77dbb"}],
+    "dependencies": ["Python 3 for generator; no runtime dependency"], "configuration": ["brand", "routes", "verified service descriptions", "skin"],
+    "accessibility": "Semantic markup, skip link, current-page state; retest actual viewport and keyboard.", "performance": "Local CSS and minimal JS; optimize real images independently.",
+    "validation": ["Existing original starter documented in components/README.md"], "limitations": "Estimate UI is demo-only, no live submissions; brand adaptation required.", "recommended": "Small service business sites and selective patterns", "avoid": "Deploying fictional footer or demo form as a real business interaction"
+  }]
+}

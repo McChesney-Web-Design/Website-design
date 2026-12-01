@@ -48,6 +48,10 @@ def validate_lesson(lesson, public=False):
         problems.append("Company requirements stay in their own project")
     if classification == "owner-preference" and visibility != "owner":
         problems.append("Owner preferences stay in the private owner index")
+    if "resource_ids" in lesson and (not isinstance(lesson["resource_ids"], list) or not all(isinstance(x, str) and re.fullmatch(r"[a-z0-9-]+@\d+\.\d+\.\d+", x) for x in lesson["resource_ids"])):
+        problems.append("resource_ids must identify resource@version")
+    if "preference_strength" in lesson and (visibility != "owner" or lesson["preference_strength"] not in {"strong", "optional", "context-specific", "rejected"}):
+        problems.append("Preference strength belongs in the owner-private index")
     if public and visibility != "agency":
         problems.append("Public index contains private lesson")
     kinds = lesson.get("project_kinds")
@@ -194,6 +198,9 @@ def closeout(state, workspace, review, private_store=None):
               "no_reusable_lesson": bool(review.get("no_reusable_lesson")),
               "checklist": checklist, "lessons": lessons,
               "agency_actions": [{"id": x["id"], **x["action"]} for x in lessons if x["visibility"] == "agency"]}
+    reuse = state.get("resource_reuse", {})
+    report["resource_reuse"] = {"selected": reuse.get("selected", []), "review": reuse.get("review", {}),
+                                "candidate_proposals": review.get("resource_candidates", [])}
     # Retain the history on meaningful milestones instead of replacing past observations.
     state["learning"].setdefault("history", []).append(report)
     state["learning"]["reviewed_event_ids"] = sorted({x["id"] for x in state["learning"].get("events", [])})

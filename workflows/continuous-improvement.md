@@ -24,4 +24,6 @@ This updates the project history and writes a private learning report; owner pre
 
 ## Mandatory substantial closeout
 
+For valuable reusable resources, follow `workflows/resource-reuse.md`; record actual `resource_candidates` proposals in the review and resource-linked owner preferences in the existing private index. The closeout reports selected resources and decisions, not assumed credit savings.
+
 Checklist: current project state; durable feedback; solved technical problems; design insights; root causes addressed; tests/criteria; research reused/stored; privacy; pending proposals. Record evidence and state. Report “How Our Agency Improved” with what was learned, applied or proposed, verification, mistakes now guarded against, future reusable assets and expected (not assumed measured) efficiency. Do not close substantial project while this remains accidentally omitted; report actual blockers.

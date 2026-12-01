@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "resource_reuse": {"applies_to":["direction","baseline","build"],"revision_categories":["image","navigation","form","shared","unknown"],"reference":"workflows/resource-reuse.md","catalog":"components/catalog.json","private_repository":"McChesney-Web-Design/agency-resource-library"},
   "modes": {
     "express": {"rank": 1, "pages": 1, "inventory_pages": 8, "external_research": 5, "competitors": 1, "directions": 1, "optional_reviews": 1, "delegations": 0},
     "professional": {"rank": 2, "pages": "all agreed substantive routes", "inventory_pages": 30, "external_research": 12, "competitors": 3, "directions": 2, "optional_reviews": 2, "delegations": 0},

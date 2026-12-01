@@ -2,6 +2,8 @@
 
 ## Before implementation
 
+Search the relevant resources before sourcing or writing new reusable features (`workflows/resource-reuse.md`). Preserve business identity; catalog approval never replaces integrated QA, rights checks or factual verification.
+
 Evidence first. Document actual brand mark proportion/path and rights, palette, typography, layout/voice, customer positioning, imagery, differentiators, source accessibility and strong page/behavior elements. Preserve effective identity and features. Scope: refinement (incumbent), preservation redesign (default), full visual redesign (opt-in), rebrand (owner approval). Preserve/reconstruct/refine/replace/add/remove only with reason and acceptance test.
 
 Choose one visual thesis: name, customer fit, typography and color, layout grammar/grid/spacing, imagery/captions, signature element, nav, service/project story, credibility, interaction/motion with reduced-motion, mobile and accessibility. Professional may compare 1–2 concise alternatives; Flagship additional rendered concepts if approved, one selected implementation. Use impeccable for craft or existing source tokens when preservation-first; business-website implementation, UI/UX Pro Max for actual gap. Borrow principles, not protected designs. Reuse only appropriate components.

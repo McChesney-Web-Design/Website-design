@@ -19,6 +19,7 @@
   "claims":[],
   "content":{},
   "implementation":{"output_dir":"","source_files":[],"shared_files":[]},
+  "resource_reuse":{"review":{},"selected":[]},
   "critique":{},
   "qa":{"gates":{},"dimensions":{}},
   "preview":{},

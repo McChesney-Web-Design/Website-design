@@ -194,6 +194,7 @@ class PlannerTests(unittest.TestCase):
         source = self.workspace / "source.txt"
         source.write_text("first")
         self.state["implementation"] = {"output_dir": "site", "source_files": ["source.txt"], "shared_files": [], "routes": ["/"]}
+        self.state["resource_reuse"]["review"] = {"access": "private-unavailable", "features": [], "reason": "Fictional fixture has no reusable features"}
         wf.record_stage(self.state, self.workspace, "build", today=TODAY)
         self.assertTrue(wf.status_of(self.state, self.workspace, "build", "professional", TODAY)[0])
         source.write_text("changed")
