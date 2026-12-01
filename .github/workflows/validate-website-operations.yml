@@ -1,0 +1,79 @@
+name: Validate website operations
+on:
+  pull_request:
+    paths:
+      - 'operations/**'
+      - 'tests/operations/**'
+      - 'examples/practice-deployment/**'
+      - 'templates/operations/**'
+      - '.agents/skills/**'
+      - '.github/workflows/validate-website-operations.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'operations/**'
+      - 'tests/operations/**'
+      - 'examples/practice-deployment/**'
+      - 'templates/operations/**'
+      - '.github/workflows/validate-website-operations.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_skills.py
+      - run: python3 -m unittest discover -s tests/operations -v
+      - run: node --test tests/operations/forms.test.mjs
+      - run: python3 examples/practice-deployment/rehearse.py
+      - run: python3 operations/static_qa.py examples/practice-deployment/site
+  browser-practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      - name: Install locked test dependencies
+        working-directory: examples/practice-deployment
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Test fictional loopback site
+        working-directory: examples/practice-deployment
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:browser
+  performance-practice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - name: Measure fictional homepage with runner-provided Chrome
+        working-directory: examples/practice-deployment
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          export CHROME_PATH="$(command -v google-chrome)"
+          test -n "$CHROME_PATH"
+          "$CHROME_PATH" --version
+          npm run test:performance
+          node performance-summary.mjs

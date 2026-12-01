@@ -1,4 +1,4 @@
 interface:
   display_name: "Redesign Website"
-  short_description: "Audit a URL and build a complete redesign pitch"
-  default_prompt: "Use $redesign-website to audit this business website and build a complete private redesign demo and sales pitch."
+  short_description: "Run a complete or scoped website project"
+  default_prompt: "Use $redesign-website to redesign this business website, preserving its identity and reusing project evidence."

@@ -1,14 +1,31 @@
-# Website Design Agency OS
+# Website Design Agency 2.0
 
 A reusable agent system for finding qualified local business prospects, auditing websites, producing custom website demos, building production sites, selling with approval, launching and maintaining client sites.
 
 ## Start
-Open this repository in Codex or another coding agent with filesystem, browser and terminal access. Ask it to read AGENTS.md and invoke `$website-agency`. Use normal language, e.g. "Find 10 landscaping businesses around Monroe NC with poor websites and prepare an evidence-based shortlist." Or "Build a private redesign demo for [company URL]."
+Open this repository in Codex or another coding agent with filesystem, browser and terminal access. Use normal language; AGENTS.md and the existing agency orchestrator handle the rest. Example: **"Redesign https://example.com. They specialize in excavation, grading and septic installation. Guide me through anything you need."** No technical commands, skill selection or knowledge maintenance expected from the owner.
 
-Local setup: Python 3.10+, Git, Node.js LTS and a browser. Run `python3 scripts/import_skills.py` to hydrate/refresh the full pinned upstream skill library; then `python3 scripts/check_skills.py`. Review downloaded code before executing any third-party script. Install Playwright in the individual project when needed. For live deployments, connect a client-owned Cloudflare account and obtain approval. No paid services are required for basic static development; usage limits and third-party fees vary.
+Agent setup: Python 3.10+, Git, Node.js LTS and a browser. Check installed skills with `python3 scripts/check_skills.py`; the pinned upstream library is already hydrated, so import only if missing or an approved refresh is needed. Review third-party code before execution. Install existing locked Playwright/axe/Lighthouse dependencies once when needed; use client-owned Cloudflare accounts only with authorization. See [project operator guide](workflows/project-operator.md).
 
-## URL-to-redesign (new)
-Use `$redesign-website https://example.com` or simply "Redesign this website for a sales pitch: [URL]." Default: evidence-backed audit, a complete multi-page preview for ordinary small business sites, before/after comparison, QA report and outreach draft. Larger sites receive an explicit scope and coverage ledger, never a false claim of full migration. `$build-website-demo` remains the fast homepage-only alternative. Stardust's `uplift` is optional for multiple homepage directions; its extract/direct/prototype/migrate path is the preferred full-site pattern. Node 22+, Playwright Chromium and the vendored impeccable skill are required for the Stardust browser workflow. Never publish an unofficial demo without approval.
+## One project entry point
+Redesign-website routes creation, full redesign, quick demo, audit, discovery, SEO, visual changes, continuation and incremental revisions by intent. Express is quick and scoped; Professional is default for a complete site; Flagship is an approved premium scope. State and approvals stay in a persistent **private project**, with source/date evidence, stage hashes, questions, brand, asset rights, SEO, creative direction, tests and feedback. Do not re-audit or re-interview when the state is current.
+
+- “Just audit this site” → audit only.
+- “Show me a quick homepage” → Express, limited scope and actual private preview.
+- “Continue the project” → read saved state, reuse completed evidence.
+- “Change this headline or font” → affected pages, checks and state update.
+- “Learn from this mistake / improve our workflow” → meaningful learning and existing official Skill Creator for justified skill edits; implement/test or propose changes on a branch.
+
+The deterministic planner gives stage scope and selectively loaded resources; it never crawls, does AI billing control, or deploys anything itself. [Construction knowledge](knowledge/industries/construction.md), [nine design benchmarks](knowledge/design/benchmarks.md), [SEO & claims](workflows/seo-and-claims.md), [creative and scorecard](workflows/quality-and-creative.md) and [original components](components/README.md) accelerate work without forcing a common appearance.
+
+## Preservation-first website reconstruction
+Existing-site redesigns inventory routes and existing strengths, extract design and behavior, preserve useful identity/functionality, compare a runnable baseline where needed, then repair proven weaknesses. Use authorized original code and assets when available; otherwise independently reconstruct and disclose permission gaps. Full rebrand is approval-gated. Audit-only stops before implementation, quick demo limits baseline scope and new sites skip reconstruction. Never publish an unofficial demo without approval.
+
+## Continuous improvement
+Meaningful solved problems, consequential feedback, substantial projects and release milestones automatically route to [continuous improvement](workflows/continuous-improvement.md), with targeted retrieval of past verified solutions, private client/owner preferences, action/validation and a concise “How Our Agency Improved” closeout. Routine minor edits do not invoke a full retrospective. The official pinned skill-creator is reused for justified skill changes; structural validation and real task regression evidence are separate. No new orchestration layer or unattended protected-branch edits.
+
+## Rehearsals and evidence
+The [initial assessment and implementation results](docs/agency-v2/baseline-and-results.md) explain verified capabilities and limitations. Two original fictional examples are buildable with examples/agency-v2/build.py: seven sitework pages (industrial editorial) and one landscaping homepage (quiet editorial). Both use illustrations clearly marked as fictional, not client projects.
 
 ## Layout
 - AGENTS.md: routing and operating rules
@@ -18,5 +35,12 @@ Use `$redesign-website https://example.com` or simply "Redesign this website for
 - templates/: prospect, brief and QA artifacts
 - sources.json and licenses/: pinned provenance and licenses
 - scripts/: repeatable import and validation
+- knowledge/: sanitized industry, design and verified lesson index (not client data)
+- components/: original modular site building blocks, not a single template
 
 **Public repo:** Never store client leads, contact lists, credentials, proposals or unpublished client projects here. Use separate private repositories. This is a toolkit, not a continuously running autonomous agent, and no live hosting or browser credentials are configured.
+
+## Managed website operations
+Use `$website-operations` for post-sale hosting, migration, deployment, care plans, incidents and portfolio management. Start with [the owner manual](docs/operations/owner-manual.md), [architecture](docs/operations/architecture.md) and [practice results](docs/operations/practice-results.md). All example data is fictional. Run `python3 -m unittest discover -s tests/operations -v` and `node --test tests/operations/forms.test.mjs`. Copy templates into **private** client workspaces only; never deploy the public toolkit.
+
+For private dependency-free static concept QA, run `python3 scripts/check_private_demo.py /path/to/private/site --json`. This offline, conservative structural gate checks links, assets, metadata, accessibility basics and non-transmitting demo conventions; it does not substitute for rendered browser, network performance, real-device, or production QA. Run toolkit tests with `python3 -m unittest discover -s tests -p 'test_*.py'`.

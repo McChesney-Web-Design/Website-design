@@ -1,5 +1,11 @@
 ---
 name: prepare-website-proposal
-description: Draft individualized sales outreach and project proposals grounded in a verified website audit.
+description: Prepare completed website redesigns for sale, including readiness, evidence comparisons, industry-specific customer acquisition research, proposal, outreach, meeting and video materials; also draft individual proposals grounded in verified audits.
 ---
 Use cold-email, pricing, offers and sales-enablement when available. Explain two or three specific verified improvements and the private preview. Do not exaggerate results or impersonate the business. Draft only, comply with applicable commercial-email requirements and opt-outs; never send without approval. Proposed defaults (owner may change): $750 one-page, $1500 5–7 pages, $2500+ advanced, optional $49/$99/$199 maintenance; 50% deposit, scoped revisions, final approval/payment before launch, clearly define ongoing responsibilities, domain ownership, exclusions, third-party fees, delivery milestones and change requests. Do not claim legal review or guaranteed outcomes.
+
+For sales preparation, follow `workflows/sales-kit.md`. Populate `templates/sales-evidence.json` in the private project using existing audit, build, QA and preview records; run `python3 scripts/sales_kit.py EVIDENCE OUTPUT`. Reuse valid captures, render locally and verify the resulting presentation. Record `.agency/sales-evidence.json`, `sales-kit/manifest.json` and the pitch stage in project state. Mark absent evidence and approval gates explicitly. Run existing learning closeout; keep prospect data out of the public toolkit. Never deploy or send automatically.
+
+Full prospect sales readiness requires actual protected Cloudflare deployment, independent private GitHub source, matched annotated desktop/mobile captures, evidence-based kit, outreach draft, ownership/handover docs and recovery evidence. Run `project_workflow.py validate --sales-ready` after closeout. A draft or loopback rendering is not sales-ready.
+
+Select the most commercially relevant implemented improvements for this business and its actual customers. Match three to five of them to verified empirical industry/customer-behavior research and explain the mechanism by which each may improve discoverability, trust, inquiries or lead qualification. Use the source and applicability rules in `workflows/sales-kit.md`. Never include a return calculator, hypothetical revenue or promised lead gains.

@@ -1,0 +1,16 @@
+{
+  "business": "Example business",
+  "original_url": "https://example.com/",
+  "preview_url": "",
+  "reviewed_on": "2026-01-01",
+  "release": "unknown",
+  "strengths": [],
+  "improvements": [],
+  "comparisons": [],
+  "performance": [],
+  "readiness": {"internal": "unknown", "presentation": "unknown", "agreement": "unknown", "launch": "unknown"},
+  "approvals": [],
+  "pricing": {"investment": null, "monthly": null, "scope": "To be agreed", "care": "Optional; proposed after review"},
+  "contact": "Dan McChesney",
+  "business_evidence": []
+}

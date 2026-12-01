@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="title description">
+  <title id="title">Illustrated jobsite survey panel</title><desc id="description">Original conceptual survey-style contour lines with a stylized excavator and cut-and-fill terrain, not a real project.</desc>
+  <rect width="960" height="630" fill="#293326"/>
+  <g fill="none" stroke="#73826a" stroke-width="1.6" opacity=".65">
+    <path d="M-70 146C115 20 293 20 409 112S658 180 1030 16"/><path d="M-70 178C120 52 293 46 427 139S662 210 1030 48"/><path d="M-70 210C117 89 288 81 445 164S665 250 1030 80"/><path d="M-70 243C122 124 270 111 462 191S680 285 1030 112"/><path d="M-70 277C112 163 269 141 484 217S686 328 1030 147"/><path d="M-70 310C122 196 266 172 501 246S690 352 1030 183"/>
+    <path d="M-50 354C179 240 291 277 472 333s310 34 520-78"/><path d="M-50 388C181 276 292 309 486 364s307 29 506-77"/><path d="M-50 424C181 311 298 348 496 400s309 21 496-82"/><path d="M-50 458C183 344 300 383 506 435s304 9 486-85"/><path d="M-50 493C184 379 310 423 517 469s301 1 475-87"/><path d="M-50 529C184 416 316 461 529 506s297-4 463-89"/>
+  </g>
+  <g fill="none" stroke="#d8bd77" stroke-width="2.5"><path d="M104 441 286 347 491 394 650 314 847 359 674 501 472 457 264 522Z"/><path d="M104 441v38l160 69 208-66 202 44 173-145v-22"/><path stroke-dasharray="8 7" d="m286 347 0 175M491 394v63M650 314l24 187"/></g>
+  <g transform="translate(395 210)" stroke="#e8b84b" fill="#e8b84b" stroke-linejoin="round">
+    <path d="M16 153h183a19 19 0 0 1 0 38H16a19 19 0 0 1 0-38Z" fill="#191f1a" stroke-width="4"/>
+    <path d="M27 140h139l27-26-11-53h-64l-20 67H27z" stroke-width="6"/>
+    <path d="M123 60h56l8 48h-78z" fill="#394437" stroke-width="4"/>
+    <path d="m153 66 25-78 83-36 23 20-70 49-16 99" fill="none" stroke-width="13"/>
+    <path d="m278-32 35 122-24 38" fill="none" stroke-width="11"/><path d="m297 106 34 11 24 5-4 20-49 16-28-22z" stroke-width="4"/>
+    <path d="M24 172h171" stroke="#d9c786" stroke-width="3"/>
+    <g fill="#293326" stroke="#d9c786" stroke-width="2"><circle cx="39" cy="172" r="12"/><circle cx="81" cy="172" r="12"/><circle cx="124" cy="172" r="12"/><circle cx="168" cy="172" r="12"/></g>
+  </g>
+  <g fill="#f3e1b5" font-family="Arial, sans-serif" font-weight="600" letter-spacing="3"><text x="36" y="52" font-size="20">FIELD NOTES / 01</text><text x="36" y="596" font-size="17">SITE PREPARATION · CONCEPT STUDY</text><text x="760" y="52" font-size="17">ILLUSTRATION</text></g>
+  <g stroke="#d8bd77" stroke-width="2" fill="none"><path d="M38 76h884M38 569h884"/><path d="M840 540v-43m-21 21h42"/></g>
+</svg>

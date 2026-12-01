@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agency Continuous Improvement"
+  short_description: "Learn from meaningful outcomes and improve the agency"
+  default_prompt: "Use $agency-continuous-improvement to turn meaningful project lessons into tested improvements."

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="630" viewBox="0 0 960 630" role="img" aria-labelledby="garden-title garden-desc">
+  <title id="garden-title">Garden concept illustration</title><desc id="garden-desc">Original stylized landscape composition with a warm path, trees and garden beds. Not an actual property.</desc>
+  <rect width="960" height="630" fill="#d8dfc8"/><path d="M0 0h960v104C630 168 220 72 0 190Z" fill="#b8c7a6"/>
+  <g fill="#a5b88d" stroke="#667f58" stroke-width="2"><path d="M0 630V342C185 263 231 340 338 456S490 549 677 445s194-213 283-205v390Z"/>
+  <path d="M0 0h233c115 80 79 146 12 203S100 292 0 250z"/><path d="M960 0H760c-85 87-27 143 51 174s118 4 149 75z"/></g>
+  <path d="M445 630C450 486 578 450 595 355S471 254 483 137 582 36 626 0h89c-95 97-160 96-152 176s140 92 134 180-164 151-164 274z" fill="#ead9b8" stroke="#927c58" stroke-width="3"/>
+  <g fill="#496d4c" stroke="#2e503a" stroke-width="3"><circle cx="92" cy="115" r="70"/><circle cx="199" cy="80" r="43"/><circle cx="861" cy="90" r="55"/><circle cx="814" cy="190" r="72"/><circle cx="110" cy="442" r="65"/><circle cx="234" cy="531" r="82"/><circle cx="883" cy="498" r="70"/><circle cx="762" cy="574" r="43"/></g>
+  <g fill="#c5d0ac" stroke="#66805d" stroke-width="2"><circle cx="73" cy="99" r="34"/><circle cx="216" cy="66" r="22"/><circle cx="848" cy="82" r="25"/><circle cx="792" cy="181" r="35"/><circle cx="91" cy="423" r="28"/><circle cx="210" cy="500" r="39"/><circle cx="861" cy="470" r="34"/></g>
+  <g fill="#c6a475" stroke="#8d7854" stroke-width="3"><path d="M309 176h130v102H309z"/><path d="m287 176 87-70 90 70z" fill="#ac8062"/><path d="M336 250h29v28h-29z" fill="#f3e5cc"/><path d="M749 325h109v70H749z" fill="#e6cb9d"/></g>
+  <g fill="none" stroke="#728965" stroke-width="2" stroke-dasharray="7 9"><path d="M25 285 210 290 299 358 329 510"/><path d="M718 84 698 253 760 313 943 304"/><path d="M33 574h146M663 546l53-101"/></g>
+</svg>

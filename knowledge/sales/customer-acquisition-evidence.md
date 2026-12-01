@@ -1,0 +1,9 @@
+# Customer acquisition research starter index
+
+Reusable candidates, not automatic sales claims. Reviewed 2026-11-30. Recheck primary sources for the target audience and exact result; select only evidence that supports actual changes. Do not transfer a study's uplift to a prospect. Add other sectors only when substantiated.
+
+| Industry / journey | Primary source | Finding and context | Limitation |
+|---|---|---|---|
+| Residential contractors / research and service clarity | [Modernize 2026 Homeowner Insights Report, p. 8, fig. 4](https://modernize.com/wp-content/uploads/2026/11/Modernize_2026_Homeowner_Insight_Report.pdf) | 86% planned further research before hiring (32,603 responses to question); useful for clear service descriptions, project information and functioning navigation. | Survey of home improvement homeowners; planned behavior, not measured contractor-site conversion or commercial construction. |
+| Local businesses / trust and website follow-through | [BrightLocal 2026 Local Consumer Review Survey](https://www.brightlocal.com/research/local-consumer-review-survey/) | 54% of respondents indicated visiting a business website after positive reviews. | Self-report, multiple choices; not a causal estimate or construction-specific sample. |
+| Lead-generating sites / mobile speed | [Deloitte and 55, Milliseconds Make Millions, web.dev summary](https://web.dev/case-studies/milliseconds-make-millions) | Across 37 brands and over 30 million sessions in late 2019, a 0.1s improvement across four speed metrics was associated with 21.6% greater progression to the submission page on lead-generation sites. | Observational, Google commissioned, older metrics, not completed jobs or measured prospective uplift. Use only when mobile performance is relevant, not as a prediction. |

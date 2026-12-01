@@ -1,0 +1,16 @@
+{
+  "domain": "practice.example",
+  "complete_authorized_export": true,
+  "dnssec": "enabled",
+  "nameservers": ["ns1.example.net", "ns2.example.net"],
+  "records": [
+    {"type":"A","name":"practice.example","content":"192.0.2.10","ttl":300},
+    {"type":"CNAME","name":"www.practice.example","content":"practice.example","ttl":300},
+    {"type":"MX","name":"practice.example","content":"mail.example.net","priority":10,"ttl":3600},
+    {"type":"TXT","name":"practice.example","content":"v=spf1 include:example.net -all","ttl":3600},
+    {"type":"TXT","name":"_dmarc.practice.example","content":"v=DMARC1; p=reject","ttl":3600},
+    {"type":"CNAME","name":"selector._domainkey.practice.example","content":"dkim.example.net","ttl":3600},
+    {"type":"TXT","name":"practice.example","content":"verification=synthetic","ttl":3600},
+    {"type":"A","name":"portal.practice.example","content":"192.0.2.20","ttl":3600}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "examples": [
+    {"id":"fictional-field","traits":{"hero":"split", "type":"bold industrial sans", "palette":"earth olive and amber", "service_layout":"asymmetric numbered index", "process_layout":"horizontal field sequence", "imagery":"survey line illustration", "signature":"field-note technical geometry"}, "components":["navigation","hero-split","service-index","process","cta","footer"], "evidence":"docs/agency-v2/baseline-and-results.md"},
+    {"id":"fictional-garden","traits":{"hero":"centred editorial with wide art", "type":"quiet classical serif", "palette":"sage forest and warm cream", "service_layout":"un-numbered editorial rows", "process_layout":"vertical narrative", "imagery":"soft landscape illustration", "signature":"curving path and canopy"}, "components":["navigation","hero-editorial","service-editorial","process","estimate","cta","footer"], "evidence":"docs/agency-v2/baseline-and-results.md"}
+  ]
+}

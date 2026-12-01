@@ -1,0 +1,15 @@
+{
+  "github_namespace": "fictional-agency",
+  "github_free": false,
+  "github_zero_spend_verified": false,
+  "workers_free": false,
+  "access_free": false,
+  "cloudflare_zero_spend_verified": false,
+  "agency_namespace_authorized": false,
+  "inventory_complete": false,
+  "workers_count": null,
+  "build_minutes_remaining": null,
+  "access_seats_remaining": null,
+  "repos": [],
+  "workers": []
+}

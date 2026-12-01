@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "clients": [
+    {
+      "id": "fictional-practice",
+      "domain": "practice.example",
+      "repository": "example-owner/fictional-practice",
+      "hosting": {"kind": "worker", "account": "00000000000000000000000000000001", "project": "fictional-practice"},
+      "plan": "professional",
+      "status": "active",
+      "paths": ["/", "/services/", "/contact/"],
+      "operations": {
+        "synthetic": true,
+        "approved_contact_reference": "private agreement reference",
+        "authorization_reference": "private approval record",
+        "domain_renewal": null,
+        "permissions_review": "pending",
+        "last_deployment": null,
+        "monitoring": "not configured",
+        "form_health": "unverified",
+        "backup_status": "not configured",
+        "report_status": "pending",
+        "included_update_minutes_remaining": 60,
+        "open_incidents": [],
+        "outstanding_tasks": ["complete live acceptance tests"],
+        "monthly_infrastructure_cost_usd": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+---
+name: configure-managed-forms
+description: Reuse the proven secure estimate-request workflow for contractors and local services; prepare offline demos, configure client-owned Worker secrets, Turnstile, Resend and verify real inbox delivery before launch.
+---
+Inputs: exact authorized client/project, approved form fields and hostname, approved recipient, sender, privacy/retention terms, budget and integration access. Read [the proven fast path](../../../docs/operations/forms.md#proven-fast-path) and existing `operations/forms/worker.mjs`, `form-client.mjs`, and `templates/operations/wrangler.worker.example.json`. Reuse them; do not regenerate infrastructure or independently research providers unless a requirement or verified capability changed.
+
+1. For an unsolicited concept, keep submissions simulated, honestly labelled and private. No provider key, prospect recipient, DNS change or actual message.
+2. For authorized live setup, confirm all inputs in one pass; deploy a dynamic Worker with selective `/api/estimate` routing, use a managed Turnstile widget for the exact hostname and action `estimate`, then set approved sender, recipient and encrypted client-specific secrets. Use the existing server controls; missing configuration must fail closed. The public site key is not the secret.
+3. Run the existing mocked tests once and verify the form's accessible success/failure states. A new client requires one authorized synthetic submission to the correct client-owned inbox and actual receipt, not a repeat of the full agency rehearsal. Never send again just because the API accepted it; check delivery/receipt first. If the user only wants a concept, skip the live test.
+4. Record API acceptance separately from delivery, owner-confirmed inbox receipt, the specific environment, quota and failure-handling status. Disable temporary sending and revoke temporary test credentials; retain only properly scoped client-owned production credentials with authorization.
+5. Stop at missing permissions/configuration; request only the necessary decision. Do not repeat that same browser setup, broad research, or unrelated QA after a credential-only change. Never record a key, token, actual customer data or private recipient in the agency repo.
