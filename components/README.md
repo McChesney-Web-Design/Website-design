@@ -1,5 +1,7 @@
 # Small original component starter
 
+The authoritative catalog for these originals is `components/catalog.json`. Search and vendor selected versions using `scripts/resource_library.py`; see `workflows/resource-reuse.md`. Do not duplicate these canonical files in the private library.
+
 Use only what serves the client's identity. All files here are original agency reference implementations, no third-party code/assets. This is **not** a uniform site template. Study or adapt the semantic HTML in site_parts.py to HTML/Astro/your existing stack; pass escaped, verified content. Shared base.css handles accessibility/layout defaults, and the two skins show radically different type, composition and palette. Replace illustrative visual assets with approved authentic company photography for a real client. Illustrations must be labeled.
 
 | Piece | Variants / use | QA |

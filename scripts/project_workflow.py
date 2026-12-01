@@ -175,6 +175,9 @@ def issue_list(state):
             errors.append(f"{name} must be an object")
     if errors:
         return errors
+    reuse = state.get("resource_reuse")
+    if reuse is not None and (not isinstance(reuse, dict) or not isinstance(reuse.get("review"), dict) or not isinstance(reuse.get("selected"), list)):
+        errors.append("resource_reuse must contain review and selected resource list")
     if not isinstance(state["scope"].get("routes"), list) or any(not route_ok(r) for r in state["scope"].get("routes", [])):
         errors.append("scope.routes must contain valid paths")
     for key in ("source_files", "shared_files"):
@@ -349,7 +352,10 @@ def initial_questions(state, limit=3):
 
 def inputs_hash(state, stage):
     dependencies = {d: state["stages"].get(d, {}).get("output_hash") for d in stage["depends"]}
-    return digest({"fields": snapshot(state, stage["inputs"]), "dependencies": dependencies, "version": CONFIG["version"]})
+    fields = snapshot(state, stage["inputs"])
+    if stage["id"] == "build" and state.get("resource_reuse", {}).get("review"):
+        fields["resource_reuse"] = state["resource_reuse"]
+    return digest({"fields": fields, "dependencies": dependencies, "version": CONFIG["version"]})
 
 
 def output_hash(state, stage, artifacts):
@@ -423,6 +429,8 @@ def record_stage(state, workspace, name, mode=None, status="complete", extras=()
     if missing:
         raise ValueError(f"{name} missing required deliverables: {', '.join(missing)}")
     if name == "build":
+        if "resource_reuse" in state and not state["resource_reuse"].get("review") and state["task"] != "revision":
+            raise ValueError("Complete targeted resource reuse review before recording build (workflows/resource-reuse.md)")
         output = within(workspace, state["implementation"]["output_dir"])
         if not output.is_dir() or not (output / "index.html").is_file():
             raise ValueError("Build output must contain index.html")
@@ -685,6 +693,10 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
             if not construction_trade(p["industry"]):
                 references = [r for r in references if r not in {"knowledge/industries/construction.md", "knowledge/design/benchmarks.md"}]
             step.update({"skills": stage["skills"], "references": references, "completion": stage["completion"]})
+            reuse_policy = CONFIG["resource_reuse"]
+            if name in reuse_policy["applies_to"] and (task != "revision" or category in reuse_policy["revision_categories"]):
+                step["reuse_first"] = "Before new assets/features, search public and authorized private catalog; record reuse/adapt/create decisions in private manifest. See workflows/resource-reuse.md."
+                step["references"] = [*references, reuse_policy["reference"]]
             if name == "industry" and not references:
                 step["industry_note"] = "No matching trade profile; use focused authoritative industry research, never unrelated construction knowledge."
             if stage.get("optional_skills"):

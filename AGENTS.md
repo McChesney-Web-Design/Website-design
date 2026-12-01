@@ -29,6 +29,8 @@ For a client-site request, use `redesign-website` as the primary project workflo
 
 Discover -> qualify -> selected project stages -> private review/proposal -> approval/onboard -> production -> QA -> authorized launch -> maintenance. Learn automatically at substantial milestones/closeout, meaningful feedback or significant fixes. Every handoff records sources, artifacts, actual tests, unresolved assumptions and next action. Read workflows/project-operator.md for the lean planner; no technical action is delegated to the agency owner.
 
+Reuse first: before sourcing general assets or creating features, use `workflows/resource-reuse.md` and `scripts/resource_library.py` for targeted public/private catalog search, versioned rights-cleared vendoring and private project decisions. Reuse behavior, not a client's identity; no runtime dependency on the private library. At substantial milestones propose only sanitized, tested, valuable candidates through existing learning and approval gates.
+
 ## Guardrails
 - Permanent $0 additional spending: free plans only, verify remaining quota and hard spending stops before private CI/provision/deploy, stop if unverifiable; do not enable paid products or broaden account permissions. Protect prospect deployments before content is exposed; no public preview or real prospect submissions.
 - No scraping prohibited by site terms, bypassing access controls, or bulk unsolicited contact. No sending outreach, buying domains, charging clients, changing production DNS, or deploying publicly without explicit approval.

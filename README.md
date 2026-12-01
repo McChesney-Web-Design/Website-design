@@ -22,6 +22,8 @@ The deterministic planner gives stage scope and selectively loaded resources; it
 Existing-site redesigns inventory routes and existing strengths, extract design and behavior, preserve useful identity/functionality, compare a runnable baseline where needed, then repair proven weaknesses. Use authorized original code and assets when available; otherwise independently reconstruct and disclose permission gaps. Full rebrand is approval-gated. Audit-only stops before implementation, quick demo limits baseline scope and new sites skip reconstruction. Never publish an unofficial demo without approval.
 
 ## Continuous improvement
+
+The reuse-first process searches a small public component catalog and, when authorized, the private agency-resource-library. See [resource reuse](workflows/resource-reuse.md) for selective retrieval, project manifests, candidate review, and the private component gallery. No client content is stored in the public toolkit.
 Meaningful solved problems, consequential feedback, substantial projects and release milestones automatically route to [continuous improvement](workflows/continuous-improvement.md), with targeted retrieval of past verified solutions, private client/owner preferences, action/validation and a concise “How Our Agency Improved” closeout. Routine minor edits do not invoke a full retrospective. The official pinned skill-creator is reused for justified skill changes; structural validation and real task regression evidence are separate. No new orchestration layer or unattended protected-branch edits.
 
 ## Rehearsals and evidence
