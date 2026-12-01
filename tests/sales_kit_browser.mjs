@@ -36,12 +36,16 @@ try {
     assert(await page.locator('img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)));
     await page.locator('input[type=range]').first().press('End');
     assert.equal(await page.locator('.overlay').first().evaluate(el=>el.style.getPropertyValue('--reveal')),'100%');
-    assert(await page.getByRole('heading',{name:'Why these changes can help win customers'}).isVisible());
-    await page.getByText('Source and limitations',{exact:true}).click();
-    assert.equal(await page.getByRole('link',{name:'Fictional survey'}).getAttribute('href'),'https://example.com/research');
+    assert.equal(await page.getByRole('heading',{name:'Why these changes can help win customers'}).count(),0);
+    assert.equal(await page.getByRole('link',{name:'Fictional survey'}).count(),0);
+    assert.equal(await page.getByText('Fixture research finding',{exact:false}).count(),0);
+    assert(await page.getByRole('heading',{name:'Clearer service links'}).isVisible());
+    const internalReport=await readFile(join(dir,'output','report.md'),'utf8');
+    assert.match(internalReport,/Fixture research finding/);
+    assert(internalReport.includes('[Fictional survey](https://example.com/research)'));
     assert.equal(await page.locator('#roi').count(),0);
     await page.getByRole('link',{name:'Draft proposal'}).click();
     assert.match(await page.locator('h1').innerText(),/Fictional/);
-    console.log(`PASS ${width}x${height}: responsive layout, image decode, slider, business research, proposal navigation`);
+    console.log(`PASS ${width}x${height}: responsive layout, image decode, slider, research kept internal, proposal navigation`);
   }
 }finally{await browser.close();await rm(dir,{recursive:true,force:true});}
