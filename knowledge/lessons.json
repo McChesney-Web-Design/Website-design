@@ -254,6 +254,36 @@
           "tests/test_source_asset_policy.py"
         ]
       }
+    },
+    {
+      "id": "protected-preview-is-default",
+      "classification": "workflow-improvement",
+      "visibility": "agency",
+      "topics": [
+        "deployment",
+        "demo",
+        "cloudflare",
+        "preview",
+        "workflow"
+      ],
+      "industries": [
+        "all"
+      ],
+      "summary": "Treat build/redesign/demo requests as authorization for the independent protected Cloudflare preview unless explicitly opted out. Do not stop at source or ZIP when the free and Access gates are satisfied.",
+      "cause": "A completed static build was handed off before provider deployment; protected hosted QA can resolve unavailable local browser tooling.",
+      "conditions": "Existing authorized free provider account, segregated private repository and Worker; verify Access before content.",
+      "limitations": "No public/production launch, permission expansion, paid plan or cost without approval. A successful interactive dashboard run is not proof of unattended API provisioning.",
+      "evidence": [
+        "docs/operations/autonomous-cloudflare.md",
+        "workflows/project-operator.md"
+      ],
+      "action": {
+        "target": ".agents/skills/redesign-website/SKILL.md",
+        "status": "proposed",
+        "validation": [
+          "tests/test_automatic_preview.py"
+        ]
+      }
     }
   ]
 }
