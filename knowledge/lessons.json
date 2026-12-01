@@ -5,94 +5,255 @@
       "id": "preserve-before-improving",
       "classification": "mistake-prevention",
       "visibility": "agency",
-      "topics": ["brand", "redesign", "reconstruction", "visual", "audit"],
-      "industries": ["all"],
-      "project_kinds": ["existing"],
+      "topics": [
+        "brand",
+        "redesign",
+        "reconstruction",
+        "visual",
+        "audit"
+      ],
+      "industries": [
+        "all"
+      ],
+      "project_kinds": [
+        "existing"
+      ],
       "summary": "Extract the actual logo, visual identity, all substantive routes and working interactions before changing design. Preserve effective components and require evidence for changes; reuse authorized originals only.",
       "cause": "An earlier contractor rehearsal replaced useful identity and pages rather than solving business problems.",
       "conditions": "Existing business website; full rebranding requires explicit approval.",
       "limitations": "Public assets are not automatically reusable. Text-only access cannot prove visual fidelity.",
-      "evidence": [".agents/skills/reverse-engineer-business-website/references/reconstruction-contract.md"],
-      "action": {"target": ".agents/skills/redesign-website/SKILL.md", "status": "implemented", "validation": ["tests/test_project_workflow.py"]}
+      "evidence": [
+        ".agents/skills/reverse-engineer-business-website/references/reconstruction-contract.md"
+      ],
+      "action": {
+        "target": ".agents/skills/redesign-website/SKILL.md",
+        "status": "implemented",
+        "validation": [
+          "tests/test_project_workflow.py"
+        ]
+      }
     },
     {
       "id": "estimate-form-proven-path",
       "classification": "technical-solution",
       "visibility": "agency",
-      "topics": ["form", "hosting", "launch", "technical", "conversion"],
-      "industries": ["all"],
+      "topics": [
+        "form",
+        "hosting",
+        "launch",
+        "technical",
+        "conversion"
+      ],
+      "industries": [
+        "all"
+      ],
       "summary": "Reuse the existing Worker estimate form, site-scoped managed Turnstile and approved sending provider. Agency rehearsal confirmed receipt; do not redo the full rehearsal for each contractor.",
       "cause": "Repeated provider and delivery debugging consumed resources until a controlled real receipt verified the path.",
       "conditions": "Paid client with authorized sender, recipient, provider and site configuration; use the approved operations workflow.",
       "limitations": "Verify each client's runtime secrets, authorized receipt, failure handling, protections and privacy; never send from a prospect demo.",
-      "evidence": ["docs/operations/practice-results.md", "docs/operations/forms.md"],
-      "action": {"target": "operations/forms/worker.mjs", "status": "verified", "validation": ["tests/operations/forms.test.mjs", "docs/operations/practice-results.md"]}
+      "evidence": [
+        "docs/operations/practice-results.md",
+        "docs/operations/forms.md"
+      ],
+      "action": {
+        "target": "operations/forms/worker.mjs",
+        "status": "verified",
+        "validation": [
+          "tests/operations/forms.test.mjs",
+          "docs/operations/practice-results.md"
+        ]
+      }
     },
     {
       "id": "noinvented-trade-claims",
       "classification": "industry-principle",
       "visibility": "agency",
-      "topics": ["research", "discovery", "copy", "content", "seo"],
-      "industries": ["construction", "excavation", "grading", "land clearing", "septic", "underground utilities", "general construction", "landscaping"],
+      "topics": [
+        "research",
+        "discovery",
+        "copy",
+        "content",
+        "seo"
+      ],
+      "industries": [
+        "construction",
+        "excavation",
+        "grading",
+        "land clearing",
+        "septic",
+        "underground utilities",
+        "general construction",
+        "landscaping"
+      ],
       "summary": "Use trade knowledge to explain buyer needs, not to assign capabilities, licensing, permits, equipment, warranties or project experience to a business.",
       "cause": "General industry descriptions can be mistaken for company facts.",
       "conditions": "Contractor copy and local service pages.",
       "limitations": "Confirm local regulations and actual company service scope with authoritative sources and owner.",
-      "evidence": ["knowledge/industries/construction.md"],
-      "action": {"target": "workflows/seo-and-claims.md", "status": "implemented", "validation": ["tests/test_project_workflow.py"]}
+      "evidence": [
+        "knowledge/industries/construction.md"
+      ],
+      "action": {
+        "target": "workflows/seo-and-claims.md",
+        "status": "implemented",
+        "validation": [
+          "tests/test_project_workflow.py"
+        ]
+      }
     },
     {
       "id": "targeted-regression",
       "classification": "efficiency-improvement",
       "visibility": "agency",
-      "topics": ["revision", "typography", "image", "qa", "technical"],
-      "industries": ["all"],
+      "topics": [
+        "revision",
+        "typography",
+        "image",
+        "qa",
+        "technical"
+      ],
+      "industries": [
+        "all"
+      ],
       "summary": "Reuse saved project state and test inputs. Check affected routes first, widen for shared navigation or unknown dependencies, and perform full regression before launch.",
       "cause": "Repeating discovery, research and sitewide review for minor edits is avoidable.",
       "conditions": "Known existing project and mapped dependencies.",
       "limitations": "A changed build invalidates release QA; a partial test pass is not a new full-site certification.",
-      "evidence": ["workflows/project-plan.json"],
-      "action": {"target": "scripts/project_workflow.py", "status": "verified", "validation": ["tests/test_project_workflow.py", "examples/agency-v2/rehearse.py"]}
+      "evidence": [
+        "workflows/project-plan.json"
+      ],
+      "action": {
+        "target": "scripts/project_workflow.py",
+        "status": "verified",
+        "validation": [
+          "tests/test_project_workflow.py",
+          "examples/agency-v2/rehearse.py"
+        ]
+      }
     },
     {
       "id": "verify-current-journeys",
       "classification": "mistake-prevention",
       "visibility": "agency",
-      "topics": ["audit", "redesign", "seo", "navigation", "discovery"],
-      "industries": ["all"],
-      "project_kinds": ["existing"],
+      "topics": [
+        "audit",
+        "redesign",
+        "seo",
+        "navigation",
+        "discovery"
+      ],
+      "industries": [
+        "all"
+      ],
+      "project_kinds": [
+        "existing"
+      ],
       "summary": "Check actual high-value service and contact destinations and capture competing source claims. A cached indexed page is not proof of a working live route; repair broken journeys and ask about contradictory facts before redesigning.",
       "cause": "Prior contractor audit found working-looking visible links led to not-found pages and public contact details conflicted.",
       "conditions": "Existing website in scope; use permitted ordinary public navigation, never submit real forms.",
       "limitations": "Offline link consistency does not verify live routes, stale caches or owner confirmation.",
-      "evidence": ["docs/agency-v2/baseline-and-results.md"],
-      "action": {"target": ".agents/skills/reverse-engineer-business-website/SKILL.md", "status": "implemented", "validation": ["tests/test_site_inventory.py", "tests/test_project_workflow.py"]}
+      "evidence": [
+        "docs/agency-v2/baseline-and-results.md"
+      ],
+      "action": {
+        "target": ".agents/skills/reverse-engineer-business-website/SKILL.md",
+        "status": "implemented",
+        "validation": [
+          "tests/test_site_inventory.py",
+          "tests/test_project_workflow.py"
+        ]
+      }
     },
     {
       "id": "component-variants-not-templates",
       "classification": "component-improvement",
       "visibility": "agency",
-      "topics": ["visual", "direction", "typography", "mobile", "components"],
-      "industries": ["all"],
+      "topics": [
+        "visual",
+        "direction",
+        "typography",
+        "mobile",
+        "components"
+      ],
+      "industries": [
+        "all"
+      ],
       "summary": "Reuse semantic behavior but vary composition, type rhythm and section structure. Inspect medium-width headings for arbitrary narrow text columns; write specific visible service link labels rather than repeated generic Explore labels.",
       "cause": "Rendered fictional examples showed excess narrow headings at tablet width and nearly identical mid-page component compositions despite distinctive heroes.",
       "conditions": "When building from the component starter or adapting a similar responsive system.",
       "limitations": "Avoid a blanket ban on numbering or shared components; compare actual client identity, viewport and customer need.",
-      "evidence": ["docs/agency-v2/baseline-and-results.md", "knowledge/design/fingerprints.json"],
-      "action": {"target": "components/README.md", "status": "implemented", "validation": ["scripts/browser_qa.mjs", "examples/agency-v2/rehearse.py", "tests/test_project_workflow.py"]}
+      "evidence": [
+        "docs/agency-v2/baseline-and-results.md",
+        "knowledge/design/fingerprints.json"
+      ],
+      "action": {
+        "target": "components/README.md",
+        "status": "implemented",
+        "validation": [
+          "scripts/browser_qa.mjs",
+          "examples/agency-v2/rehearse.py",
+          "tests/test_project_workflow.py"
+        ]
+      }
     },
     {
       "id": "use-existing-skill-creator",
       "classification": "workflow-improvement",
       "visibility": "agency",
-      "topics": ["skills", "learning", "closeout", "workflow"],
-      "industries": ["all"],
+      "topics": [
+        "skills",
+        "learning",
+        "closeout",
+        "workflow"
+      ],
+      "industries": [
+        "all"
+      ],
       "summary": "Reuse the pinned official Skill Creator for justified skill edits. Prefer correcting an existing skill, reference, component or script; validate structure and actual behavior separately. Do not add a parallel engineering layer.",
       "cause": "Skill optimization could otherwise duplicate a capability already available and increase routine context consumption.",
       "conditions": "When a meaningful lesson or owner request justifies a skill/capability change.",
       "limitations": "A structurally valid skill does not demonstrate correct outcomes; real scenario evidence is still required, core changes need approval.",
-      "evidence": ["AGENTS.md", "workflows/continuous-improvement.md"],
-      "action": {"target": "AGENTS.md", "status": "verified", "validation": ["tests/test_project_workflow.py", "examples/agency-v2/rehearse.py"]}
+      "evidence": [
+        "AGENTS.md",
+        "workflows/continuous-improvement.md"
+      ],
+      "action": {
+        "target": "AGENTS.md",
+        "status": "verified",
+        "validation": [
+          "tests/test_project_workflow.py",
+          "examples/agency-v2/rehearse.py"
+        ]
+      }
+    },
+    {
+      "id": "source-assets-before-placeholders",
+      "classification": "mistake-prevention",
+      "visibility": "agency",
+      "topics": [
+        "assets",
+        "brand",
+        "redesign",
+        "photography",
+        "demo"
+      ],
+      "industries": [
+        "all"
+      ],
+      "summary": "For existing-site private demos, retrieve the original company logo and relevant real project/service photos before designing. Optimize and record provenance, exclude template stock, and do not substitute placeholders for usable source assets.",
+      "cause": "Placeholder art or an invented wordmark can erase authentic proof and cause needless rebuilds even when useful original website assets are accessible.",
+      "conditions": "User-authorized access-protected private redesign of an existing website; use lawful, unrestricted source media.",
+      "limitations": "Source availability is not a public-use license. Omit prohibited/unavailable media; do not hotlink or cross-reuse client assets. Production owner permission remains mandatory.",
+      "evidence": [
+        "standards/agency-standards.md",
+        ".agents/skills/reverse-engineer-business-website/references/reconstruction-contract.md"
+      ],
+      "action": {
+        "target": ".agents/skills/redesign-website/SKILL.md",
+        "status": "proposed",
+        "validation": [
+          "tests/test_source_asset_policy.py"
+        ]
+      }
     }
   ]
 }
