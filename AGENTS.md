@@ -31,6 +31,8 @@ Discover -> qualify -> selected project stages -> private review/proposal -> app
 
 Reuse first: before sourcing general assets or creating features, use `workflows/resource-reuse.md` and `scripts/resource_library.py` for targeted public/private catalog search, versioned rights-cleared vendoring and private project decisions. Reuse behavior, not a client's identity; no runtime dependency on the private library. At substantial milestones propose only sanitized, tested, valuable candidates through existing learning and approval gates.
 
+Responsive motion is mandatory for every website build, visual revision and release. Plan motion and touch alternatives before coding; reuse approved components; never hide essential content or disable all motion solely because the viewport is small. Complete the `responsive_motion` QA gate in `workflows/quality-and-creative.md` before launch or customer-share approval. Fail or mark untested when temporal browser evidence is missing.
+
 ## Guardrails
 - Permanent $0 additional spending: free plans only, verify remaining quota and hard spending stops before private CI/provision/deploy, stop if unverifiable; do not enable paid products or broaden account permissions. Protect prospect deployments before content is exposed; no public access before the customer-share approval gate and no real prospect submissions.
 - No scraping prohibited by site terms, bypassing access controls, or bulk unsolicited contact. No sending outreach, buying domains, charging clients, changing production DNS, or deploying publicly without explicit approval.
