@@ -26,7 +26,7 @@ CONSTRUCTION_TRADES = ("construction", "contractor", "excavat", "grading", "land
                        "landscap", "hardscap", "roof", "concrete", "remodel", "home build", "hvac", "plumb", "electric", "tree service")
 WEIGHTS = {"visual": 20, "brand": 15, "seo": 20, "mobile_accessibility": 15, "conversion": 10, "performance": 10, "content": 10}
 GATES = ("build", "links", "functionality", "claims", "images", "overflow", "navigation", "forms",
-         "preview_privacy", "metadata", "accessibility", "security_configuration")
+         "preview_privacy", "metadata", "accessibility", "security_configuration", "responsive_motion")
 QUESTIONS = (
     ("priority_services", "Which services or project types should we prioritize?", 10, True, "Changes page structure and lead quality."),
     ("target_customers", "Which customer and job types are the best fit?", 9, True, "Directs copy and portfolio proof."),
