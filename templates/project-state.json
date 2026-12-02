@@ -3,7 +3,7 @@
   "project": {"id":"","name":"","kind":"existing","source_url":"","industry":"","purpose":"presales","redesign_level":"preserve","production_origin":""},
   "mode":"professional",
   "task":"redesign",
-  "scope": {"routes":[],"research":"targeted","exclusions":[]},
+  "scope": {"routes":[],"research":"targeted","exclusions":[],"preview_opt_out":false},
   "sources":[],
   "facts":[],
   "industry":{},
