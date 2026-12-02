@@ -175,6 +175,14 @@ class PlannerTests(unittest.TestCase):
         self.state["assets"] = [{"id": "photo", "rights": "unknown", "reference": "unknown.jpg", "kind": "photo", "used": True}]
         self.assertTrue(any("Asset rights" in x for x in wf.launch_issues(self.state, self.workspace)))
 
+    def test_responsive_motion_is_mandatory(self):
+        q = {"gates": {name: {"status": "pass", "evidence": ["test report"]} for name in wf.GATES}, "dimensions": {}}
+        del q["gates"]["responsive_motion"]
+        self.assertIn("responsive_motion", wf.evaluate_scorecard(q)["unpassed_gates"])
+        q["gates"]["responsive_motion"] = {"status": "na", "evidence": ["small screen"]}
+        with self.assertRaises(ValueError):
+            wf.evaluate_scorecard(q)
+
     def test_scorecard_cannot_override_failed_gates(self):
         q = {"gates": {}, "dimensions": {}}
         self.assertIsNone(wf.evaluate_scorecard(q)["score"])
