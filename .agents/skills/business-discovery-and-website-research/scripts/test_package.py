@@ -1,4 +1,4 @@
-import csv, json, tempfile, unittest, zipfile
+import csv, hashlib, json, tempfile, unittest, zipfile
 from pathlib import Path
 import package
 
@@ -31,11 +31,22 @@ class PackageTests(unittest.TestCase):
         dest, count = package.pack(self.root)
         with zipfile.ZipFile(dest) as z:
             self.assertIsNone(z.testzip())
-            self.assertEqual(len(z.namelist()), count)
+            self.assertEqual(sum(not e.is_dir() for e in z.infolist()), count)
+            self.assertIn(self.root.name + "/05-photography/team/", z.namelist())
     def test_unapproved(self):
         self.fill()
         (self.root / "05-photography/team/not-authorized.jpg").write_bytes(b"synthetic")
         self.assertTrue(any("Unmanifested" in e for e in package.check(self.root)))
+    def test_cleared_media(self):
+        self.fill()
+        f = self.root / "05-photography/team/fixture.jpg"
+        f.write_bytes(b"synthetic fixture")
+        path = self.root / "05-photography/photo-manifest.csv"
+        with path.open("a", newline="") as out:
+            csv.writer(out).writerow(["P1", "S1", "https://example.com", "fixture", "synthetic", "", "", "not company work", "", "", "", "", "", "cleared", "synthetic permission", "05-photography/team/fixture.jpg", hashlib.sha256(f.read_bytes()).hexdigest()])
+        self.assertEqual(package.check(self.root), [])
+        f.write_bytes(b"changed")
+        self.assertTrue(any("Hash mismatch" in e for e in package.check(self.root)))
     def test_bad_source(self):
         self.fill()
         with (self.root / "CLAIMS.csv").open("a") as f:

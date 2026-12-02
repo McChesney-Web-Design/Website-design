@@ -79,7 +79,8 @@ def check(root):
         sid = row.get("source_id")
         if not sid or sid in sources or not row.get("accessed_on") or not row.get("access_status"):
             errors.append("Invalid or duplicate source: " + str(sid))
-        if urlparse(row.get("url") or "").scheme not in ("http", "https"):
+        parsed = urlparse(row.get("url") or "")
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
             errors.append("Invalid source URL: " + str(sid))
         sources[sid] = row
     if not sources:
@@ -111,7 +112,7 @@ def check(root):
             local = row.get("local_path")
             if local:
                 f = root / local
-                if not f.resolve().is_relative_to(root.resolve()) or not f.is_file() or row.get("rights_status") != "cleared" or not row.get("rights_evidence"):
+                if Path(local).is_absolute() or not f.resolve().is_relative_to(root.resolve()) or not f.is_file() or row.get("rights_status") != "cleared" or not row.get("rights_evidence"):
                     errors.append("Unsafe/unapproved asset: " + local)
                     continue
                 if hashlib.sha256(f.read_bytes()).hexdigest() != row.get("sha256"):
@@ -133,10 +134,12 @@ def pack(root):
         for f in sorted(root.rglob("*")):
             if f.is_file():
                 z.write(f, str(Path(root.name) / f.relative_to(root)))
+            elif f.is_dir() and not any(f.iterdir()):
+                z.write(f, str(Path(root.name) / f.relative_to(root)) + "/")
     with zipfile.ZipFile(dest) as z:
         if z.testzip() is not None:
             raise ValueError("ZIP integrity failure")
-        count = len(z.namelist())
+        count = sum(not entry.is_dir() for entry in z.infolist())
     return dest, count
 
 def main():
