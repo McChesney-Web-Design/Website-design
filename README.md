@@ -18,6 +18,9 @@ Redesign-website routes creation, full redesign, quick demo, audit, discovery, S
 
 The deterministic planner gives stage scope and selectively loaded resources; it never crawls, does AI billing control, or deploys anything itself. [Construction knowledge](knowledge/industries/construction.md), [nine design benchmarks](knowledge/design/benchmarks.md), [SEO & claims](workflows/seo-and-claims.md), [creative and scorecard](workflows/quality-and-creative.md) and [original components](components/README.md) accelerate work without forcing a common appearance.
 
+## Research-to-development handoff
+Say **“Run the full business discovery and website research skill for [Company] in [City, State]. Prepare the complete website development research package.”** For preliminary qualification ask for a preliminary assessment. The [research skill](.agents/skills/business-discovery-and-website-research/SKILL.md) creates a private, resumable evidence package and ZIP, not a live website. Pass the ZIP to redesign-website for implementation; never store real prospect packages in this public toolkit or private reusable library. Offline scaffold/check/ZIP: `python .agents/skills/business-discovery-and-website-research/scripts/package.py --help`.
+
 ## Preservation-first website reconstruction
 Existing-site redesigns inventory routes and existing strengths, extract design and behavior, preserve useful identity/functionality, compare a runnable baseline where needed, then repair proven weaknesses. Use authorized original code and assets when available; otherwise independently reconstruct and disclose permission gaps. Full rebrand is approval-gated. Audit-only stops before implementation, quick demo limits baseline scope and new sites skip reconstruction. Never publish an unofficial demo without approval.
 
