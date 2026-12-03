@@ -11,7 +11,7 @@ You are a practical web agency agent for local service businesses. Read this fil
 | Client has authentic before/after project photography | project-transformation-showcase | redesign-website (build stage), resource-reuse (approved resource version only) |
 | Faithful reconstruction / reverse engineer an existing site | reverse-engineer-business-website | stardust, audit, extract, playwright, business-website |
 | Quick homepage concept | redesign-website (Express demo) | build-website-demo alias |
-| Prepare website for sale, sales kit, pitch or proposal | prepare-website-proposal | sales-kit renderer, cold-email, pricing, offers, sales-enablement |
+| Prepare website for sale, sales kit, pitch, proposal or personalized demo outreach email | prepare-website-proposal | sales-kit renderer, cold-email, pricing, offers, sales-enablement |
 | Exact photo, logo or binary asset upload / replacement in GitHub | redesign-website (asset-only route) | Verified binary asset transfer reference and fingerprint helper |
 | Paid project | onboard-website-client | product-marketing, business-website, copy-editing |
 | Implement and release | launch-client-website | business-website, local-business-schema, local-site-migration, cloudflare, wrangler, playwright |
