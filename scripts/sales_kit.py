@@ -95,6 +95,23 @@ def render(source, output):
     heading = f'<header><small>PRIVATE • UNOFFICIAL • DRAFT</small><h1>{E(name)}</h1><p>Preserve what works. Improve what helps customers.</p><p>Reviewed {E(d["reviewed_on"])} • Release {E(d["release"])}</p><nav>{link(d["original_url"],"Existing site")} · {link(d["preview_url"],"Protected concept")} · <a href="proposal.html">Draft proposal</a></nav></header>'
     body = heading+f'<section><h2>Sales readiness</h2><div class="grid">{readiness}</div></section><section><h2>What already works</h2>{strengths}</section><section><h2>Business improvements</h2><div class="grid">{cards}</div></section><section><h2>Before and after</h2>{comparisons}</section><section><h2>Performance evidence</h2>{perf}</section>'
     research = d.get('business_evidence', [])
+    # Only the two owner-approved survey sources, and only when selected for an implemented improvement.
+    approved_surveys = {
+        'https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/': ('66%', 'Surveyed consumers said a website would make them more likely to hire a contractor or home service provider.', 'DreamHost 2026 Local Business Trust Index'),
+        'https://www.brightlocal.com/research/local-consumer-review-survey/': ('54%', 'Surveyed consumers said visiting the business website was a likely next step after positive reviews.', 'BrightLocal 2026 Local Consumer Review Survey'),
+    }
+    stats = []
+    seen = set()
+    for item in research:
+        source_url = item['source_url'].rstrip('/') + '/'
+        if source_url in approved_surveys and source_url not in seen and item['year'] == '2026':
+            number, finding, label = approved_surveys[source_url]
+            if number not in item['finding']:
+                continue
+            seen.add(source_url)
+            stats.append(f'<article><h3>{E(number)}</h3><p>{E(finding)}</p><p>{E(item["application"])}</p><small>{link(source_url,label)} • survey, not a measured result for this business.</small></article>')
+    if stats:
+        body += '<section><h2>Why a website matters</h2><div class="grid">'+''.join(stats)+'</div></section>'
     body += f'<section><h2>What we would confirm together</h2>{approvals}<p>Next step: a short conversation with {E(d["contact"])}. No commitment required.</p></section>'
     write('index.html',page(title,body))
     price=d['pricing']; money=lambda x: 'To be agreed' if x is None else f'${float(x):,.2f} (proposed)'
