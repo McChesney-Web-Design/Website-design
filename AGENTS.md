@@ -33,6 +33,8 @@ Reuse first: before sourcing general assets or creating features, use `workflows
 
 Responsive motion is mandatory for every website build, visual revision and release. Plan motion and touch alternatives before coding; reuse approved components; never hide essential content or disable all motion solely because the viewport is small. Complete the `responsive_motion` QA gate in `workflows/quality-and-creative.md` before launch or customer-share approval. Fail or mark untested when temporal browser evidence is missing.
 
+Verified social profiles are a required shared-layout feature: for every new site, redesign, header/footer revision and release, follow `.agents/skills/animated-social-links/SKILL.md`. Use the reusable catalog component once approved; configure verified company Facebook, Instagram and Google Business Profile URLs once, render both header and footer, omit missing profiles, and enforce native links, mobile and motion QA. Until the resource is approved, use accessible static links and record the motion blocker.
+
 ## Guardrails
 - Permanent $0 additional spending: free plans only, verify remaining quota and hard spending stops before private CI/provision/deploy, stop if unverifiable; do not enable paid products or broaden account permissions. Protect prospect deployments before content is exposed; no public access before the customer-share approval gate and no real prospect submissions.
 - No scraping prohibited by site terms, bypassing access controls, or bulk unsolicited contact. No sending outreach, buying domains, charging clients, changing production DNS, or deploying publicly without explicit approval.
