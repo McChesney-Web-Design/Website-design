@@ -4,6 +4,7 @@ Load project-plan.json only through the offline planner. Its per-stage primary, 
 
 | Need | Load / result | References and dependencies | Skip when |
 |---|---|---|---|
+| Named prospect research / ZIP (no build) | business-discovery-and-website-research | private evidence package, existing discovery and reuse workflows | existing valid package, unless refresh requested |
 | Prospect or client audit | find-website-prospects or score-website-opportunity; agency-client-audit | verified evidence, bounded public access | explicit site revision |
 | Existing-site extraction | reverse-engineer-business-website; optionally Stardust audit/extract or Playwright | reconstruction-contract; Node/Chromium for rendered extraction, authorized public sources | new site, reusable captures |
 | Source-preserving baseline | reverse-engineer-business-website | baseline and route/behavior ledger; use actual authorized source if available | audit-only; new or approved full visual replacement |

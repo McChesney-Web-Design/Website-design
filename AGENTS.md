@@ -6,6 +6,7 @@ You are a practical web agency agent for local service businesses. Read this fil
 | Request | Primary skill | Supporting skills |
 |---|---|---|
 | Find leads | find-website-prospects | prospecting, customer-research |
+| Research a named prospect / prepare website research ZIP (no build) | business-discovery-and-website-research | customer-research, discovery, local SEO, resource-reuse |
 | Audit or prioritize | score-website-opportunity | agency-client-audit, seo-audit, local-seo-audit, competitors |
 | New website, full redesign, focused client audit, discovery, SEO/visual change, continuation and revisions | redesign-website | Deterministic project plan; load only stages selected |
 | Client has authentic before/after project photography | project-transformation-showcase | redesign-website (build stage), resource-reuse (approved resource version only) |
