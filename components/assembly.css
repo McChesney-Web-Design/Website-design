@@ -1,0 +1,32 @@
+/* Shared assembly extensions for the two existing agency layout directions. */
+.site-header > .mwd-social {
+  display: flex;
+  padding: 0 .75rem .4rem;
+  justify-content: center;
+}
+.site-header .brand-image { object-fit: contain; }
+.assembly-section {
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem);
+}
+.assembly-section p { max-width: 64ch; }
+.assembly-gallery > div, .assembly-compare-fallback {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(1rem, 4vw, 2rem);
+}
+.assembly-section .visual { margin: 0; min-width: 0; }
+.assembly-section img { display: block; width: 100%; height: auto; }
+.assembly-section .mwd-compare img { height: 100%; }
+.assembly-compare-interaction:not(:has(.mwd-compare[style])) { display: none; }
+.assembly-compare-interaction:has(.mwd-compare[style]) + .assembly-compare-fallback { display: none; }
+.assembly-faq details { border-block-end: 1px solid currentColor; padding: .9rem 0; }
+.assembly-faq summary { cursor: pointer; min-height: 44px; }
+.assembly-testimonials blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: .2rem solid var(--accent); }
+.hero video { width: 100%; max-width: 100%; }
+.assembled-footer {
+  padding: clamp(1.25rem, 5vw, 3rem);
+  border-block-start: 1px solid currentColor;
+}
+.assembled-footer p { max-width: 64ch; }

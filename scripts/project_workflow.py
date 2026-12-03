@@ -13,6 +13,11 @@ from datetime import date
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
+try:
+    from . import commercial_packages as packages
+except ImportError:
+    import commercial_packages as packages
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "workflows/project-plan.json").read_text())
 STAGES = {s["id"]: s for s in CONFIG["stages"]}
@@ -180,6 +185,13 @@ def issue_list(state):
         errors.append("resource_reuse must contain review and selected resource list")
     if not isinstance(state["scope"].get("routes"), list) or any(not route_ok(r) for r in state["scope"].get("routes", [])):
         errors.append("scope.routes must contain valid paths")
+    elif state["scope"].get("package") is not None:
+        try:
+            limit_issue = packages.page_limit_issue(state["scope"]["package"], state["scope"]["routes"])
+        except ValueError as exc:
+            limit_issue = str(exc)
+        if limit_issue:
+            errors.append(limit_issue)
     for key in ("source_files", "shared_files"):
         values = state["implementation"].get(key)
         if not isinstance(values, list) or not all(isinstance(x, str) and x for x in values):
@@ -355,6 +367,9 @@ def inputs_hash(state, stage):
     fields = snapshot(state, stage["inputs"])
     if stage["id"] == "build" and state.get("resource_reuse", {}).get("review"):
         fields["resource_reuse"] = state["resource_reuse"]
+    package = state.get("scope", {}).get("package")
+    if package and stage["id"] in {"intake", "research", "discovery", "seo", "direction", "content", "build", "qa", "pitch", "handoff"}:
+        fields["commercial_package"] = packages.specification(package)
     return digest({"fields": fields, "dependencies": dependencies, "version": CONFIG["version"]})
 
 
@@ -496,8 +511,10 @@ def launch_issues(state, workspace):
         problems.append("Only a paid, approved client project enters launch.")
     if not state["project"].get("production_origin"):
         problems.append("Confirm production HTTPS origin.")
+    package = state["scope"].get("package")
+    workflow_mode = packages.specification(package)["mode"] if package else "professional"
     for name in ("build", "qa", "preview"):
-        ok, why = status_of(state, workspace, name, "professional")
+        ok, why = status_of(state, workspace, name, workflow_mode)
         if not ok:
             problems.append(f"{name}: {why}")
     score = evaluate_scorecard(state["qa"])
@@ -545,8 +562,10 @@ def sales_ready_issues(state, workspace):
         required += ("audit",)
         if state["project"]["redesign_level"] in {"preserve", "refinement"}:
             required += ("baseline",)
+    package = state["scope"].get("package")
+    workflow_mode = packages.specification(package)["mode"] if package else "professional"
     for name in required:
-        ok, why = status_of(state, workspace, name, "professional")
+        ok, why = status_of(state, workspace, name, workflow_mode)
         if not ok:
             problems.append(f"{name}: {why}")
     problems.extend(f"mandatory QA gate: {x}" for x in evaluate_scorecard(state["qa"])["unpassed_gates"])
@@ -558,7 +577,8 @@ def sales_ready_issues(state, workspace):
     if cloud.get("provider") != "cloudflare" or cloud.get("repository_private") is not True:
         problems.append("Cloudflare and independent verified private GitHub repository required.")
     repo = cloud.get("repository", "")
-    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or repo.casefold() == "dmcchesney96/website-design":
+    agency_repos = {"dmcchesney96/website-design", "mcchesney-web-design/website-design", "mcchesney-web-design/agency-resource-library"}
+    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or repo.casefold() in agency_repos:
         problems.append("Independent GitHub repository owner/name required.")
     url = cloud.get("url", "")
     if not isinstance(url, str) or not https_url(url) or not (urlsplit(url).hostname or "").endswith(".workers.dev"):
@@ -593,7 +613,10 @@ def sales_ready_issues(state, workspace):
         except ImportError:
             import sales_kit
         sales_kit.validate(packet)
-        if packet.get("release") != commit or packet.get("preview_url") != url or packet["readiness"].get("presentation") != "pass":
+        if (packet.get("release") != commit or packet.get("preview_url") != url
+                or packet["readiness"].get("presentation") != "pass"
+                or (package and packet.get("package") != package)
+                or packet.get("project_kind", "existing") != state["project"]["kind"]):
             problems.append("Sales kit must match exact deployed commit and preview, with presentation gate passed.")
         if manifest.get("private") is not True or manifest.get("input_sha256") != hash_artifact(workspace, ".agency/sales-evidence.json"):
             problems.append("Sales kit manifest does not match the private input.")
@@ -610,6 +633,13 @@ def sales_ready_issues(state, workspace):
                         seen.add(viewport)
             if seen != {"1440x900", "390x844"}:
                 problems.append("Matched annotated original/deployed desktop and mobile evidence required.")
+        else:
+            for capture in packet.get("captures", []):
+                if capture["preview_url"] != url or capture["release"] != commit:
+                    problems.append("Website captures must match the exact preview and release.")
+                path = ".agency/" + capture["file"]
+                if not recorded_file(path, "pitch") or capture["sha256"] != hash_artifact(workspace, path):
+                    problems.append("Website capture requires current recorded image bytes.")
     except (ValueError, KeyError, TypeError, OSError, AttributeError):
         problems.append("Sales kit or comparison evidence incomplete or invalid.")
     try:
@@ -638,6 +668,9 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
     same_revision = state.get("active_revision", {}).get("key") == revision_key
     selected = list(TASKS[task])
     p = state["project"]
+    full_package_build = bool(state["scope"].get("package")) and task in {"new", "redesign"}
+    if full_package_build and task == "new" and p["purpose"] == "presales":
+        selected.insert(selected.index("closeout"), "pitch")
     if p["kind"] == "new":
         selected = [s for s in selected if not STAGES[s].get("existing_only")]
     if p["redesign_level"] in {"redesign", "rebrand"}:
@@ -646,7 +679,7 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
         selected = [s for s in selected if s != "pitch"]
     pending_events = [e for e in state["learning"].get("events", [])
                       if e.get("id") not in state["learning"].get("reviewed_event_ids", [])]
-    if task != "launch" and mode == "express" and not pending_events:
+    if task != "launch" and mode == "express" and not pending_events and not full_package_build:
         selected = [s for s in selected if s != "closeout"]
     if pending_events and "closeout" not in selected:
         selected.append("closeout")
@@ -712,6 +745,8 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
               "budget_overruns": exceeded, "usage_note": "Operational proxies, not credits or tokens",
               "questions": initial_questions(state) if "discovery" in selected else [], "steps": steps,
               "reused_stages": sum(s["action"] == "reuse" for s in steps), "launch_blockers": launch_blockers}
+    if state["scope"].get("package"):
+        result["commercial_package"] = packages.specification(state["scope"]["package"])
     try:
         from .asset_feature_plan import assess as assess_assets
     except ImportError:
@@ -746,11 +781,14 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
     return result
 
 
-def new_state(name, project_id, kind, source_url, industry, purpose, task, mode):
+def new_state(name, project_id, kind, source_url, industry, purpose, task, mode, package=None):
     state = json.loads((ROOT / "templates/project-state.json").read_text())
     state["project"].update(id=project_id, name=name, kind=kind, source_url=source_url, industry=industry, purpose=purpose)
     state["task"] = task
-    state["mode"] = choose_mode(task, mode)
+    if package:
+        state["scope"]["package"] = package
+    package_mode = packages.specification(package)["mode"] if package and task in {"new", "redesign"} else None
+    state["mode"] = choose_mode(task, mode, package_mode)
     return state
 
 
@@ -767,9 +805,13 @@ def main():
     init.add_argument("--purpose", choices=["presales", "paid", "fictional"], default="presales")
     init.add_argument("--task", choices=TASKS, default="redesign")
     init.add_argument("--mode", choices=MODES)
+    init.add_argument("--package", choices=packages.PACKAGE_IDS)
+    init.add_argument("--request", help="Read an explicitly named commercial package from the user's request")
     plan = sub.add_parser("plan")
     plan.add_argument("--task", choices=[*TASKS, "resume"])
     plan.add_argument("--mode", choices=MODES)
+    plan.add_argument("--package", choices=packages.PACKAGE_IDS)
+    plan.add_argument("--request", help="Read an explicitly named commercial package from the user's request")
     plan.add_argument("--change", choices=CONFIG["revision_checks"])
     plan.add_argument("--changed", action="append", default=[])
     plan.add_argument("--route", action="append", default=[])
@@ -800,10 +842,15 @@ def main():
     args = parser.parse_args()
     try:
         workspace = private_workspace(args.workspace)
+        if args.command in {"init", "plan"}:
+            requested = packages.from_request(args.request or "")
+            if args.package and requested and requested != args.package:
+                raise ValueError("Explicit package conflicts with the request")
+            requested = args.package or requested
         if args.command == "init":
             if (workspace / STATE).exists():
                 raise ValueError("Project already exists; resume it instead of overwriting history.")
-            state = new_state(args.name, args.id, args.kind, args.url, args.industry, args.purpose, args.task, args.mode)
+            state = new_state(args.name, args.id, args.kind, args.url, args.industry, args.purpose, args.task, args.mode, requested)
             errors = issue_list(state)
             if errors:
                 raise ValueError("; ".join(errors))
@@ -811,6 +858,11 @@ def main():
             result = {"created": str(workspace / STATE), "mode": state["mode"]}
         else:
             state = read(workspace)
+            if args.command == "plan" and requested and requested != state["scope"].get("package"):
+                state["scope"]["package"] = requested
+                task = args.task if args.task not in {None, "resume"} else state["task"]
+                if task in {"new", "redesign"} and args.mode is None:
+                    args.mode = packages.specification(requested)["mode"]
             errors = issue_list(state)
             if errors:
                 print(json.dumps({"valid": False, "errors": errors}, indent=2))

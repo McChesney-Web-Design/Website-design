@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "introductory_policy": {
+    "customer_limit": 5,
+    "after_limit": "Owner reassesses prices and approves each quote. Existing agreements remain in force."
+  },
+  "common": {
+    "support_days": 30,
+    "support_scope": "Post-launch correction of agreed-scope defects",
+    "deliverables": ["responsive site", "QA evidence", "approved launch handoff"],
+    "qa": ["build", "links", "claims", "images", "overflow", "navigation", "forms", "metadata", "accessibility", "responsive_motion"],
+    "conditional_deliverables": ["sales artifacts for presales", "maintenance manifest after approved launch"],
+    "separate_scope": ["CRM", "custom database", "booking", "e-commerce", "paid software", "substantial bespoke features"]
+  },
+  "packages": {
+    "starter": {
+      "name": "Starter Website",
+      "mode": "express",
+      "introductory_price": 499,
+      "standard_price": 750,
+      "starting_at": false,
+      "max_pages": 1,
+      "revision_rounds": 2,
+      "research": "Verify identity, brand, services, contact, profiles, reviews, rights, and local search terms.",
+      "competitor_research": "One focused comparison when it materially informs the design.",
+      "features": ["custom_brand", "responsive_layout", "text_motion", "scroll_motion", "services", "estimate", "search_basics", "launch_assistance"],
+      "conditional_features": {"company_media": "Authorized authentic assets", "testimonials": "Verified attribution and reuse permission", "social_links": "Verified official profiles"},
+      "escalation": "Additional substantive pages require a package change."
+    },
+    "professional": {
+      "name": "Professional Website",
+      "inherits": "starter",
+      "mode": "professional",
+      "introductory_price": 899,
+      "standard_price": 1500,
+      "starting_at": false,
+      "max_pages": 5,
+      "revision_rounds": 3,
+      "research": "Add customer, industry, service depth, credibility and local search evidence.",
+      "competitor_research": "Targeted competitors that clarify positioning and service page structure.",
+      "features": ["service_pages", "gallery", "advanced_transitions", "custom_estimate", "local_search", "contextual_links"],
+      "conditional_features": {"before_after": "Authorized matched images of the same project", "video_hero": "Authorized suitable footage with accessible fallback"},
+      "escalation": "Additional substantive pages require a package change."
+    },
+    "signature": {
+      "name": "Signature Website",
+      "inherits": "professional",
+      "mode": "flagship",
+      "introductory_price": 1499,
+      "standard_price": 2500,
+      "starting_at": true,
+      "max_pages": 10,
+      "revision_rounds": 4,
+      "research": "Add detailed positioning, project narratives, qualification and coverage evidence.",
+      "competitor_research": "Compare relevant alternatives only as needed to support positioning and architecture.",
+      "features": ["project_case_studies", "advanced_showcase", "custom_motion", "expanded_local_search", "performance_tuning", "advanced_qualification"],
+      "conditional_features": {"service_area_pages": "Verified coverage and distinct locally useful content"},
+      "escalation": "More than ten substantive pages or substantial bespoke work requires separately approved scope."
+    }
+  }
+}

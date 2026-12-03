@@ -1,0 +1,107 @@
+import copy
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from examples.production import rehearse
+from scripts import (
+    build_client_site,
+    commercial_packages as packages,
+    maintenance_handoff,
+    project_workflow as planner,
+    sales_kit,
+)
+
+
+class ProductionPackagesTest(unittest.TestCase):
+    def test_scope_routes_full_starter_without_making_an_audit_a_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state = planner.new_state("Fixture", "fixture", "new", "", "landscaping", "presales", "new", None,
+                                      packages.from_request("Build a Starter website for Fixture"))
+            self.assertEqual(state["mode"], "express")
+            plan = planner.make_plan(state, Path(tmp))
+            self.assertEqual(plan["commercial_package"]["max_pages"], 1)
+            self.assertIn("pitch", [step["stage"] for step in plan["steps"]])
+            self.assertIn("closeout", [step["stage"] for step in plan["steps"]])
+            audit = planner.make_plan(state, Path(tmp), task="audit")
+            self.assertNotIn("build", [step["stage"] for step in audit["steps"]])
+
+    def test_upgrade_uses_requested_package_and_scoped_revision_keeps_research_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            request = "Upgrade our Starter website to Professional"
+            self.assertEqual(packages.from_request(request), "professional")
+            pro = packages.specification("professional")
+            signature = packages.specification("signature")
+            self.assertTrue(set(pro["features"]).issubset(signature["features"]))
+            self.assertEqual((signature["introductory_price"], signature["standard_price"]), (1499, 2500))
+            state = planner.new_state("Fixture", "fixture", "new", "", "landscaping", "paid", "new", None, "professional")
+            state["routes"] = [{"path": "/", "decision": "preserve"}]
+            plan = planner.make_plan(state, Path(tmp), task="revision", category="typography", routes=["/"])
+            self.assertNotIn("research", [step["stage"] for step in plan["steps"]])
+            self.assertEqual(plan["affected_routes"], ["/"])
+
+    def test_assembly_rejects_extra_routes_unverified_copy_and_changed_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp) / "client"
+            config, _, _ = rehearse.prepare(workspace, "starter")
+            state = planner.read(workspace)
+            state["scope"]["routes"].append("/services/")
+            self.assertTrue(any("allows 1" in text for text in planner.issue_list(state)))
+            state["scope"]["routes"].pop()
+            next(fact for fact in state["facts"] if fact["id"] == "summary")["status"] = "reported"
+            planner.save(workspace, state)
+            builder = build_client_site.SiteBuild(workspace, config)
+            with self.assertRaisesRegex(ValueError, "Verified text evidence"):
+                builder.page(config["pages"][0], "", "")
+            (workspace / "illustration-after.png").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                builder.image("after")
+
+    def test_sales_first_site_uses_reviewed_captures_and_never_invents_original(self):
+        root = Path(__file__).resolve().parents[1]
+        packet = json.loads((root / "templates/sales-evidence.json").read_text())
+        packet.update(project_kind="new", package="starter", preview_url="https://fixture.example/",
+                      original_url="", release="b" * 40, comparisons=[])
+        packet["captures"] = [{"viewport": "1440x900", "file": "desktop.png", "release": packet["release"],
+                               "preview_url": packet["preview_url"], "sha256": "c" * 64}]
+        sales_kit.validate(packet)
+        bad = copy.deepcopy(packet)
+        bad["original_url"] = "https://not-an-original.example/"
+        with self.assertRaisesRegex(ValueError, "cannot claim an original"):
+            sales_kit.validate(bad)
+        bad = copy.deepcopy(packet)
+        bad["captures"][0]["release"] = "d" * 40
+        with self.assertRaisesRegex(ValueError, "exact release"):
+            sales_kit.validate(bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            (workspace / "desktop.png").write_bytes(b"wrong bytes")
+            (workspace / "sales.json").write_text(json.dumps(packet))
+            with self.assertRaisesRegex(ValueError, "does not match recorded digest"):
+                sales_kit.render(workspace / "sales.json", workspace / "sales")
+
+    def test_maintenance_contract_does_not_autoenroll_or_accept_unverified_plan(self):
+        state = planner.new_state("Fixture", "fixture", "new", "", "landscaping", "fictional", "new", None, "starter")
+        evidence = {
+            "repository": "https://github.com/McChesney-Web-Design/fixture-website",
+            "production_origin": "https://fixture.example", "worker_project_id": "fixture-worker", "deployment_id": "fixture-release",
+            "deployed_commit": "a" * 40, "launch_date": "2026-12-03", "framework": "static",
+            "build_command": "fixture build", "test_command": "fixture test", "resources": [],
+            "configuration": {"form": "offline demo only", "analytics": "none", "seo": "fictional"},
+            "paths": {"content": ".agency/site.json", "media": "assets", "seo": ".agency/seo.json", "recovery": "docs/recovery.md"},
+            "allowed_changes": ["copy"], "requires_approval": ["publishing"], "limitations": ["fictional metadata"],
+        }
+        with self.assertRaisesRegex(ValueError, "fixture mode"):
+            maintenance_handoff.build_manifest(state, evidence)
+        manifest = maintenance_handoff.build_manifest(state, evidence, fixture=True)
+        self.assertEqual(manifest["onboarding"], "review-required")
+        self.assertEqual(manifest["included_defect_support"]["through"], "2027-01-01")
+        self.assertIsNone(manifest["subscription"])
+        evidence["maintenance_subscription"] = "business"
+        with self.assertRaisesRegex(ValueError, "independently verified"):
+            maintenance_handoff.build_manifest(state, evidence, fixture=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

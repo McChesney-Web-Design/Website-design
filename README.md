@@ -7,6 +7,8 @@ Open this repository in Codex or another coding agent with filesystem, browser a
 
 Agent setup: Python 3.10+, Git, Node.js LTS and a browser. Check installed skills with `python3 scripts/check_skills.py`; the pinned upstream library is already hydrated, so import only if missing or an approved refresh is needed. Review third-party code before execution. Install existing locked Playwright/axe/Lighthouse dependencies once when needed; use client-owned Cloudflare accounts only with authorization. See [project operator guide](workflows/project-operator.md).
 
+Use the [agency production guide](docs/agency-production.md) for Starter, Professional and Signature website requests, evidence-led site assembly, sales materials and the production-to-maintenance handoff.
+
 ## One project entry point
 Redesign-website routes creation, full redesign, quick demo, audit, discovery, SEO, visual changes, continuation and incremental revisions by intent. Express is quick and scoped; Professional is default for a complete site; Flagship is an approved premium scope. State and approvals stay in a persistent **private project**, with source/date evidence, stage hashes, questions, brand, asset rights, SEO, creative direction, tests and feedback. Do not re-audit or re-interview when the state is current.
 
