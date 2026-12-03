@@ -13,6 +13,7 @@ Load project-plan.json only through the offline planner. Its per-stage primary, 
 | Copy/conversion | copywriting, optionally copy-editing or cro | verified facts and claims; meaningful conversion issue | unchanged copy/layout |
 | SEO architecture | site-architecture, local-seo-audit or seo-audit | page inventory, Google source links, local-business-schema for actual schema, local-site-migration for authorized transition | typographic/minor change |
 | Social/GBP/reviews | google-business-profile, review-management when asked | verified listing, no account edits without approval | normal build |
+| Exact binary asset upload or replacement | redesign-website asset-only route | verified-binary-asset-transfer reference; direct Git or Base64 blob bridge, exact checksums and branch readback | no binary transfer needed |
 | Build and QA | business-website, existing static check, browser/axe/Lighthouse; web-perf only for a measured problem | local test outputs; review security-sensitive config defensively, no intrusive tests | valid unchanged evidence |
 | Sales | prepare-website-proposal, optional pricing/offers/sales-enablement/cold-email | actual scoped outcomes, draft only | audit-only, paid revisions |
 | Paid lifecycle | onboard-website-client, launch-client-website, maintain-client-website, website-operations | existing operations runbooks, authorized client accounts; Cloudflare/wrangler as appropriate to actual stack | presales |
