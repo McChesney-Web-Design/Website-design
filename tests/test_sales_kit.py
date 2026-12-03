@@ -44,3 +44,13 @@ class SalesKitTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp); source=p/'evidence.json'; source.write_text(json.dumps(d)); kit.render(source,p/'out')
             page=(p/'out/index.html').read_text(); self.assertNotIn('Relevant empirical research is not yet verified',page); self.assertIn('Relevant empirical research not yet verified',(p/'out/report.md').read_text()); self.assertNotIn('return calculator',page.lower())
+
+    def test_approved_outreach_statistics_only(self):
+        d=self.fixture()
+        d['business_evidence'][0].update(source_url='https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/',source_title='DreamHost 2026',finding='66% reported increased hiring likelihood',population='US consumer survey',limitation='Stated intent, not measured client results')
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp); source=p/'evidence.json'; source.write_text(json.dumps(d)); kit.render(source,p/'out')
+            page=(p/'out/index.html').read_text()
+            self.assertIn('Why a website matters',page); self.assertIn('66%',page)
+            self.assertIn('DreamHost 2026 Local Business Trust Index',page)
+            self.assertNotIn('54%',page)
