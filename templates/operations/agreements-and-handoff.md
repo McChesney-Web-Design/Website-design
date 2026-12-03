@@ -3,14 +3,12 @@
 Do not treat as a signed agreement or legal advice; tailor with qualified review.
 
 ## Design agreement
-Parties / scope and pages / deliverables / accessibility target / content and asset responsibilities / revisions / design fee $1,500–$2,500 or approved quote / payments / milestone acceptance / launch authorization / ownership and rights / third-party costs / exclusions / termination and dispute terms / signatures.
+Parties / commercial package and pages / deliverables / accessibility target / content and asset responsibilities / included consolidated revision rounds / owner-approved quote / payments / milestone acceptance / launch authorization / ownership and rights / third-party costs / exclusions / termination and dispute terms / signatures. Use the [commercial package catalog](../../workflows/commercial-packages.json) for proposed scope and pricing.
 
 ## Care scope
 Parties / domain / start / plan / monthly amount / business hours / included scope / exclusions / acknowledgment targets, not resolution guarantee / no uptime or results SLA / owner access and third-party costs / privacy and retention / monthly billing and cancellation / signatures.
 
-Essential $49: managed static hosting and deployment oversight, availability and certificate/domain checks, release inventory and backup oversight, routine technical maintenance within scope, incident response and internal record. Excludes routine content, monthly client report and monthly end-to-end delivery verification.
-
-Professional $99: Essential plus approved minor edits up to 60 minutes/month including tests/deploy, no rollover; synthetic receipt check, representative performance/local SEO and monthly report, priority acknowledgment. Excludes new pages, major redesign/features, copywriting, ongoing SEO and marketing. Obtain approval for third-party expenses and extra work first.
+Use the [current care-plan catalog](../../workflows/care-plans.json) for plan, price, allowance and acknowledgment commitments. Record a signed plan version and agreed recurring checks. Preserve original terms for existing agreements. Agreed-scope defect corrections in the included 30-day launch period are separate from paid care minutes.
 
 ## Work request and additional estimate
 Client ID / request / included allowance / proposed cost and timeline / precise acceptance criteria / approval and owner / branch / tested release / actual minutes and expenses / billable amount / approval for change and production.

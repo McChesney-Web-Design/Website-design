@@ -63,6 +63,11 @@ def prepare(workspace, package):
     fact("area-detail", "This fictional area has slope and drainage conditions that affect path design.", "service_area.local_value")
     fact("courtyard-project", "Illustrated courtyard renewal with a path and planting beds.", "project")
     fact("caption", "Agency illustration for a fictional site. No real project is shown.")
+    fact("timeline-soon", "In the next month")
+    fact("timeline-later", "This season")
+    fact("review-quote", "The fictional plan made it easier to compare garden options.", "testimonial")
+    fact("review-byline", "Fictional review example", "testimonial.attribution")
+    fact("review-permission", "Agency-authored quotation for this fictional fixture", "testimonial.rights")
     services = {"type": "services", "items": [
         {"title_fact": "sitework", "description_fact": "sitework-detail"},
         {"title_fact": "planting", "description_fact": "planting-detail"},
@@ -88,8 +93,13 @@ def prepare(workspace, package):
         state["seo"]["pages"].append({"route": route, "title": f"{label} | {public_name}",
                                       "description": f"Explore the fictional {label.lower()} concept from {public_name}."})
 
-    page("/", "Home", "Make room for the outdoors.", "summary",
-         [services, {"type": "inquiry", "options": ["sitework", "planting"]}])
+    inquiry = {"type": "inquiry", "options": ["sitework", "planting"]}
+    if package != "starter":
+        inquiry.update(style="guided", timeframe_options=["timeline-soon", "timeline-later"])
+    testimonials = {"type": "testimonials", "heading": "Example feedback",
+                    "items": [{"quote_fact": "review-quote", "attribution_fact": "review-byline",
+                               "permission_fact": "review-permission"}]}
+    page("/", "Home", "Make room for the outdoors.", "summary", [services, testimonials, inquiry])
     if package != "starter":
         page("/services/", "Services", "Find the right work for the site.", "sitework-detail", [services])
         page("/projects/", "Projects", "A courtyard in two stages.", "courtyard-project",
@@ -123,6 +133,7 @@ def rehearse(root, library):
         resource_library.vendor(catalog, "headline-drop-bounce", "1.0.0", workspace, "vendor/agency", "static-html")
         if name != "starter":
             resource_library.vendor(catalog, "media-motion", "1.0.0", workspace, "vendor/agency", "static-html")
+            resource_library.vendor(catalog, "business-interactions", "1.0.0", workspace, "vendor/agency", "static-html")
         result = assembly.SiteBuild(workspace, config).build(workspace / "dist", config_path)
         state = project.read(workspace)
         check = site_inventory.seo_check(workspace / "dist", state)

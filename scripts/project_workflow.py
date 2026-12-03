@@ -19,6 +19,8 @@ except ImportError:
     import commercial_packages as packages
 
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, "") and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 CONFIG = json.loads((ROOT / "workflows/project-plan.json").read_text())
 STAGES = {s["id"]: s for s in CONFIG["stages"]}
 MODES = CONFIG["modes"]
@@ -551,7 +553,7 @@ def launch_issues(state, workspace):
     return problems
 
 
-def sales_ready_issues(state, workspace):
+def sales_ready_issues(state, workspace, *, include_delivery=True):
     """Check recorded evidence, not live provider facts; missing evidence fails closed."""
     problems = issue_list(state)
     if problems:
@@ -647,6 +649,20 @@ def sales_ready_issues(state, workspace):
             problems.append("Persistent progress checkpoint required.")
     except (ValueError, OSError):
         problems.append("Persistent progress checkpoint required.")
+    scope = state["scope"]
+    if include_delivery and (scope.get("customer_share_requested") is True or scope.get("outreach_requested") is True):
+        from operations.customer_share import recorded_share
+
+        if recorded_share(workspace, state) is None:
+            problems.append("Requested customer share requires independent signed-out verification of the current release.")
+    if include_delivery and scope.get("outreach_requested") is True:
+        from scripts.project_completion import outreach_status
+
+        outreach = outreach_status(workspace, state)
+        if outreach["status"] not in {"prepared for handoff", "verified Gmail draft"}:
+            problems.append("Requested outreach requires current, recorded draft evidence.")
+        elif not outreach.get("banner"):
+            problems.append("The plain-link draft is available, but full sales readiness requires a verified banner.")
     return problems
 
 
@@ -818,16 +834,25 @@ def main():
     plan.add_argument("--revision-id", help="Agent-supplied identifier for a new request, even on the same paths")
     plan.add_argument("--retry-blocked", action="store_true", help="Retry only when an actual blocker changed")
     plan.add_argument("--remember", action="store_true", help="Save mode and task for resume (no external work)")
+    plan.add_argument("--customer-share-requested", action="store_true", help="Require signed-out evidence for explicitly requested sharing")
+    plan.add_argument("--outreach-requested", action="store_true", help="Require current draft evidence for explicitly requested outreach")
     record = sub.add_parser("record")
     record.add_argument("stage", choices=STAGES)
     record.add_argument("--mode", choices=MODES)
     record.add_argument("--status", choices=["complete", "blocked", "failed", "pending"], default="complete")
     record.add_argument("--evidence", action="append", default=[], help="Workspace-relative artifact; repeatable")
     record.add_argument("--note", default="")
+    revision = sub.add_parser("record-revision", help="Record one consolidated, evidence-backed revision round")
+    revision.add_argument("--id", required=True)
+    revision.add_argument("--kind", required=True, choices=("customer-round", "agency-defect", "out-of-scope"))
+    revision.add_argument("--status", required=True, choices=("requested", "accepted", "completed"))
+    revision.add_argument("--summary", required=True)
+    revision.add_argument("--evidence", action="append", default=[])
     validate = sub.add_parser("validate")
     validation_mode = validate.add_mutually_exclusive_group()
     validation_mode.add_argument("--launch", action="store_true")
     validation_mode.add_argument("--sales-ready", action="store_true")
+    validation_mode.add_argument("--customer-share-ready", action="store_true")
     sub.add_parser("questions")
     sub.add_parser("score")
     sub.add_parser("compare-design", help="Compare declared traits against a small curated fingerprint index; not pixel similarity")
@@ -858,6 +883,11 @@ def main():
             result = {"created": str(workspace / STATE), "mode": state["mode"]}
         else:
             state = read(workspace)
+            if args.command == "plan":
+                if args.customer_share_requested or args.outreach_requested:
+                    state["scope"]["customer_share_requested"] = True
+                if args.outreach_requested:
+                    state["scope"]["outreach_requested"] = True
             if args.command == "plan" and requested and requested != state["scope"].get("package"):
                 state["scope"]["package"] = requested
                 task = args.task if args.task not in {None, "resume"} else state["task"]
@@ -884,8 +914,20 @@ def main():
                 record_stage(state, workspace, args.stage, args.mode, args.status, args.evidence, args.note)
                 save(workspace, state)
                 result = state["stages"][args.stage]
+            elif args.command == "record-revision":
+                from scripts import revision_scope
+
+                result = revision_scope.record(state, workspace, args.id, args.kind, args.status, args.summary, args.evidence)
+                save(workspace, state)
             elif args.command == "validate":
-                errors = launch_issues(state, workspace) if args.launch else sales_ready_issues(state, workspace) if args.sales_ready else []
+                if args.customer_share_ready:
+                    from operations.customer_share import recorded_share
+
+                    errors = sales_ready_issues(state, workspace, include_delivery=False)
+                    if recorded_share(workspace, state) is None:
+                        errors.append("No current anonymous HTTP and browser verification for this exact release.")
+                else:
+                    errors = launch_issues(state, workspace) if args.launch else sales_ready_issues(state, workspace) if args.sales_ready else []
                 result = {"valid": not errors, "errors": errors}
                 print(json.dumps(result, indent=2))
                 return int(bool(errors))

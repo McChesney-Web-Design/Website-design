@@ -1,0 +1,11 @@
+{
+  "project_id": "FILL_HANDOFF_PROJECT_ID",
+  "customer_id": "FILL_EXACT_CUSTOMER_ID",
+  "handoff_sha256": "FILL_CANONICAL_HANDOFF_DIGEST",
+  "cloudflare_account_id": "FILL_VERIFIED_ACCOUNT_ID",
+  "monitor_paths": ["/"],
+  "subscription_verified": false,
+  "subscription_reference": "FILL_PRIVATE_SIGNED_SUBSCRIPTION_REFERENCE",
+  "receiver_authorized": false,
+  "account_ownership_verified": false
+}

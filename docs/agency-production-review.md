@@ -11,14 +11,14 @@ Baseline: [Website-design PR #22](https://github.com/McChesney-Web-Design/Websit
 | Asset intelligence | Existing asset planner and verified content hash checks. | Transformation showcase and letter flip remain candidates. |
 | Site generation | Configuration produced three offline review sites using existing layouts and verified modules. | Project-specific components and existing-site preservation use the separate established workflow. |
 | Motion | Assembled websites and the private social, component and transformation suites passed local Chromium scenarios. | Recheck each client site and actual profile. |
-| QA | Existing Python, form and browser tests supplemented by 63 page/viewport checks on the package fixtures. | Exact deployed release. |
-| Cloudflare | Existing protected preview planning and dry-run exercised with synthetic provider observations. | Provider access, live operation, account capacity and signed-out verification. |
+| QA | Existing Python, form and browser tests supplemented by 63 page/viewport checks on the package fixtures. Professional and Signature ran the guided inquiry entirely offline. | Exact deployed release. |
+| Cloudflare | Existing protected preview planning and dry-run. Read-only customer-share verification binds the exact approval, homepage bytes, provider observation and clean desktop/mobile captures. Loopback fixtures verified rendering and the readiness check rejected simulated evidence. | Authorized provider access and an actual signed-out verification run when a project is selected. |
 | Banner | Actual fixture screenshots in the canonical private composer. Smaller PNG, alt text, capture provenance and output hashes added. | Stable customer-facing hosting and fetch verification. |
-| Gmail | Canonical HTML and plain text rendered offline with simulated gates. | Authorized Gmail connector and saved draft visual verification. |
-| Persistence/handoff | Private state, stage hashes, package and scoped revision used. | Verify access before any cross-tool handoff. |
-| Maintenance | Versioned export and validation. Simulated subscription and actual local attachment bytes updated the Starter build without new research. | Maintenance repository was not visible to the connected identity. Confirm the consumer, real intake and authorized release. |
+| Gmail | Canonical HTML and plain text rendered offline. Outreach validation checks the verified recipient, exact preview, actual conversation for follow-up, hosted image evidence, and plain-link fallback. | Authorized Gmail connector and saved draft visual verification. |
+| Persistence/handoff | Private state and stage hashes, explicit consolidated revision tracking, and an owner report with a machine-readable handoff. | Verify each receiving tool's access before handoff. |
+| Maintenance | Versioned handoff and exact-approval intake into a local registry. Simulated subscription and actual attachment bytes updated one Starter page without new research. New care terms coexist with unchanged legacy contracts. | Independent maintenance repository access, authorized intake and live release. |
 
-PR #22 is the consolidation base. Its six recorded checks passed at that head. The heads of #20 and #21 are ancestors. The changes in #7, #9, #12, #15, #16, #18 and #19 were reconciled into new commits. Confirm their acceptance criteria against the final reviewed branch before closing them. Keep PR #22 and follow-ups in review. Public sharing and live customer deployment remain separate decisions.
+PR #22 is the consolidation base. Its six recorded checks passed at that head. The heads of #20 and #21 are ancestors. The changes in #7, #9, #12, #15, #16, #18 and #19 were reconciled into new commits. Confirm their acceptance criteria against the final reviewed branch before closing them. [PR #23](https://github.com/McChesney-Web-Design/Website-design/pull/23) includes the consolidation and the production additions for one review against main. Review the combined change before merging or closing its predecessors. Public sharing and live customer deployment remain separate decisions.
 
 The changes reuse the existing planner, verification, catalog, outreach renderer and Cloudflare process. They add no paid API, new agency controller, registries or website runtime dependencies. The measured photo-revision plan checked one route and skipped business research. Actual model credits were unavailable.
 
@@ -31,11 +31,10 @@ Run locally from Website-design. Choose fresh, isolated fixture paths.
     python3 -m unittest discover -s tests -p 'test_*.py'
     python3 -m unittest discover -s tests/operations
     node --test tests/operations/forms.test.mjs
-    python3 examples/production/rehearse.py "$fixture_root" --library "$resource_library"
-    python3 examples/production/rehearse_handoff.py "$fixture_root/starter" "$fixture_root/attachment-fixtures"
+    CHROMIUM_PATH="$(command -v chromium)" python3 examples/production/check.py "$fixture_root" --library "$resource_library"
     python3 scripts/maintenance_handoff.py validate "$fixture_root/starter/.agency/maintenance-fixture.json"
 
-Serve each fixture on loopback and run scripts/check_private_demo.py, scripts/browser_qa.mjs, and examples/production/verify-browser.mjs against it. Use the private renderer with actual local captures for the banner fixture. Simulated provider and email flags are confined to fixtures and do not represent real approvals.
+The fixture runner builds each package, serves it on an ephemeral loopback port, runs the structural, browser, motion and anonymous rendering checks, then rehearses the maintenance photo update. It saves local report and capture files. Use the private renderer separately with the exact local captures for the banner fixture. Simulated provider and email flags are confined to fixtures and do not represent real approvals.
 
 Suggested handoff for Codex or an equivalent coding agent at standard speed and moderate reasoning:
 

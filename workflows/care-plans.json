@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "plans": {
+    "essential": {"name": "Essential Care", "monthly_price_usd": 39, "included_minutes": 30, "acknowledgment_business_days": 3},
+    "business": {"name": "Business Care", "monthly_price_usd": 79, "included_minutes": 90, "acknowledgment_business_days": 2},
+    "growth": {"name": "Growth Care", "monthly_price_usd": 149, "included_minutes": 180, "acknowledgment_business_days": 1},
+    "none": {"name": "No care plan", "monthly_price_usd": 0, "included_minutes": 0, "acknowledgment_business_days": null}
+  }
+}

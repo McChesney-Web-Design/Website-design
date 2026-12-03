@@ -158,6 +158,47 @@ class SiteBuild:
         self.feature_notes.append("Shared animated social groups use one profile mapping")
         return tuple(namespace["render"](self.profiles, placement) for placement in ("header", "footer"))
 
+    def inquiry(self, section):
+        choices = [self.fact(fact) for fact in section["options"]]
+        if len(choices) < 2:
+            raise ValueError("The demonstration inquiry needs at least two reviewed example choices")
+        if section.get("style", "simple") == "simple":
+            return ui.estimate_panel(choices)
+        if section.get("style") != "guided" or "custom_estimate" not in self.package["features"]:
+            raise ValueError("Guided inquiry requires Professional or Signature scope")
+        self.component("business-interactions", "1.0.0", "business.css")
+        self.component("business-interactions", "1.0.0", "business.js")
+        self.vendored["preview-estimate.js"] = ROOT / "components" / "preview-estimate.js"
+        timings = [self.fact(fact) for fact in section["timeframe_options"]]
+        if len(timings) < 2:
+            raise ValueError("Provide at least two reviewed timeframe examples")
+
+        def step(label, id_, options):
+            values = "".join(f"<option>{ui.e(option)}</option>" for option in options)
+            return (f'<fieldset data-estimate-step><legend>{label}</legend><label for="{id_}">{label}</label>'
+                    f'<select id="{id_}" required><option value="">Choose an example</option>{values}</select></fieldset>')
+
+        fields = step("Example project type", "guided-type", choices) + step("Example timeframe", "guided-timeframe", timings)
+        if section.get("budget_options"):
+            fields += step("Example budget range", "guided-budget", [self.fact(fact) for fact in section["budget_options"]])
+        self.feature_notes.append("Guided example reuses the verified business interactions component without a form or personal data")
+        return ('<section class="assembly-section" id="estimate"><h2>Project inquiry</h2>'
+                '<p>Try these preset choices. This demonstration does not request personal information or send anything.</p>'
+                '<div class="mwd-estimate" data-preview-estimate><progress aria-label="Inquiry example progress"></progress>'
+                f'<p role="status" data-estimate-status></p>{fields}'
+                '<div hidden data-estimate-control><button type="button" data-estimate-prev>Back</button> '
+                '<button type="button" data-estimate-next>Next</button> '
+                '<button type="button" data-estimate-submit>Finish example</button></div></div></section>')
+
+    def testimonial(self, item):
+        self.fact(item["permission_fact"], "testimonial.rights")
+        quote = self.fact(item["quote_fact"], "testimonial")
+        byline = self.fact(item["attribution_fact"], "testimonial.attribution")
+        if item.get("platform_fact"):
+            byline += " · " + self.fact(item["platform_fact"], "testimonial.platform")
+        visual = self.figure(item["image"]) if item.get("image") else ""
+        return f'<blockquote>{visual}<p>{ui.e(quote)}</p><footer>{ui.e(byline)}</footer></blockquote>'
+
     def sections(self, row):
         output = []
         for position, section in enumerate(row.get("sections", []), 1):
@@ -172,10 +213,7 @@ class SiteBuild:
                 output.append(ui.service_rows(services))
                 continue
             if kind == "inquiry":
-                options = [self.fact(fact) for fact in section["options"]]
-                if len(options) < 2:
-                    raise ValueError("The demonstration inquiry needs at least two reviewed example choices")
-                output.append(ui.estimate_panel(options))
+                output.append(self.inquiry(section))
                 continue
             title = ui.e(section["heading"])
             if kind == "gallery":
@@ -209,9 +247,7 @@ class SiteBuild:
                 else:
                     self.feature_notes.append("Matched project shown as a static comparison")
             elif kind == "testimonials":
-                body = "".join(f'<blockquote><p>{ui.e(self.fact(item["quote_fact"], "testimonial"))}</p>'
-                               f'<footer>{ui.e(self.fact(item["attribution_fact"], "testimonial.attribution"))}</footer></blockquote>'
-                               for item in section["items"])
+                body = "".join(self.testimonial(item) for item in section["items"])
             elif kind == "faq":
                 body = "".join(f'<details><summary>{ui.e(item["question"])}</summary>'
                                f'<p>{ui.e(self.fact(item["answer_fact"]))}</p></details>' for item in section["items"])
@@ -240,7 +276,7 @@ class SiteBuild:
                 raise ValueError("Video needs Professional or Signature scope and a static visual fallback")
             video = self.media(row["video"], VIDEO_TYPES)
             poster = self.image(row["image"]["asset"])
-            hero_media += f'<video controls muted playsinline preload="none" poster="{poster}" aria-label="Silent project video"><source src="{video}"></video>'
+            hero_media += f'<video controls muted playsinline preload="none" poster="{poster}" aria-label="Project video preview"><source src="{video}"></video>'
         head = self.fact(row["headline_fact"])
         hero = ui.hero(self.brand["tagline"], head, self.fact(row["summary_fact"]),
                        self.brand["cta"], self.brand["contact"], hero_media, "editorial" if self.skin == "garden" else "split")
@@ -254,16 +290,17 @@ class SiteBuild:
         footer += '<p>Unofficial website demonstration. The inquiry example does not collect or send information.</p></footer>'
         seo = self.seo[route]
         sections = self.sections(row)
-        extra_css = "".join(f'<link rel="stylesheet" href="/assets/{name}">' for name in ("social.css", "media.css")
+        extra_css = "".join(f'<link rel="stylesheet" href="/assets/{name}">' for name in ("social.css", "media.css", "business.css")
                             if name in self.vendored)
-        media_script = '<script defer src="/assets/media.js"></script>' if "media.js" in self.vendored else ""
+        extra_js = "".join(f'<script defer src="/assets/{name}"></script>' for name in ("media.js", "business.js", "preview-estimate.js")
+                           if name in self.vendored)
         return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{ui.e(seo["title"])}</title><meta name="description" content="{ui.e(seo["description"])}">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/{self.skin}.css">
 <link rel="stylesheet" href="/assets/reveal.css">{extra_css}<link rel="stylesheet" href="/assets/assembly.css">
-<script defer src="/assets/reveal.js"></script><script defer src="/assets/estimate.js"></script>{media_script}</head>
+<script defer src="/assets/reveal.js"></script><script defer src="/assets/estimate.js"></script>{extra_js}</head>
 <body class="{self.skin}">{primary}<main id="main" tabindex="-1">{hero}{sections}</main>{footer}</body></html>'''
 
     def build(self, output_dir, config_path):

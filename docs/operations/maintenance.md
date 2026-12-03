@@ -13,7 +13,7 @@ Optional private batch checker: `python3 operations/monitor_all.py --registry pr
 ## Incident procedure
 
 1. Confirm site, exact client and monitor freshness. Check provider dashboard, approved key paths and certificate. Do not infer origin failure from CDN.
-2. Open private incident record with detection, evidence and customer impact. Deduplicate; business hours Mon–Fri 9–5 Eastern excluding holidays. Essential acknowledges routine within two business days, critical next business day; Professional targets one business day. These are acknowledgments, not resolution SLA or 24/7 staffed service.
+2. Open a private incident record with detection, evidence and customer impact. Deduplicate and apply the customer’s signed acknowledgment commitment. Business hours are Mon–Fri 9–5 Eastern excluding holidays unless separately agreed. Acknowledgment does not guarantee resolution or round-the-clock staffing.
 3. Compare releases, provider status, recent DNS changes, integration quota, email provider errors. Fix in separate branch or prepare approved rollback; never perform production changes without approval.
 4. After authorization, restore or release, independently verify availability, HTTPS/redirects, mail/form as appropriate. Record timeline and recovery. Follow up with client only after communication approval. If monitoring stops, treat coverage as unknown and restore monitor rather than count gaps as uptime.
 
@@ -23,21 +23,19 @@ At release and monthly, record commit, lockfile, exact built artifact/manifest S
 
 `ops.py backup CLIENT BUILD NEW_BACKUP_DIR PLAN_JSON` verifies artifact digest and makes a new backup. `ops.py verify-backup CLIENT BACKUP_DIR` verifies hash and exact client. Restore to fresh private working directory, confirm hash, review provider rollback process in deployment.md. Never overwrite current live files blindly. Test missing/tampered artifacts and record blocked recovery.
 
-## Essential Care ($49/month)
+## Care scope and intake
 
 - Review monitor alerts/coverage, TLS certificate/renewal and domain records (owner confirms renewal).
 - Review deployment failures, known-good releases, backup inventory and evidence of independent backup.
 - Review dependency/security update advisories for managed source, run agreed routine fixes in approved branch, run tests and release with approval. No offensive scans or exploitation.
 - Review critical links, contact page reachable, incidents and technical health. Log unavailable checks.
-- Track internal completed/blocked/needs-human checklist and actual time. Routine technical fixes included in agreed scope; all content and major functionality billed separately.
+- Track completed, blocked and owner-review items and actual time. Approve extra work separately.
 
-## Professional Care ($99/month)
+New agreements follow the [versioned care catalog](../../workflows/care-plans.json): Essential $39 for 30 minutes and a three-business-day acknowledgment, Business $79 for 90 minutes and a two-business-day acknowledgment, and Growth $149 for 180 minutes and a next-business-day acknowledgment. A higher allowance replaces lower terms. Existing registries without a plan version keep legacy pricing and time limits. Do not migrate signed agreements automatically. Agency defect corrections during the included launch support period do not draw down paid content time.
 
-All Essential tasks, plus:
-- 60 minutes of approved minor content changes per calendar month, QA/deploy included, unused minutes expire. Record date, category, actual minutes, requested/approved work, billable overage; flag before doing extra work. New pages, major redesign, custom code/features or substantial marketing/SEO are separate. Default included response targets per service document; confirm contract.
-- Authorized synthetic inquiry receipt test monthly, review delivery failure and spam controls, no real data.
-- Representative page performance (Lighthouse), local SEO (verified NAP/hours, canonical, metadata, sitemap, indexability, local schema, links), and consented Search Console/analytics if granted. Record methodology, environment, dates and unknowns. Do not claim rankings or traffic when unavailable.
-- Generate client-facing draft, review and approve before sending. Use evidence ledger; unavailable must stay unavailable. No automatic send.
+Use `operations/maintenance_intake.py` to review a verified handoff, the exact customer target and a separately verified subscription. Start with the [intake evidence template](../../templates/operations/maintenance-intake.example.json). Run without `--apply` to get the plan hash. With written approval, add `--apply --approval PRIVATE_PATH`. The exact-plan approval expires and the registry is checked for duplicate client, domain, repository and account. Applying prepares an onboarding record. Provider settings, billing, monitoring activation and customer messages still have their own gates. The `--fixture` switch requires both a fictional handoff and a private registry explicitly marked as a fixture.
+
+Scope any additional operations in the agreement. Examples include an authorized synthetic inquiry receipt test, representative Lighthouse/monthly SEO checks, and a draft client report based on observed results. Disclose unavailable data and review any message before sending.
 
 ## Portfolio and reports
 

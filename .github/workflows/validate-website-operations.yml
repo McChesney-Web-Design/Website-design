@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'operations/**'
+      - 'scripts/care_plans.py'
+      - 'workflows/care-plans.json'
       - 'tests/operations/**'
       - 'examples/practice-deployment/**'
       - 'templates/operations/**'
@@ -12,6 +14,8 @@ on:
     branches: [main]
     paths:
       - 'operations/**'
+      - 'scripts/care_plans.py'
+      - 'workflows/care-plans.json'
       - 'tests/operations/**'
       - 'examples/practice-deployment/**'
       - 'templates/operations/**'

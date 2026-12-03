@@ -24,6 +24,12 @@
 .assembly-faq details { border-block-end: 1px solid currentColor; padding: .9rem 0; }
 .assembly-faq summary { cursor: pointer; min-height: 44px; }
 .assembly-testimonials blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: .2rem solid var(--accent); }
+.assembly-testimonials > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(1rem, 4vw, 2rem);
+}
+.mwd-estimate button { min-height: 44px; padding-inline: .8rem; }
 .hero video { width: 100%; max-width: 100%; }
 .assembled-footer {
   padding: clamp(1.25rem, 5vw, 3rem);

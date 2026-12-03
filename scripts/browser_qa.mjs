@@ -80,11 +80,34 @@ try{
   if(args["demo-inquiry"]){
     current=args["demo-inquiry"];
     if(new URL(current,base).origin!==base.origin)throw new Error("Inquiry route is not local");
-    await page.goto(new URL(current,base).href);
-    await page.getByLabel("Example project type").selectOption({index:1});
-    await page.getByRole("button",{name:"Preview next step"}).click();
+    await page.goto(new URL(current,base).href,{waitUntil:"networkidle"});
+    const guided = page.locator("[data-preview-estimate]");
+    const submitted = [];
+    const observe = request => {
+      if (request.isNavigationRequest() || request.method() !== "GET"
+          || ["fetch","xhr"].includes(request.resourceType())) submitted.push(request.resourceType());
+    };
+    page.on("request",observe);
+    if(await guided.count()){
+      await guided.getByRole("button",{name:"Next"}).click();
+      if(!await guided.getByLabel("Example project type",{exact:true}).isVisible()) fail(current,width,"Guided inquiry skipped required example");
+      await guided.getByLabel("Example project type",{exact:true}).selectOption({index:1});
+      await guided.getByRole("button",{name:"Next"}).click();
+      await guided.getByLabel("Example timeframe",{exact:true}).selectOption({index:1});
+      const budget = guided.getByLabel("Example budget range",{exact:true});
+      if(await budget.count()){
+        await guided.getByRole("button",{name:"Next"}).click();
+        await budget.selectOption({index:1});
+      }
+      await guided.getByRole("button",{name:"Finish example"}).click();
+      if(await page.locator("form").count()) fail(current,width,"Guided preview contains a form");
+    }else{
+      await page.getByLabel("Example project type").selectOption({index:1});
+      await page.getByRole("button",{name:"Preview next step"}).click();
+    }
     const status=await page.getByRole("status").textContent();
-    result.inquiry=status.includes("No inquiry was sent.")?"passed":"failed";
+    page.off("request",observe);
+    result.inquiry=/No (?:inquiry|request) was sent(?: or stored)?\./.test(status) && !submitted.length?"passed":"failed";
     if(result.inquiry!=="passed")fail(current,width,"Demo inquiry did not confirm non-delivery");
   }
   if(outbound.length)fail(current,width,"Blocked unexpected external requests: "+[...new Set(outbound)].join(", "));

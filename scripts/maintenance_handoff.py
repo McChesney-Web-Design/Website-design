@@ -9,14 +9,15 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 try:
-    from . import commercial_packages as packages, project_workflow as project
+    from . import care_plans, commercial_packages as packages, project_workflow as project
 except ImportError:
+    import care_plans
     import commercial_packages as packages
     import project_workflow as project
 
 SHA = re.compile(r"[a-f0-9]{40}\Z")
 AGENCY_REPO = re.compile(r"https://github\.com/McChesney-Web-Design/[A-Za-z0-9._-]+/?\Z")
-CARE_PLANS = {"essential", "business", "growth"}
+CARE_PLANS = set(care_plans.CURRENT_PLANS) - {"none"}
 PRIVATE_BINDING = re.compile(r"[A-Z][A-Z0-9_]{2,80}\Z")
 
 
