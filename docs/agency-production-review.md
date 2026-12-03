@@ -6,8 +6,8 @@ Baseline: [Website-design PR #22](https://github.com/McChesney-Web-Design/Websit
 |---|---|---|
 | Starter production | One-page fictional build. Package routing, evidence-led copy, assets, motion, and safe inquiry exercised. | Live prospect and signed-out launch verification. |
 | Professional production | Three pages within the five-page cap. Services, gallery and interactive matched comparison exercised. | Authorized video and advanced inquiry in a real scope. |
-| Signature production | Five pages. Inherited package, case study and relevant service area page exercised. | Bespoke exceptions and performance of the real site. |
-| Research | Existing private package and source/claims schema. Builder rejects unverified evidence. | Fresh real prospect discovery and rights. |
+| Signature production | Five pages. Inherited package, case study and relevant service area page exercised. The fictional homepage scored 100 in Lighthouse performance and accessibility. | Bespoke exceptions and performance of the real site. |
+| Research | Existing private package and source/claims schema. A tested import reuses explicitly reviewed claims with their source links. The builder rejects unverified evidence. | Fresh real prospect discovery and rights. |
 | Asset intelligence | Existing asset planner and verified content hash checks. | Transformation showcase and letter flip remain candidates. |
 | Site generation | Configuration produced three offline review sites using existing layouts and verified modules. | Project-specific components and existing-site preservation use the separate established workflow. |
 | Motion | Assembled websites and the private social, component and transformation suites passed local Chromium scenarios. | Recheck each client site and actual profile. |

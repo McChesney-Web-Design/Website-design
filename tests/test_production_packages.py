@@ -8,6 +8,7 @@ from examples.production import rehearse
 from scripts import (
     build_client_site,
     commercial_packages as packages,
+    import_reviewed_research,
     maintenance_handoff,
     project_workflow as planner,
     sales_kit,
@@ -15,6 +16,40 @@ from scripts import (
 
 
 class ProductionPackagesTest(unittest.TestCase):
+    def test_reviewed_research_import_is_selective_idempotent_and_preserves_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            state = planner.new_state("Fixture", "fixture", "new", "", "landscaping", "presales", "new", None, "starter")
+            planner.save(workspace, state)
+            research = workspace / "research"
+            research.mkdir()
+            (research / "SOURCE-MANIFEST.csv").write_text(
+                "source_id,url,accessed_on\ns1,https://fixture.example/about,2026-12-03\n")
+            (research / "CLAIMS.csv").write_text(
+                "claim_id,claim,status,source_ids,owner_action\n"
+                "c1,Planning consultations,verified,s1,none\n"
+                "c2,Video footage available,unknown,s1,\n")
+            mapping = workspace / "mapping.json"
+            choice = {"claim_id": "c1", "fact_id": "service", "field": "services"}
+            selected = {"project_id": "fixture", "reviewed": True, "facts": [choice]}
+            mapping.write_text(json.dumps(selected))
+            preview = import_reviewed_research.import_reviewed(workspace, "research", "mapping.json")
+            self.assertEqual(preview["new_records"]["facts"], 1)
+            self.assertEqual(planner.read(workspace)["facts"], [])
+            result = import_reviewed_research.import_reviewed(workspace, "research", "mapping.json", apply=True)
+            self.assertEqual(result["new_records"], {"facts": 1, "sources": 1})
+            repeated = import_reviewed_research.import_reviewed(workspace, "research", "mapping.json", apply=True)
+            self.assertEqual(repeated["new_records"], {"facts": 0, "sources": 0})
+            choice["value"] = "consultations"
+            mapping.write_text(json.dumps(selected))
+            with self.assertRaisesRegex(ValueError, "entire verified claim"):
+                import_reviewed_research.import_reviewed(workspace, "research", "mapping.json", apply=True)
+            choice.update(claim_id="c2")
+            mapping.write_text(json.dumps(selected))
+            with self.assertRaisesRegex(ValueError, "Only a verified"):
+                import_reviewed_research.import_reviewed(workspace, "research", "mapping.json", apply=True)
+            self.assertEqual(len(planner.read(workspace)["facts"]), 1)
+
     def test_scope_routes_full_starter_without_making_an_audit_a_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = planner.new_state("Fixture", "fixture", "new", "", "landscaping", "presales", "new", None,
