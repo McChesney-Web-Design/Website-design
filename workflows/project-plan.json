@@ -566,7 +566,8 @@
       "inputs": [
         "project.purpose",
         "implementation",
-        "qa"
+        "qa",
+        "scope.preview_opt_out"
       ],
       "outputs": [
         "preview"
@@ -576,7 +577,7 @@
         "preview.review_status"
       ],
       "artifact": [],
-      "completion": "Local or access-verified authenticated preview with known limitations; no public demo.",
+      "completion": "For build/redesign/demo requests automatically attempt a separate access-verified Cloudflare review unless the owner explicitly opts out; loopback is QA only. For an authorized customer-facing demo, follow the separate customer-share release gate and verify a stable signed-out URL; never equate this with production launch.",
       "rerun": "Build, review status, preview access or approval changed.",
       "skills": [],
       "references": [

@@ -681,6 +681,8 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
             action = "reuse"
         if task == "launch" and launch_blockers and name == "handoff":
             action, reason = "blocked", "release gates/approval not satisfied"
+        if name == "preview" and state.get("scope", {}).get("preview_opt_out") is True:
+            action, reason = "blocked", "owner explicitly opted out of hosted preview"
         if name == "direction" and p["redesign_level"] == "rebrand" and state["approvals"].get("brand", {}).get("status") != "approved":
             action, reason = "blocked", "explicit rebrand approval required"
         if action != "blocked" and name not in {"preview", "pitch", "closeout"} and any(s["action"] == "blocked" and s["stage"] in stage["depends"] for s in steps):
