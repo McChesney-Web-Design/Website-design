@@ -8,6 +8,7 @@ You are a practical web agency agent for local service businesses. Read this fil
 | Find leads | find-website-prospects | prospecting, customer-research |
 | Audit or prioritize | score-website-opportunity | agency-client-audit, seo-audit, local-seo-audit, competitors |
 | New website, full redesign, focused client audit, discovery, SEO/visual change, continuation and revisions | redesign-website | Deterministic project plan; load only stages selected |
+| Client has authentic before/after project photography | project-transformation-showcase | redesign-website (build stage), resource-reuse (project-transformation-showcase 1.0.0) |
 | Faithful reconstruction / reverse engineer an existing site | reverse-engineer-business-website | stardust, audit, extract, playwright, business-website |
 | Quick homepage concept | redesign-website (Express demo) | build-website-demo alias |
 | Prepare website for sale, sales kit, pitch or proposal | prepare-website-proposal | sales-kit renderer, cold-email, pricing, offers, sales-enablement |

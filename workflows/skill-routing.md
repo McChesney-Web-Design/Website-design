@@ -14,6 +14,7 @@ Load project-plan.json only through the offline planner. Its per-stage primary, 
 | SEO architecture | site-architecture, local-seo-audit or seo-audit | page inventory, Google source links, local-business-schema for actual schema, local-site-migration for authorized transition | typographic/minor change |
 | Social/GBP/reviews | google-business-profile, review-management when asked | verified listing, no account edits without approval | normal build |
 | Build and QA | business-website, existing static check, browser/axe/Lighthouse; web-perf only for a measured problem | local test outputs; review security-sensitive config defensively, no intrusive tests | valid unchanged evidence |
+| Before/after project showcase | project-transformation-showcase; project-transformation-showcase 1.0.0 component | authentic photos only, verified pairing, finished cards when no before exists | stock/generated photos, unverified pairs, forced scan across different angles |
 | Sales | prepare-website-proposal, optional pricing/offers/sales-enablement/cold-email | actual scoped outcomes, draft only | audit-only, paid revisions |
 | Paid lifecycle | onboard-website-client, launch-client-website, maintain-client-website, website-operations | existing operations runbooks, authorized client accounts; Cloudflare/wrangler as appropriate to actual stack | presales |
 | Learning | agency-continuous-improvement | targeted index, private state, focused closeout or specific technical lookup | minor routine edits unless meaningful event |
