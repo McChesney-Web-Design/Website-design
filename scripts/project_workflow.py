@@ -710,6 +710,17 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
               "budget_overruns": exceeded, "usage_note": "Operational proxies, not credits or tokens",
               "questions": initial_questions(state) if "discovery" in selected else [], "steps": steps,
               "reused_stages": sum(s["action"] == "reuse" for s in steps), "launch_blockers": launch_blockers}
+    try:
+        from .asset_feature_plan import assess as assess_assets
+    except ImportError:
+        from asset_feature_plan import assess as assess_assets
+    asset_plan = assess_assets(state.get("assets", []))
+    result["asset_feature_plan"] = asset_plan
+    if any(f["feature"] == "project-transformation-showcase" for f in asset_plan["features"]):
+        for step in steps:
+            if step["stage"] in {"direction", "build"} and step["action"] in {"run", "recheck"}:
+                step["skills"] = [*step["skills"], "project-transformation-showcase"]
+                step["asset_feature_instruction"] = "Include the planned transformations by default within scope; record implementation or reason for exclusion. Reuse approved assets, test desktop and mobile."
     result["qa_readiness"] = evaluate_scorecard(state["qa"])
     # Cheap targeted retrieval. Private client-specific requirements never leave
     # this project's manifest; owner preferences remain in the private index.
