@@ -98,6 +98,81 @@ def redirects(state):
     return result
 
 
+def preservation_check(baseline, candidate, state):
+    """Compare approved local versions and declared route/identity preservation."""
+    issues = project.issue_list(state)
+    if issues:
+        return {"passed": False, "errors": issues}
+    if state["project"]["kind"] != "existing":
+        raise ValueError("Preservation comparison requires an existing-site project")
+    if baseline == candidate:
+        raise ValueError("Review the captured original and revised candidate separately")
+    original = {page["route"]: page for page in inventory(baseline)["pages"]}
+    revised = {page["route"]: page for page in inventory(candidate)["pages"]}
+    if not original or not revised:
+        raise ValueError("Both local versions must contain HTML")
+    reviewed = {}
+    for row in state["routes"]:
+        old = row.get("original") or row["path"]
+        if old in original and row["decision"] != "add":
+            if old in reviewed:
+                issues.append(f"Original route has multiple decisions: {old}")
+            reviewed[old] = row
+    forward = {old: (new, status) for old, new, status in redirects(state)}
+    matches = {}
+    for route in original:
+        row = reviewed.get(route)
+        if not row:
+            issues.append(f"Original route lacks a recorded preservation decision: {route}")
+        elif route in revised and row["path"] == route and row["decision"] != "remove":
+            matches[route] = {"disposition": "retained", "target": route}
+        elif route not in revised and route in forward and forward[route][0] in revised:
+            target, status = forward[route]
+            if row["decision"] != "remove" and row["path"] != target:
+                issues.append(f"Redirect disagrees with the reviewed destination: {route}")
+            else:
+                matches[route] = {"disposition": "redirect-planned", "target": target, "status": status}
+        else:
+            issues.append(f"Original route is missing its retained page or approved permanent redirect: {route}")
+
+    checks = []
+    for item in state["preservation"]:
+        assertion = item.get("check")
+        if assertion is None or item["decision"] not in {"preserve", "refine", "reconstruct", "repair"}:
+            continue
+        kind = assertion["kind"]
+        if kind == "asset":
+            old_file = project.within(baseline, assertion["before"])
+            new_file = project.within(candidate, assertion["after"])
+            passed = old_file.is_file() and new_file.is_file() and project.hash_file(old_file) == project.hash_file(new_file)
+            label = assertion["before"]
+        else:
+            label = assertion["route"]
+            before = original.get(label)
+            after = revised.get(matches.get(label, {}).get("target"))
+            if not before or not after:
+                passed = False
+            else:
+                docs = [parse(baseline / before["file"]), parse(candidate / after["file"])]
+                value = assertion["value"]
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError("A preservation check needs an exact expected value")
+                if kind == "anchor":
+                    passed = all(any(attrs.get("id") == value for _, attrs in doc.elements) for doc in docs)
+                elif kind == "link":
+                    passed = all(any(tag == "a" and attrs.get("href") == value for tag, attrs in doc.elements) for doc in docs)
+                elif kind == "identity-text":
+                    normalized = " ".join(value.split()).casefold()
+                    passed = all(normalized in " ".join(" ".join(doc.text).split()).casefold() for doc in docs)
+                else:
+                    raise ValueError(f"Unknown preservation check: {kind}")
+        checks.append({"kind": kind, "selected": label, "passed": passed})
+        if not passed:
+            issues.append(f"Preservation check failed: {kind} {label}")
+    return {"passed": not issues, "errors": issues, "routes": matches, "feature_checks": checks,
+            "limitations": "Local structural evidence. Independently test retained interactions and actual redirects before release."}
+
+
 def seo_files(state, production=False):
     """Generate repetitive SEO files locally, never deploy or change DNS."""
     errors = project.issue_list(state)
@@ -195,6 +270,10 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     scan = sub.add_parser("inventory")
     scan.add_argument("root", type=Path)
+    preserve = sub.add_parser("preservation-check")
+    preserve.add_argument("--workspace", required=True, type=Path)
+    preserve.add_argument("--baseline", required=True, help="Workspace-relative authorized original capture")
+    preserve.add_argument("--candidate", required=True, help="Workspace-relative redesigned output")
     for name in ("seo-check", "seo-files"):
         command = sub.add_parser(name)
         command.add_argument("--workspace", required=True, type=Path)
@@ -210,7 +289,9 @@ def main():
         else:
             workspace = project.private_workspace(args.workspace)
             state = project.read(workspace)
-            if args.command == "seo-check":
+            if args.command == "preservation-check":
+                result = preservation_check(project.within(workspace, args.baseline), project.within(workspace, args.candidate), state)
+            elif args.command == "seo-check":
                 result = seo_check(project.within(workspace, args.root), state, args.production)
             else:
                 result = seo_files(state, args.production)

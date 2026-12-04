@@ -14,6 +14,7 @@ on:
       - 'operations/verify_customer_share.mjs'
       - 'scripts/agency_learning.py'
       - 'scripts/site_inventory.py'
+      - 'scripts/stage_production_seo.py'
       - 'scripts/browser_qa.mjs'
       - 'scripts/check_skills.py'
       - 'tests/test_*.py'
@@ -43,6 +44,7 @@ on:
       - 'operations/verify_customer_share.mjs'
       - 'scripts/agency_learning.py'
       - 'scripts/site_inventory.py'
+      - 'scripts/stage_production_seo.py'
       - 'scripts/browser_qa.mjs'
       - 'scripts/check_skills.py'
       - 'tests/test_*.py'
@@ -126,6 +128,8 @@ jobs:
                             "homepage_sha256": hashlib.sha256(body).hexdigest()}))
           PY
           python3 examples/agency-v2/rehearse.py --browser-report examples/agency-v2/dist/evidence/field/browser-report.json
+          redesign_fixture="$(mktemp -d)"
+          python3 examples/production/rehearse_redesign.py "$redesign_fixture/site" --browser > examples/agency-v2/dist/evidence/redesign-rehearsal.json
           cd examples/agency-v2
           ../practice-deployment/node_modules/.bin/lhci autorun --config=lighthouserc.cjs
           node performance-summary.mjs
@@ -140,6 +144,7 @@ jobs:
             examples/agency-v2/dist/evidence/field
             examples/agency-v2/dist/evidence/garden
             examples/agency-v2/dist/evidence/share-fixture
+            examples/agency-v2/dist/evidence/redesign-rehearsal.json
             examples/agency-v2/dist/evidence/performance-summary.json
           if-no-files-found: warn
           retention-days: 14

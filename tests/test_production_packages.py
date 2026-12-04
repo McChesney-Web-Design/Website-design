@@ -16,6 +16,61 @@ from scripts import (
 
 
 class ProductionPackagesTest(unittest.TestCase):
+    def test_paid_candidate_uses_only_the_approved_contact_and_stays_noindex(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp) / "client"
+            config, _, _ = rehearse.prepare(workspace, "starter")
+            config["production_contact_fact"] = "contact"
+            with self.assertRaisesRegex(ValueError, "approved paid scope"):
+                build_client_site.SiteBuild(workspace, config, "paid-candidate")
+            state = planner.read(workspace)
+            state["project"]["purpose"] = "paid"
+            state["project"]["production_origin"] = "https://fixture.example"
+            state["approvals"].update(scope={"status": "approved"}, content={"status": "approved"})
+            state["facts"] += [
+                {"id": "schema-name", "field": "business_name", "value": state["project"]["name"],
+                 "status": "verified", "source_ids": ["fixture"]},
+                {"id": "schema-type", "field": "seo.business_type", "value": "LocalBusiness",
+                 "status": "verified", "source_ids": ["fixture"]},
+            ]
+            state["seo"]["pages"][0]["canonical"] = "https://fixture.example/"
+            config["business_schema"] = {"name_fact": "schema-name", "type_fact": "schema-type"}
+            state["facts"].append({"id": "contact", "field": "contact.email", "value": "fixture@example.invalid",
+                                   "status": "verified", "source_ids": ["fixture"]})
+            planner.save(workspace, state)
+            with self.assertRaisesRegex(ValueError, "exact verified production contact"):
+                build_client_site.SiteBuild(workspace, config, "paid-candidate")
+            state["approvals"]["production_contact"] = {"status": "approved", "fact_id": "contact",
+                                                         "fact_sha256": planner.digest(state["facts"][-1])}
+            planner.save(workspace, state)
+            builder = build_client_site.SiteBuild(workspace, config, "paid-candidate")
+            markup = builder.page(config["pages"][0], "", "")
+            self.assertIn('href="mailto:fixture@example.invalid"', markup)
+            self.assertIn('content="noindex,nofollow"', markup)
+            self.assertNotIn("Unofficial website demonstration", markup)
+            self.assertNotIn("<form", markup)
+            self.assertNotIn("/assets/estimate.js", markup)
+            self.assertIn('"@type": "LocalBusiness"', markup)
+            self.assertIn('"url": "https://fixture.example/"', markup)
+            self.assertNotIn('aggregateRating', markup)
+            state["facts"][-1]["value"] = "unapproved-change@example.invalid"
+            planner.save(workspace, state)
+            with self.assertRaisesRegex(ValueError, "changed"):
+                build_client_site.SiteBuild(workspace, config, "paid-candidate")
+
+    def test_service_area_requires_visible_local_evidence_and_cannot_be_repeated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp) / "client"
+            config, _, _ = rehearse.prepare(workspace, "signature")
+            area = config["pages"][-1]
+            area["sections"][0]["facts"].remove("coverage")
+            builder = build_client_site.SiteBuild(workspace, config)
+            with self.assertRaisesRegex(ValueError, "Show verified local coverage"):
+                builder.page(area, "", "")
+            config["pages"].append({**area, "path": "/cedar-plain-duplicate/"})
+            with self.assertRaisesRegex(ValueError, "distinct evidenced service area"):
+                build_client_site.SiteBuild(workspace, config)
+
     def test_reviewed_research_import_is_selective_idempotent_and_preserves_context(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp)

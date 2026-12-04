@@ -26,10 +26,12 @@ VIDEO_TYPES = {".mp4", ".webm"}
 MAX_ASSET = 8 * 1024 * 1024
 PROJECT_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,95}\Z")
 SECTION_TYPES = {"services", "copy", "testimonials", "faq", "gallery", "comparison", "inquiry"}
+CONTACT_EMAIL = re.compile(r"[A-Za-z0-9._+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\Z")
+CONTACT_PHONE = re.compile(r"\+[1-9][0-9]{6,14}\Z")
 
 
 class SiteBuild:
-    def __init__(self, workspace, config):
+    def __init__(self, workspace, config, target="offline-review"):
         self.workspace = workspace
         self.config = config
         self.state = project.read(workspace)
@@ -38,6 +40,9 @@ class SiteBuild:
             raise ValueError("; ".join(errors))
         self.package = commercial_packages.specification(self.state["scope"].get("package"))
         self.identity = self.state["project"]
+        if target not in {"offline-review", "paid-candidate"}:
+            raise ValueError("Unsupported assembly target")
+        self.target = target
         if not PROJECT_ID.fullmatch(self.identity["id"]):
             raise ValueError("Use a stable, lowercase project identifier")
         self.facts = {fact["id"]: fact for fact in self.state["facts"]}
@@ -51,6 +56,10 @@ class SiteBuild:
         if self.accent and not COLOR.fullmatch(self.accent):
             raise ValueError("Accent must be a six-digit hex color")
         self.pages = config["pages"]
+        coverage = [" ".join(self.fact(row["coverage_fact"], "service_area").split()).casefold()
+                    for row in self.pages if row.get("kind") == "service-area"]
+        if len(set(coverage)) != len(coverage):
+            raise ValueError("Use one distinct evidenced service area per localized page")
         self.routes = [row["path"] for row in self.pages]
         if any(not isinstance(route, str) or not ROUTE.fullmatch(route) for route in self.routes):
             raise ValueError("Pages require a canonical route such as / or /services/")
@@ -79,6 +88,51 @@ class SiteBuild:
             raise ValueError("Include one inquiry section on the configured inquiry route")
         self.profiles = {kind: self.profile(kind, fact_id) for kind, fact_id in config.get("social_facts", {}).items()}
         self.vendored = dict()
+        self.paid_contact = self.production_contact() if target == "paid-candidate" else None
+
+    def business_schema(self, route):
+        selected = self.config.get("business_schema")
+        if not selected or route != "/" or not self.paid_contact:
+            return ""
+        name = self.fact(selected["name_fact"], "business_name")
+        if name != self.identity["name"]:
+            raise ValueError("Structured data must match the verified business name")
+        kind = self.fact(selected["type_fact"], "seo.business_type")
+        if kind not in {"LocalBusiness", "HomeAndConstructionBusiness", "GeneralContractor"}:
+            raise ValueError("Use a reviewed supported schema business type")
+        canonical = self.seo[route].get("canonical")
+        if not canonical or canonical != self.identity.get("production_origin", "").rstrip("/") + "/":
+            raise ValueError("Use the approved production homepage in structured data")
+        schema = {"@context": "https://schema.org", "@type": kind, "name": name, "url": canonical}
+        areas = [self.fact(fact, "service_area") for fact in selected.get("area_facts", [])]
+        if areas:
+            schema["areaServed"] = list(dict.fromkeys(areas))
+        if self.paid_contact[1].startswith("tel:"):
+            schema["telephone"] = self.paid_contact[2]
+        serialized = json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")
+        return f'<script type="application/ld+json">{serialized}</script>'
+
+    def production_contact(self):
+        approval = self.state["approvals"]
+        if self.identity["purpose"] != "paid" or any(approval.get(key, {}).get("status") != "approved"
+                                                     for key in ("scope", "content")):
+            raise ValueError("Paid candidates require an approved paid scope and content")
+        fact_id = self.config.get("production_contact_fact")
+        contact = approval.get("production_contact", {})
+        if not fact_id or contact.get("status") != "approved" or contact.get("fact_id") != fact_id:
+            raise ValueError("Record approval for the exact verified production contact fact")
+        data = self.facts.get(fact_id, {})
+        if contact.get("fact_sha256") != project.digest(data):
+            raise ValueError("The approved production contact fact has changed or lacks a verified digest")
+        if data.get("field") == "phone":
+            number = self.fact(fact_id, "phone")
+            if CONTACT_PHONE.fullmatch(number):
+                return "Call the team", "tel:" + number, number
+        elif data.get("field") == "contact.email":
+            address = self.fact(fact_id, "contact.email")
+            if CONTACT_EMAIL.fullmatch(address):
+                return "Email the team", "mailto:" + address, address
+        raise ValueError("Production contact must be one verified phone number in international format or email address")
 
     def fact(self, fact_id, field=None):
         row = self.facts.get(fact_id, {})
@@ -159,6 +213,10 @@ class SiteBuild:
         return tuple(namespace["render"](self.profiles, placement) for placement in ("header", "footer"))
 
     def inquiry(self, section):
+        if self.paid_contact:
+            label, address, display = self.paid_contact
+            return (f'<section class="assembly-section" id="estimate"><h2>Contact</h2>'
+                    f'<a class="primary" href="{ui.e(address)}">{ui.e(label)} <span>{ui.e(display)}</span></a></section>')
         choices = [self.fact(fact) for fact in section["options"]]
         if len(choices) < 2:
             raise ValueError("The demonstration inquiry needs at least two reviewed example choices")
@@ -265,11 +323,17 @@ class SiteBuild:
             raise ValueError(f"Unsupported page kind: {kind}")
         if kind != "standard" and self.package["id"] != "signature":
             raise ValueError("Case studies and service area pages require Signature scope")
+        visible_facts = {row["summary_fact"]}
+        visible_facts.update(fact for section in row.get("sections", []) if section["type"] == "copy" for fact in section["facts"])
         if kind == "service-area":
             self.fact(row["coverage_fact"], "service_area")
             self.fact(row["local_value_fact"], "service_area.local_value")
+            if not {row["coverage_fact"], row["local_value_fact"]} <= visible_facts:
+                raise ValueError("Show verified local coverage and distinct local information in the page copy")
         if kind == "case-study":
             self.fact(row["project_fact"], "project")
+            if row["project_fact"] not in visible_facts:
+                raise ValueError("Show the verified project information in the case study")
         hero_media = self.figure(row["image"]) if row.get("image") else ""
         if row.get("video"):
             if "video_hero" not in self.package["conditional_features"] or not row.get("image"):
@@ -287,20 +351,23 @@ class SiteBuild:
             primary = primary.replace(mark, f'<img class="mark brand-image" src="{self.logo}" alt="">', 1)
         primary = primary.removesuffix("</header>") + header_social + "</header>"
         footer = f'<footer class="assembled-footer"><strong>{ui.e(self.brand["name"])}</strong>{footer_social}'
-        footer += '<p>Unofficial website demonstration. The inquiry example does not collect or send information.</p></footer>'
+        if not self.paid_contact:
+            footer += '<p>Unofficial website demonstration. The inquiry example does not collect or send information.</p>'
+        footer += "</footer>"
         seo = self.seo[route]
         sections = self.sections(row)
         extra_css = "".join(f'<link rel="stylesheet" href="/assets/{name}">' for name in ("social.css", "media.css", "business.css")
                             if name in self.vendored)
         extra_js = "".join(f'<script defer src="/assets/{name}"></script>' for name in ("media.js", "business.js", "preview-estimate.js")
                            if name in self.vendored)
+        estimate_script = "" if self.paid_contact else '<script defer src="/assets/estimate.js"></script>'
         return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{ui.e(seo["title"])}</title><meta name="description" content="{ui.e(seo["description"])}">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow">{self.business_schema(route)}
 <link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/{self.skin}.css">
 <link rel="stylesheet" href="/assets/reveal.css">{extra_css}<link rel="stylesheet" href="/assets/assembly.css">
-<script defer src="/assets/reveal.js"></script><script defer src="/assets/estimate.js"></script>{extra_js}</head>
+<script defer src="/assets/reveal.js"></script>{estimate_script}{extra_js}</head>
 <body class="{self.skin}">{primary}<main id="main" tabindex="-1">{hero}{sections}</main>{footer}</body></html>'''
 
     def build(self, output_dir, config_path):
@@ -317,7 +384,10 @@ class SiteBuild:
             staged = Path(temp) / "site"
             assets = staged / "assets"
             assets.mkdir(parents=True)
-            for name in ("base.css", self.skin + ".css", "estimate.js"):
+            static = ["base.css", self.skin + ".css"]
+            if not self.paid_contact:
+                static.append("estimate.js")
+            for name in static:
                 shutil.copyfile(ROOT / "components" / name, assets / name)
             css = (ROOT / "components" / "assembly.css").read_text()
             if self.accent:
@@ -337,7 +407,7 @@ class SiteBuild:
                 (staged / name).write_text(content, encoding="utf-8")
             manifest = {
                 "schema_version": 1, "project_id": self.identity["id"], "package": self.package["id"],
-                "target": "offline-review", "routes": self.routes,
+                "target": self.target, "routes": self.routes,
                 "content_config": config_path.relative_to(self.workspace).as_posix(),
                 "config_sha256": project.hash_file(config_path),
                 "artifact": output_dir.relative_to(self.workspace).as_posix(),
@@ -357,6 +427,7 @@ def main():
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--config", required=True, help="Private workspace-relative JSON file")
     parser.add_argument("--output", required=True, help="Fresh workspace-relative reviewed output directory")
+    parser.add_argument("--target", choices=("offline-review", "paid-candidate"), default="offline-review")
     args = parser.parse_args()
     try:
         workspace = project.private_workspace(args.workspace)
@@ -367,7 +438,7 @@ def main():
         config = json.loads(config_path.read_text(encoding="utf-8"))
         if config.get("schema_version") != 1:
             raise ValueError("Unsupported site config version")
-        manifest = SiteBuild(workspace, config).build(output_dir, config_path)
+        manifest = SiteBuild(workspace, config, args.target).build(output_dir, config_path)
         print(json.dumps(manifest, ensure_ascii=False, indent=2))
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.exit(1, f"Assembly blocked: {exc}\n")
