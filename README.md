@@ -7,6 +7,8 @@ Open this repository in Codex or another coding agent with filesystem, browser a
 
 Agent setup: Python 3.10+, Git, Node.js LTS and a browser. Check installed skills with `python3 scripts/check_skills.py`; the pinned upstream library is already hydrated, so import only if missing or an approved refresh is needed. Review third-party code before execution. Install existing locked Playwright/axe/Lighthouse dependencies once when needed; use client-owned Cloudflare accounts only with authorization. See [project operator guide](workflows/project-operator.md).
 
+Use the [agency production guide](docs/agency-production.md) for Starter, Professional and Signature website requests, evidence-led site assembly, sales materials and the production-to-maintenance handoff.
+
 ## One project entry point
 Redesign-website routes creation, full redesign, quick demo, audit, discovery, SEO, visual changes, continuation and incremental revisions by intent. Express is quick and scoped; Professional is default for a complete site; Flagship is an approved premium scope. State and approvals stay in a persistent **private project**, with source/date evidence, stage hashes, questions, brand, asset rights, SEO, creative direction, tests and feedback. Do not re-audit or re-interview when the state is current.
 
@@ -18,8 +20,11 @@ Redesign-website routes creation, full redesign, quick demo, audit, discovery, S
 
 The deterministic planner gives stage scope and selectively loaded resources; it never crawls, does AI billing control, or deploys anything itself. [Construction knowledge](knowledge/industries/construction.md), [nine design benchmarks](knowledge/design/benchmarks.md), [SEO & claims](workflows/seo-and-claims.md), [creative and scorecard](workflows/quality-and-creative.md) and [original components](components/README.md) accelerate work without forcing a common appearance.
 
+## Research-to-development handoff
+Say **“Run the full business discovery and website research skill for [Company] in [City, State]. Prepare the complete website development research package.”** For preliminary qualification ask for a preliminary assessment. The [research skill](.agents/skills/business-discovery-and-website-research/SKILL.md) creates a private, resumable evidence package and ZIP, not a live website. Pass the ZIP to redesign-website for implementation; never store real prospect packages in this public toolkit or private reusable library. Offline scaffold/check/ZIP: `python .agents/skills/business-discovery-and-website-research/scripts/package.py --help`.
+
 ## Preservation-first website reconstruction
-Existing-site redesigns inventory routes and existing strengths, extract design and behavior, preserve useful identity/functionality, compare a runnable baseline where needed, then repair proven weaknesses. Use authorized original code and assets when available; otherwise independently reconstruct and disclose permission gaps. Full rebrand is approval-gated. Audit-only stops before implementation, quick demo limits baseline scope and new sites skip reconstruction. Never publish an unofficial demo without approval.
+Existing-site redesigns inventory routes and existing strengths, extract design and behavior, preserve useful identity/functionality, compare a runnable baseline where needed, then repair proven weaknesses. Use the original business logo and relevant source photos first for user-authorized, access-protected private demos, where lawful and permitted; optimize local copies and document provenance. Avoid placeholders when real source assets are usable. Independently reconstruct code unless authorized to reuse it, and disclose missing media or public-use permission gaps. Full rebrand is approval-gated. Audit-only stops before implementation, quick demo limits baseline scope and new sites skip reconstruction. Never publish an unofficial demo without approval.
 
 ## Continuous improvement
 

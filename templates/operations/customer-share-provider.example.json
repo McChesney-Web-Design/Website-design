@@ -1,0 +1,9 @@
+{
+  "worker_id": "FILL_EXACT_WORKER_ID",
+  "deployment_id": "FILL_EXACT_DEPLOYMENT_ID",
+  "commit": "FILL_EXACT_COMMIT",
+  "url": "FILL_EXACT_STABLE_WORKER_HTTPS_URL",
+  "stable_url_enabled": false,
+  "preview_hosts_protected_or_disabled": false,
+  "observation_reference": "FILL_PRIVATE_PROVIDER_EVIDENCE_REFERENCE"
+}

@@ -35,4 +35,4 @@ Example: open the repo in Codex or ChatGPT with GitHub access, say “Run websit
 
 ## Pricing and support
 
-Design $1,500–$2,500 one-time, complex work separately quoted. Essential $49/month, Professional $99/month with 60-minute minor content allowance. Routine technical managed-site maintenance, not unlimited content or functionality. No 24/7 humans or guaranteed uptime; providers, domains, email and paid additions separately agreed. Keep real labor/expenses for first three clients and revisit pricing. Proposed business-hours/response targets in service scope; do not promise beyond capacity.
+For new website quotes use the [commercial package catalog](../../workflows/commercial-packages.json). For newly approved care agreements use the [current care-plan catalog](../../workflows/care-plans.json). Earlier agreements keep their recorded prices and allowances. Routine technical maintenance and scoped content time are separate from new functionality, domain costs and email. Track actual labor and expenses and review pricing before changing future terms.

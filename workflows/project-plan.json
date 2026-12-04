@@ -1,52 +1,743 @@
 {
   "version": 1,
-  "resource_reuse": {"applies_to":["direction","baseline","build"],"revision_categories":["image","navigation","form","shared","unknown"],"reference":"workflows/resource-reuse.md","catalog":"components/catalog.json","private_repository":"McChesney-Web-Design/agency-resource-library"},
+  "resource_reuse": {
+    "applies_to": [
+      "direction",
+      "baseline",
+      "build"
+    ],
+    "revision_categories": [
+      "image",
+      "navigation",
+      "form",
+      "shared",
+      "unknown"
+    ],
+    "reference": "workflows/resource-reuse.md",
+    "catalog": "components/catalog.json",
+    "private_repository": "McChesney-Web-Design/agency-resource-library"
+  },
   "modes": {
-    "express": {"rank": 1, "pages": 1, "inventory_pages": 8, "external_research": 5, "competitors": 1, "directions": 1, "optional_reviews": 1, "delegations": 0},
-    "professional": {"rank": 2, "pages": "all agreed substantive routes", "inventory_pages": 30, "external_research": 12, "competitors": 3, "directions": 2, "optional_reviews": 2, "delegations": 0},
-    "flagship": {"rank": 3, "pages": "agreed extended scope", "inventory_pages": 60, "external_research": 20, "competitors": 5, "directions": 3, "optional_reviews": 3, "delegations": 1}
+    "express": {
+      "rank": 1,
+      "pages": 1,
+      "inventory_pages": 8,
+      "external_research": 5,
+      "competitors": 1,
+      "directions": 1,
+      "optional_reviews": 1,
+      "delegations": 0
+    },
+    "professional": {
+      "rank": 2,
+      "pages": "all agreed substantive routes",
+      "inventory_pages": 30,
+      "external_research": 12,
+      "competitors": 3,
+      "directions": 2,
+      "optional_reviews": 2,
+      "delegations": 0
+    },
+    "flagship": {
+      "rank": 3,
+      "pages": "agreed extended scope",
+      "inventory_pages": 60,
+      "external_research": 20,
+      "competitors": 5,
+      "directions": 3,
+      "optional_reviews": 3,
+      "delegations": 1
+    }
   },
   "tasks": {
-    "sales": ["pitch", "closeout"],
-    "redesign": ["intake", "research", "industry", "audit", "brand", "discovery", "seo", "direction", "content", "baseline", "build", "critique", "qa", "preview", "pitch", "closeout"],
-    "new": ["intake", "research", "industry", "brand", "discovery", "seo", "direction", "content", "build", "critique", "qa", "preview", "closeout"],
-    "audit": ["intake", "research", "industry", "audit"],
-    "demo": ["intake", "research", "industry", "audit", "brand", "discovery", "seo", "direction", "content", "baseline", "build", "critique", "qa", "preview", "pitch"],
-    "discovery": ["intake", "research", "industry", "discovery"],
-    "seo": ["seo", "content", "build", "qa", "preview"],
-    "visual": ["brand", "direction", "build", "critique", "qa", "preview"],
-    "revision": ["build", "critique", "qa", "preview"],
-    "production": ["intake", "research", "industry", "audit", "brand", "discovery", "seo", "direction", "content", "baseline", "build", "critique", "qa", "preview", "closeout"],
-    "launch": ["handoff", "closeout"]
+    "sales": [
+      "pitch",
+      "closeout"
+    ],
+    "redesign": [
+      "intake",
+      "research",
+      "industry",
+      "audit",
+      "brand",
+      "discovery",
+      "seo",
+      "direction",
+      "content",
+      "baseline",
+      "build",
+      "critique",
+      "qa",
+      "preview",
+      "pitch",
+      "closeout"
+    ],
+    "new": [
+      "intake",
+      "research",
+      "industry",
+      "brand",
+      "discovery",
+      "seo",
+      "direction",
+      "content",
+      "build",
+      "critique",
+      "qa",
+      "preview",
+      "closeout"
+    ],
+    "audit": [
+      "intake",
+      "research",
+      "industry",
+      "audit"
+    ],
+    "demo": [
+      "intake",
+      "research",
+      "industry",
+      "audit",
+      "brand",
+      "discovery",
+      "seo",
+      "direction",
+      "content",
+      "baseline",
+      "build",
+      "critique",
+      "qa",
+      "preview",
+      "pitch"
+    ],
+    "discovery": [
+      "intake",
+      "research",
+      "industry",
+      "discovery"
+    ],
+    "seo": [
+      "seo",
+      "content",
+      "build",
+      "qa",
+      "preview"
+    ],
+    "visual": [
+      "brand",
+      "direction",
+      "build",
+      "critique",
+      "qa",
+      "preview"
+    ],
+    "revision": [
+      "build",
+      "critique",
+      "qa",
+      "preview"
+    ],
+    "production": [
+      "intake",
+      "research",
+      "industry",
+      "audit",
+      "brand",
+      "discovery",
+      "seo",
+      "direction",
+      "content",
+      "baseline",
+      "build",
+      "critique",
+      "qa",
+      "preview",
+      "closeout"
+    ],
+    "launch": [
+      "handoff",
+      "closeout"
+    ]
   },
   "stages": [
-    {"id":"intake","depends":[],"inputs":["project","scope"],"outputs":["project","scope"],"required":["project.name","project.purpose","project.kind"],"artifact":[],"completion":"Name, purpose, agreed scope and source (if existing); no contact or publishing authorization implied.","rerun":"Scope or project identity changed.","skills":[],"references":[]},
-    {"id":"research","depends":["intake"],"inputs":["project.name","project.source_url","project.kind","scope.research"],"outputs":["sources","facts"],"required":["sources","facts"],"artifact":[],"fresh_days":90,"scope_sensitive":true,"completion":"Targeted first-party/authorized sources and classified facts, dates and outstanding gaps.","rerun":"Source/scope changed, evidence expired or unreliable; owner answers supplement existing evidence.","skills":["agency-client-audit"],"references":[]},
-    {"id":"industry","depends":[],"inputs":["project.industry"],"outputs":["industry"],"required":["industry.reference"],"artifact":[],"fresh_days":365,"completion":"Select existing relevant knowledge and note local/regulated claims requiring current confirmation.","rerun":"Trade changed or source expired.","skills":[],"references":["knowledge/industries/construction.md"]},
-    {"id":"audit","depends":["research"],"inputs":["project.source_url","scope.routes"],"outputs":["routes","preservation"],"required":["routes","preservation"],"artifact":["evidence/inventory.json"],"scope_sensitive":true,"existing_only":true,"completion":"Bounded route, brand, asset, behavior and issue inventory with evidence, explicit exclusions and source snapshots.","rerun":"Source, target routes, captured artifacts or coverage changed.","skills":["reverse-engineer-business-website"],"references":[".agents/skills/redesign-website/references/audit-and-coverage.md"]},
-    {"id":"brand","depends":["audit","research"],"inputs":["facts","assets","feedback","project.redesign_level"],"outputs":["brand","assets"],"required":["brand.identity"],"artifact":[],"completion":"Authentic logo source and rights, palette/type/photography/voice, retain/refine decisions and unknowns.","rerun":"Brand rights, owner direction or relevant source evidence changed.","skills":[],"references":["workflows/quality-and-creative.md"]},
-    {"id":"discovery","depends":["research","industry"],"inputs":["facts","project.purpose","project.industry","scope"],"outputs":["questions","discovery"],"required":["discovery.status"],"artifact":[],"completion":"Known answers retained, few prioritized unresolved questions; distinguish demo assumptions from paid blockers.","rerun":"Material facts, goal, scope, approvals or unresolved questions changed.","skills":[],"references":["workflows/discovery.md"]},
-    {"id":"seo","depends":["audit","discovery","industry"],"inputs":["facts","routes","project.production_origin","scope.routes"],"outputs":["seo"],"required":["seo.pages"],"artifact":[],"completion":"Page briefs, unique titles/descriptions, intent and internal links; canonical/redirect policy and verified geography.","rerun":"Page inventory, relevant facts, service areas, URL policy or scope changed.","skills":["site-architecture"],"optional_skills":["local-seo-audit","seo-audit","local-business-schema"],"references":["workflows/seo-and-claims.md"]},
-    {"id":"direction","depends":["brand","seo","discovery"],"inputs":["brand","seo","assets","feedback","project.redesign_level"],"outputs":["creative"],"required":["creative.thesis","creative.signature","creative.tokens"],"artifact":[],"completion":"Selected distinctive design thesis, mobile system, typography/color/spacing, and justified alternatives when useful. Document desktop/tablet/mobile motion intent, touch alternatives, reduced-motion and no-JS fallbacks before implementation.","rerun":"Design brief, brand, audience, imagery or consequential feedback changed.","skills":["impeccable"],"optional_skills":["ui-ux-pro-max"],"references":["workflows/quality-and-creative.md","knowledge/design/benchmarks.md"]},
-    {"id":"content","depends":["seo","discovery","industry"],"inputs":["facts","seo","routes","brand"],"outputs":["claims","content"],"required":["content.status","claims"],"artifact":[],"completion":"Original page content tied to verified facts or labeled general information; claim ledger and owner approval gaps.","rerun":"Material facts, page briefs, audience, or verified claims change.","skills":["copywriting"],"references":["workflows/seo-and-claims.md"]},
-    {"id":"baseline","depends":["audit","brand"],"inputs":["preservation","assets","scope.routes","project.redesign_level"],"outputs":["reconstruction"],"required":["reconstruction.baseline_ref","reconstruction.comparison"],"artifact":[],"scope_sensitive":true,"existing_only":true,"completion":"Runnable retained baseline or authorized existing code revision, with matched original comparison and limitations.","rerun":"Scope/source baseline or preservation requirement changed.","skills":["reverse-engineer-business-website"],"references":[".agents/skills/reverse-engineer-business-website/references/reconstruction-contract.md"]},
-    {"id":"build","depends":["baseline","direction","content","seo"],"inputs":["creative","claims","seo","assets","routes","scope.routes","implementation.source_files"],"outputs":["implementation"],"required":["implementation.output_dir","implementation.source_files"],"artifact":[],"scope_sensitive":true,"completion":"Runnable build of all agreed routes and preserved features, explicit exceptions; build directory hashed. Reuse suitable validated motion components and retain usable default content.","rerun":"Source/output files, component dependencies, requirements or page coverage changed.","skills":["business-website"],"references":["components/README.md"]},
-    {"id":"critique","depends":["build"],"inputs":["creative","brand","feedback"],"outputs":["critique"],"required":["critique.summary","critique.viewports","critique.archetypes"],"artifact":[],"completion":"Actual rendered representative views and issue/fix review; no invented visual observations.","rerun":"Affected visual surface changed or meaningful feedback remains.","skills":["impeccable"],"references":["workflows/quality-and-creative.md"]},
-    {"id":"qa","depends":["build"],"inputs":["seo","claims","assets","scope.routes","implementation"],"outputs":["qa"],"required":["qa.gates","qa.dimensions"],"artifact":["evidence/qa-report.json"],"scope_sensitive":true,"completion":"Batch build/static/browser/SEO/form/axe/performance checks and evidence-based score; failures remain visible. Include mandatory responsive_motion gate with temporal verification at 320, 375, 390, 430, 768, 1024, 1440px.","rerun":"Relevant build, tests, metadata, claims or acceptance requirements changed.","skills":[],"optional_skills":["playwright","web-perf","security-best-practices"],"references":["workflows/quality-and-creative.md",".agents/skills/redesign-website/references/qa-and-pitch.md"]},
-    {"id":"preview","depends":["build","qa","critique"],"inputs":["project.purpose","implementation","qa"],"outputs":["preview"],"required":["preview.method","preview.review_status"],"artifact":[],"completion":"Local or access-verified authenticated preview with known limitations; no public demo.","rerun":"Build, review status, preview access or approval changed.","skills":[],"references":[".agents/skills/redesign-website/references/qa-and-pitch.md"]},
-    {"id":"pitch","depends":["preview","audit"],"inputs":["project.purpose","scope","preview","qa","implementation","claims","assets","sales"],"outputs":["sales"],"required":["sales.summary"],"artifact":[],"completion":"Concrete source-to-result value, verified evidence, limitations, price/scope draft and private sales kit manifest; nothing sent.","rerun":"Scope, accepted preview, evidence or proposal changes.","skills":["prepare-website-proposal"],"references":["workflows/sales-kit.md"]},
-    {"id":"handoff","depends":["qa","preview"],"inputs":["approvals","claims","assets","qa","preview"],"outputs":["handoff"],"required":["handoff.status"],"artifact":[],"completion":"Explicit approval for exact build and production scope; handoff to existing operations workflow, never auto-publish.","rerun":"Release revision, approvals or required checks changed.","skills":["website-operations"],"references":["docs/operations/owner-manual.md"]},
-    {"id":"closeout","depends":["preview","pitch","handoff"],"inputs":["learning.events","feedback","qa","creative","handoff","revisions"],"outputs":["learning.closeout"],"required":["learning.closeout"],"artifact":[".agency/learning-report.json"],"completion":"Focused learning or explicit no-new-lesson; action, evidence, validation/proposal and privacy; update appropriate resources or queue approval.","rerun":"Substantial project milestone, significant fix, consequential feedback or release outcome.","skills":["agency-continuous-improvement"],"references":[]}
+    {
+      "id": "intake",
+      "depends": [],
+      "inputs": [
+        "project",
+        "scope"
+      ],
+      "outputs": [
+        "project",
+        "scope"
+      ],
+      "required": [
+        "project.name",
+        "project.purpose",
+        "project.kind"
+      ],
+      "artifact": [],
+      "completion": "Name, purpose, agreed scope and source (if existing); no contact or publishing authorization implied.",
+      "rerun": "Scope or project identity changed.",
+      "skills": [],
+      "references": []
+    },
+    {
+      "id": "research",
+      "depends": [
+        "intake"
+      ],
+      "inputs": [
+        "project.name",
+        "project.source_url",
+        "project.kind",
+        "scope.research"
+      ],
+      "outputs": [
+        "sources",
+        "facts"
+      ],
+      "required": [
+        "sources",
+        "facts"
+      ],
+      "artifact": [],
+      "fresh_days": 90,
+      "scope_sensitive": true,
+      "completion": "Targeted first-party/authorized sources and classified facts, dates and outstanding gaps. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions.",
+      "rerun": "Source/scope changed, evidence expired or unreliable; owner answers supplement existing evidence.",
+      "skills": [
+        "agency-client-audit"
+      ],
+      "references": [
+        ".agents/skills/project-transformation-showcase/SKILL.md"
+      ]
+    },
+    {
+      "id": "industry",
+      "depends": [],
+      "inputs": [
+        "project.industry"
+      ],
+      "outputs": [
+        "industry"
+      ],
+      "required": [
+        "industry.reference"
+      ],
+      "artifact": [],
+      "fresh_days": 365,
+      "completion": "Select existing relevant knowledge and note local/regulated claims requiring current confirmation.",
+      "rerun": "Trade changed or source expired.",
+      "skills": [],
+      "references": [
+        "knowledge/industries/construction.md"
+      ]
+    },
+    {
+      "id": "audit",
+      "depends": [
+        "research"
+      ],
+      "inputs": [
+        "project.source_url",
+        "scope.routes"
+      ],
+      "outputs": [
+        "routes",
+        "preservation"
+      ],
+      "required": [
+        "routes",
+        "preservation"
+      ],
+      "artifact": [
+        "evidence/inventory.json"
+      ],
+      "scope_sensitive": true,
+      "existing_only": true,
+      "completion": "Bounded route, brand, asset, behavior and issue inventory with evidence, explicit exclusions and source snapshots.",
+      "rerun": "Source, target routes, captured artifacts or coverage changed.",
+      "skills": [
+        "reverse-engineer-business-website"
+      ],
+      "references": [
+        ".agents/skills/redesign-website/references/audit-and-coverage.md"
+      ]
+    },
+    {
+      "id": "brand",
+      "depends": [
+        "audit",
+        "research"
+      ],
+      "inputs": [
+        "facts",
+        "assets",
+        "feedback",
+        "project.redesign_level"
+      ],
+      "outputs": [
+        "brand",
+        "assets"
+      ],
+      "required": [
+        "brand.identity"
+      ],
+      "artifact": [],
+      "completion": "Authentic logo source and rights, palette/type/photography/voice, retain/refine decisions and unknowns. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions.",
+      "rerun": "Brand rights, owner direction or relevant source evidence changed.",
+      "skills": [],
+      "references": [
+        "workflows/quality-and-creative.md",
+        ".agents/skills/project-transformation-showcase/SKILL.md"
+      ]
+    },
+    {
+      "id": "discovery",
+      "depends": [
+        "research",
+        "industry"
+      ],
+      "inputs": [
+        "facts",
+        "project.purpose",
+        "project.industry",
+        "scope"
+      ],
+      "outputs": [
+        "questions",
+        "discovery"
+      ],
+      "required": [
+        "discovery.status"
+      ],
+      "artifact": [],
+      "completion": "Known answers retained, few prioritized unresolved questions; distinguish demo assumptions from paid blockers.",
+      "rerun": "Material facts, goal, scope, approvals or unresolved questions changed.",
+      "skills": [],
+      "references": [
+        "workflows/discovery.md"
+      ]
+    },
+    {
+      "id": "seo",
+      "depends": [
+        "audit",
+        "discovery",
+        "industry"
+      ],
+      "inputs": [
+        "facts",
+        "routes",
+        "project.production_origin",
+        "scope.routes"
+      ],
+      "outputs": [
+        "seo"
+      ],
+      "required": [
+        "seo.pages"
+      ],
+      "artifact": [],
+      "completion": "Page briefs, unique titles/descriptions, intent and internal links; canonical/redirect policy and verified geography.",
+      "rerun": "Page inventory, relevant facts, service areas, URL policy or scope changed.",
+      "skills": [
+        "site-architecture"
+      ],
+      "optional_skills": [
+        "local-seo-audit",
+        "seo-audit",
+        "local-business-schema"
+      ],
+      "references": [
+        "workflows/seo-and-claims.md"
+      ]
+    },
+    {
+      "id": "direction",
+      "depends": [
+        "brand",
+        "seo",
+        "discovery"
+      ],
+      "inputs": [
+        "brand",
+        "seo",
+        "assets",
+        "feedback",
+        "project.redesign_level"
+      ],
+      "outputs": [
+        "creative"
+      ],
+      "required": [
+        "creative.thesis",
+        "creative.signature",
+        "creative.tokens"
+      ],
+      "artifact": [],
+      "completion": "Selected distinctive design thesis, mobile system, typography/color/spacing, and justified alternatives when useful. Document desktop/tablet/mobile motion intent, touch alternatives, reduced-motion and no-JS fallbacks before implementation. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions.",
+      "rerun": "Design brief, brand, audience, imagery or consequential feedback changed.",
+      "skills": [
+        "impeccable"
+      ],
+      "optional_skills": [
+        "ui-ux-pro-max"
+      ],
+      "references": [
+        "workflows/quality-and-creative.md",
+        "knowledge/design/benchmarks.md",
+        ".agents/skills/project-transformation-showcase/SKILL.md"
+      ]
+    },
+    {
+      "id": "content",
+      "depends": [
+        "seo",
+        "discovery",
+        "industry"
+      ],
+      "inputs": [
+        "facts",
+        "seo",
+        "routes",
+        "brand"
+      ],
+      "outputs": [
+        "claims",
+        "content"
+      ],
+      "required": [
+        "content.status",
+        "claims"
+      ],
+      "artifact": [],
+      "completion": "Original page content tied to verified facts or labeled general information; claim ledger and owner approval gaps.",
+      "rerun": "Material facts, page briefs, audience, or verified claims change.",
+      "skills": [
+        "copywriting"
+      ],
+      "references": [
+        "workflows/seo-and-claims.md"
+      ]
+    },
+    {
+      "id": "baseline",
+      "depends": [
+        "audit",
+        "brand"
+      ],
+      "inputs": [
+        "preservation",
+        "assets",
+        "scope.routes",
+        "project.redesign_level"
+      ],
+      "outputs": [
+        "reconstruction"
+      ],
+      "required": [
+        "reconstruction.baseline_ref",
+        "reconstruction.comparison"
+      ],
+      "artifact": [],
+      "scope_sensitive": true,
+      "existing_only": true,
+      "completion": "Runnable retained baseline or authorized existing code revision, with matched original comparison and limitations.",
+      "rerun": "Scope/source baseline or preservation requirement changed.",
+      "skills": [
+        "reverse-engineer-business-website"
+      ],
+      "references": [
+        ".agents/skills/reverse-engineer-business-website/references/reconstruction-contract.md"
+      ]
+    },
+    {
+      "id": "build",
+      "depends": [
+        "baseline",
+        "direction",
+        "content",
+        "seo"
+      ],
+      "inputs": [
+        "creative",
+        "claims",
+        "seo",
+        "assets",
+        "routes",
+        "scope.routes",
+        "implementation.source_files"
+      ],
+      "outputs": [
+        "implementation"
+      ],
+      "required": [
+        "implementation.output_dir",
+        "implementation.source_files"
+      ],
+      "artifact": [],
+      "scope_sensitive": true,
+      "completion": "Runnable build of all agreed routes and preserved features, explicit exceptions; build directory hashed. Reuse suitable validated motion components and retain usable default content. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions.",
+      "rerun": "Source/output files, component dependencies, requirements or page coverage changed.",
+      "skills": [
+        "business-website"
+      ],
+      "references": [
+        "components/README.md",
+        ".agents/skills/project-transformation-showcase/SKILL.md"
+      ],
+      "optional_skills": [
+        "project-transformation-showcase"
+      ]
+    },
+    {
+      "id": "critique",
+      "depends": [
+        "build"
+      ],
+      "inputs": [
+        "creative",
+        "brand",
+        "feedback"
+      ],
+      "outputs": [
+        "critique"
+      ],
+      "required": [
+        "critique.summary",
+        "critique.viewports",
+        "critique.archetypes"
+      ],
+      "artifact": [],
+      "completion": "Actual rendered representative views and issue/fix review; no invented visual observations.",
+      "rerun": "Affected visual surface changed or meaningful feedback remains.",
+      "skills": [
+        "impeccable"
+      ],
+      "references": [
+        "workflows/quality-and-creative.md"
+      ]
+    },
+    {
+      "id": "qa",
+      "depends": [
+        "build"
+      ],
+      "inputs": [
+        "seo",
+        "claims",
+        "assets",
+        "scope.routes",
+        "implementation"
+      ],
+      "outputs": [
+        "qa"
+      ],
+      "required": [
+        "qa.gates",
+        "qa.dimensions"
+      ],
+      "artifact": [
+        "evidence/qa-report.json"
+      ],
+      "scope_sensitive": true,
+      "completion": "Batch build/static/browser/SEO/form/axe/performance checks and evidence-based score; failures remain visible. Include mandatory responsive_motion gate with temporal verification at 320, 375, 390, 430, 768, 1024, 1440px.",
+      "rerun": "Relevant build, tests, metadata, claims or acceptance requirements changed.",
+      "skills": [],
+      "optional_skills": [
+        "playwright",
+        "web-perf",
+        "security-best-practices"
+      ],
+      "references": [
+        "workflows/quality-and-creative.md",
+        ".agents/skills/redesign-website/references/qa-and-pitch.md"
+      ]
+    },
+    {
+      "id": "preview",
+      "depends": [
+        "build",
+        "qa",
+        "critique"
+      ],
+      "inputs": [
+        "project.purpose",
+        "implementation",
+        "qa",
+        "scope.preview_opt_out"
+      ],
+      "outputs": [
+        "preview"
+      ],
+      "required": [
+        "preview.method",
+        "preview.review_status"
+      ],
+      "artifact": [],
+      "completion": "For build/redesign/demo requests automatically attempt a separate access-verified Cloudflare review unless the owner explicitly opts out; loopback is QA only. For an authorized customer-facing demo, follow the separate customer-share release gate and verify a stable signed-out URL; never equate this with production launch.",
+      "rerun": "Build, review status, preview access or approval changed.",
+      "skills": [],
+      "references": [
+        ".agents/skills/redesign-website/references/qa-and-pitch.md"
+      ]
+    },
+    {
+      "id": "pitch",
+      "depends": [
+        "preview",
+        "audit"
+      ],
+      "inputs": [
+        "project.purpose",
+        "scope",
+        "preview",
+        "qa",
+        "implementation",
+        "claims",
+        "assets",
+        "sales"
+      ],
+      "outputs": [
+        "sales"
+      ],
+      "required": [
+        "sales.summary"
+      ],
+      "artifact": [],
+      "completion": "Concrete source-to-result value, verified evidence, limitations, price/scope draft and private sales kit manifest; nothing sent.",
+      "rerun": "Scope, accepted preview, evidence or proposal changes.",
+      "skills": [
+        "prepare-website-proposal"
+      ],
+      "references": [
+        "workflows/sales-kit.md"
+      ]
+    },
+    {
+      "id": "handoff",
+      "depends": [
+        "qa",
+        "preview"
+      ],
+      "inputs": [
+        "approvals",
+        "claims",
+        "assets",
+        "qa",
+        "preview"
+      ],
+      "outputs": [
+        "handoff"
+      ],
+      "required": [
+        "handoff.status"
+      ],
+      "artifact": [],
+      "completion": "Explicit approval for exact build and production scope; handoff to existing operations workflow, never auto-publish.",
+      "rerun": "Release revision, approvals or required checks changed.",
+      "skills": [
+        "website-operations"
+      ],
+      "references": [
+        "docs/operations/owner-manual.md"
+      ]
+    },
+    {
+      "id": "closeout",
+      "depends": [
+        "preview",
+        "pitch",
+        "handoff"
+      ],
+      "inputs": [
+        "learning.events",
+        "feedback",
+        "qa",
+        "creative",
+        "handoff",
+        "revisions"
+      ],
+      "outputs": [
+        "learning.closeout"
+      ],
+      "required": [
+        "learning.closeout"
+      ],
+      "artifact": [
+        ".agency/learning-report.json"
+      ],
+      "completion": "Focused learning or explicit no-new-lesson; action, evidence, validation/proposal and privacy; update appropriate resources or queue approval.",
+      "rerun": "Substantial project milestone, significant fix, consequential feedback or release outcome.",
+      "skills": [
+        "agency-continuous-improvement"
+      ],
+      "references": []
+    }
   ],
   "revision_checks": {
-    "typography":["visual","overflow","accessibility","responsive-motion"],
-    "image":["image-reference","alt","visual","overflow","performance","responsive-motion"],
-    "copy":["claims","seo","visual","overflow"],
-    "facts":["claims","seo","visual","overflow"],
-    "seo":["metadata","canonical","sitemap","links","redirects","schema"],
-    "navigation":["links","all-navigation","keyboard","overflow","accessibility","responsive-motion"],
-    "form":["form","keyboard","accessibility","privacy","configuration"],
-    "shared":["build","all-navigation","links","overflow","accessibility","visual","responsive-motion"],
-    "unknown":["full-regression"]
+    "typography": [
+      "visual",
+      "overflow",
+      "accessibility",
+      "responsive-motion"
+    ],
+    "image": [
+      "image-reference",
+      "alt",
+      "visual",
+      "overflow",
+      "performance",
+      "responsive-motion"
+    ],
+    "copy": [
+      "claims",
+      "seo",
+      "visual",
+      "overflow"
+    ],
+    "facts": [
+      "claims",
+      "seo",
+      "visual",
+      "overflow"
+    ],
+    "seo": [
+      "metadata",
+      "canonical",
+      "sitemap",
+      "links",
+      "redirects",
+      "schema"
+    ],
+    "navigation": [
+      "links",
+      "all-navigation",
+      "keyboard",
+      "overflow",
+      "accessibility",
+      "responsive-motion"
+    ],
+    "form": [
+      "form",
+      "keyboard",
+      "accessibility",
+      "privacy",
+      "configuration"
+    ],
+    "shared": [
+      "build",
+      "all-navigation",
+      "links",
+      "overflow",
+      "accessibility",
+      "visual",
+      "responsive-motion"
+    ],
+    "unknown": [
+      "full-regression"
+    ]
   }
 }

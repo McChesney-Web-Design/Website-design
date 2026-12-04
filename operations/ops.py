@@ -16,6 +16,11 @@ import tempfile
 import time
 from urllib.parse import urlsplit
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts import care_plans
+
 
 class OpsError(ValueError):
     pass
@@ -88,7 +93,10 @@ def validate(registry):
         need(slug(project), "invalid project")
         # Separate client-owned accounts are intentionally mandatory in this starter.
         need(account not in accounts and (account, project) not in projects, "shared account/project not allowed")
-        need(client["plan"] in ("essential", "professional", "none"), "unknown plan")
+        try:
+            care_plans.terms(client["plan"], client.get("plan_version", 1))
+        except ValueError as exc:
+            raise OpsError(str(exc)) from exc
         need(client["status"] in ("onboarding", "active", "offboarding", "closed"), "unknown status")
         paths = client["paths"]
         need(isinstance(paths, list) and 1 <= len(paths) <= 20 and all(safe_path(p) for p in paths)
@@ -288,7 +296,7 @@ def allowance(client, entries, month):
         need(isinstance(entry.get("minutes"), int) and entry["minutes"] >= 0, "invalid time entry")
         if entry.get("date", "").startswith(month + "-") and entry.get("category") == "minor-content":
             used += entry["minutes"]
-    cap = 60 if client["plan"] == "professional" else 0
+    cap = care_plans.terms(client["plan"], client.get("plan_version", 1))["included_minutes"]
     return {"included": cap, "used": used, "remaining": max(0, cap - used), "overage": max(0, used - cap)}
 
 
@@ -307,7 +315,8 @@ def report(client, state, entries, month):
             slot = int(when.timestamp()) // 900
             slots[slot] = slots.get(slot, True) and sample["ok"]
     measured = round(100 * sum(slots.values()) / len(slots), 2) if slots else None
-    return {"client": client["id"], "period_utc": month, "plan": client["plan"],
+    terms = care_plans.terms(client["plan"], client.get("plan_version", 1))
+    return {"client": client["id"], "period_utc": month, "plan": client["plan"], "plan_terms": terms,
             "sampled_availability_percent": measured, "monitor_coverage_percent": round(100 * len(slots) / expected, 2),
             "sampled_slots": len(slots), "expected_full_month_slots": expected, "incident_open": state.get("incident", False),
             "minor_update_minutes": time_result, "traffic": None, "search": None,
@@ -318,8 +327,8 @@ def report(client, state, entries, month):
 def portfolio(registry):
     clients = validate(registry)
     active = [c for c in clients if c["status"] == "active"]
-    price = {"essential": 49, "professional": 99, "none": 0}
-    return {"active": len(active), "monthly_revenue_usd": sum(price[c["plan"]] for c in active),
+    monthly = sum(care_plans.terms(c["plan"], c.get("plan_version", 1))["monthly_price_usd"] for c in active)
+    return {"active": len(active), "monthly_revenue_usd": monthly,
             "clients": [{**target(c), "plan": c["plan"], "status": c["status"],
                          "operations": c.get("operations", {})} for c in clients]}
 

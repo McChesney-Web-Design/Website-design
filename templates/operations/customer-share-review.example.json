@@ -1,0 +1,13 @@
+{
+  "repository_id": "FILL_EXACT_REPOSITORY_ID",
+  "worker_id": "FILL_EXACT_WORKER_ID",
+  "deployment_id": "FILL_EXACT_DEPLOYMENT_ID",
+  "commit": "FILL_EXACT_COMMIT",
+  "build_hash": "FILL_RECORDED_BUILD_HASH",
+  "review_reference": "FILL_PRIVATE_RIGHTS_AND_CONTENT_REVIEW_REFERENCE",
+  "unofficial_demo_verified": false,
+  "public_copy_and_asset_rights": false,
+  "no_private_content": false,
+  "no_live_inquiry": false,
+  "preview_hosts_protected_or_disabled": false
+}

@@ -23,7 +23,9 @@ class SalesKitTest(unittest.TestCase):
             kit.render(source,out); self.assertEqual(original,(out/'manifest.json').read_bytes()); self.assertEqual(stamp,(out/'index.html').stat().st_mtime_ns)
             page=(out/'index.html').read_text(); self.assertIn('&lt;garden&gt;',page); self.assertIn('Matched screenshots are not yet available',page)
             self.assertIn('noindex',page); self.assertTrue((out/'proposal.html').exists())
-            self.assertIn('Why these changes can help win customers',page); self.assertIn('https://example.com/research',page)
+            self.assertNotIn('Why these changes can help win customers',page); self.assertNotIn('https://example.com/research',page)
+            self.assertNotIn('Fixture finding',page); self.assertNotIn('Fixture finding',(out/'proposal.html').read_text())
+            self.assertIn('https://example.com/research',(out/'report.md').read_text())
             self.assertIn('Fixture finding',(out/'report.md').read_text()); self.assertNotIn('return calculator',page.lower())
 
     def test_invalid_claim_and_privacy(self):
@@ -41,4 +43,14 @@ class SalesKitTest(unittest.TestCase):
         d=self.fixture(); d['business_evidence']=[]; d['roi']=True
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp); source=p/'evidence.json'; source.write_text(json.dumps(d)); kit.render(source,p/'out')
-            page=(p/'out/index.html').read_text(); self.assertIn('Relevant empirical research is not yet verified',page); self.assertNotIn('return calculator',page.lower())
+            page=(p/'out/index.html').read_text(); self.assertNotIn('Relevant empirical research is not yet verified',page); self.assertIn('Relevant empirical research not yet verified',(p/'out/report.md').read_text()); self.assertNotIn('return calculator',page.lower())
+
+    def test_approved_outreach_statistics_only(self):
+        d=self.fixture()
+        d['business_evidence'][0].update(source_url='https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/',source_title='DreamHost 2026',finding='66% reported increased hiring likelihood',population='US consumer survey',limitation='Stated intent, not measured client results')
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp); source=p/'evidence.json'; source.write_text(json.dumps(d)); kit.render(source,p/'out')
+            page=(p/'out/index.html').read_text()
+            self.assertIn('Why a website matters',page); self.assertIn('66%',page)
+            self.assertIn('DreamHost 2026 Local Business Trust Index',page)
+            self.assertNotIn('54%',page)

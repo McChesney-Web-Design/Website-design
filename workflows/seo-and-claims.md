@@ -8,3 +8,21 @@ Reviewed November 30, 2026. Use [Google Search Central starter guide](https://de
 4. Optimize images (correct dimensions, compressed next-gen when worthwhile, useful alt or empty decorative alt; responsive srcset, don't lazy-load likely LCP image), keep fonts and JS lean, use semantic layout, keyboard and focus. Use lab Lighthouse and report actual conditions; real-user Web Vitals good targets at p75 are LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1. Lab scores are not field statistics. Don't claim WCAG certification; target AA.
 
 Use available static check, SEO consistency comparison and production checks in operations. Record source map and claim ledger once, not independent facts per page. For minor edits only reevaluate affected claims, metadata/paths or relevant asset/performance; full regression at delivery/release.
+
+## Preservation and approved indexing
+
+Run the offline preservation check with both the authorized original capture and the revised output:
+
+    python3 scripts/site_inventory.py preservation-check --workspace "$project_dir" --baseline capture/original --candidate dist/revised
+
+Each original route needs a reviewed disposition. A moved route needs a planned permanent redirect to an implemented page. Optional private preservation entries can declare a check under `preservation[].check`: asset byte equality (before and after paths), or an anchor, href or identity-text value on a named original route. Attach the report to QA. Test retained behavior in the browser and verify redirects on the actual provider before launch.
+
+For a paid production candidate that already passed QA while protected and noindex, create and review an exact staging plan:
+
+    python3 scripts/stage_production_seo.py --workspace "$project_dir" --source dist/paid-candidate --output dist/indexing-candidate
+
+Bind the printed plan hash to a written, expiring approval. Run again with `--apply --approval .agency/seo-staging-approval.json`. The source remains intact. The separate copy receives the reviewed canonicals, robots, sitemap and redirects. Demo controls, conflicting crawler directives, private hidden files and stale build evidence block staging. Run final QA on the output and obtain approval for that exact artifact before authorized deployment.
+
+Run `examples/production/rehearse_redesign.py FRESH_PRIVATE_PATH --browser` for the fictional capture, retained identity and functionality, permanent redirect and indexing rehearsal. No provider is contacted.
+
+On the static paid candidate, an optional `business_schema` configuration names a verified business-name fact, supported business-type fact, and any reviewed service-area facts. It uses the approved canonical homepage and includes a phone number only when that exact contact fact was approved. Keep schema omitted when facts or permissions are unresolved. Signature service-area pages must show distinct verified local information in their visible copy.

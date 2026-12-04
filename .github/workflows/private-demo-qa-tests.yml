@@ -4,8 +4,17 @@ on:
     paths:
       - 'scripts/check_private_demo.py'
       - 'scripts/project_workflow.py'
+      - 'scripts/commercial_packages.py'
+      - 'scripts/build_client_site.py'
+      - 'scripts/import_reviewed_research.py'
+      - 'scripts/maintenance_handoff.py'
+      - 'scripts/project_completion.py'
+      - 'scripts/revision_scope.py'
+      - 'operations/customer_share.py'
+      - 'operations/verify_customer_share.mjs'
       - 'scripts/agency_learning.py'
       - 'scripts/site_inventory.py'
+      - 'scripts/stage_production_seo.py'
       - 'scripts/browser_qa.mjs'
       - 'scripts/check_skills.py'
       - 'tests/test_*.py'
@@ -13,6 +22,7 @@ on:
       - 'knowledge/**'
       - 'components/**'
       - 'examples/agency-v2/**'
+      - 'examples/production/**'
       - 'examples/practice-deployment/package*.json'
       - 'templates/project-state.json'
       - 'templates/learning-review.json'
@@ -24,8 +34,17 @@ on:
     paths:
       - 'scripts/check_private_demo.py'
       - 'scripts/project_workflow.py'
+      - 'scripts/commercial_packages.py'
+      - 'scripts/build_client_site.py'
+      - 'scripts/import_reviewed_research.py'
+      - 'scripts/maintenance_handoff.py'
+      - 'scripts/project_completion.py'
+      - 'scripts/revision_scope.py'
+      - 'operations/customer_share.py'
+      - 'operations/verify_customer_share.mjs'
       - 'scripts/agency_learning.py'
       - 'scripts/site_inventory.py'
+      - 'scripts/stage_production_seo.py'
       - 'scripts/browser_qa.mjs'
       - 'scripts/check_skills.py'
       - 'tests/test_*.py'
@@ -33,6 +52,7 @@ on:
       - 'knowledge/**'
       - 'components/**'
       - 'examples/agency-v2/**'
+      - 'examples/production/**'
       - 'examples/practice-deployment/package*.json'
       - 'templates/project-state.json'
       - 'templates/learning-review.json'
@@ -99,7 +119,17 @@ jobs:
           done
           node scripts/browser_qa.mjs --url http://127.0.0.1:8766 --routes examples/agency-v2/routes-field.json --output examples/agency-v2/dist/evidence/field --visual / --visual /services/excavation/ --visual /contact/ --demo-inquiry /contact/
           node scripts/browser_qa.mjs --url http://127.0.0.1:8767 --routes examples/agency-v2/routes-garden.json --output examples/agency-v2/dist/evidence/garden --visual / --demo-inquiry /
+          python3 - <<'PY' | node operations/verify_customer_share.mjs examples/agency-v2/dist/evidence/share-fixture --fixture
+          import hashlib, json
+          from pathlib import Path
+          from operations.customer_share import page_identity
+          body = Path("examples/agency-v2/dist/garden/index.html").read_bytes()
+          print(json.dumps({"url": "http://127.0.0.1:8767/", "expected": page_identity(body),
+                            "homepage_sha256": hashlib.sha256(body).hexdigest()}))
+          PY
           python3 examples/agency-v2/rehearse.py --browser-report examples/agency-v2/dist/evidence/field/browser-report.json
+          redesign_fixture="$(mktemp -d)"
+          python3 examples/production/rehearse_redesign.py "$redesign_fixture/site" --browser > examples/agency-v2/dist/evidence/redesign-rehearsal.json
           cd examples/agency-v2
           ../practice-deployment/node_modules/.bin/lhci autorun --config=lighthouserc.cjs
           node performance-summary.mjs
@@ -113,6 +143,8 @@ jobs:
             examples/agency-v2/dist/garden
             examples/agency-v2/dist/evidence/field
             examples/agency-v2/dist/evidence/garden
+            examples/agency-v2/dist/evidence/share-fixture
+            examples/agency-v2/dist/evidence/redesign-rehearsal.json
             examples/agency-v2/dist/evidence/performance-summary.json
           if-no-files-found: warn
           retention-days: 14

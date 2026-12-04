@@ -7,7 +7,7 @@ OWNED_SKILLS = {
     "score-website-opportunity", "build-website-demo", "prepare-website-proposal", "onboard-website-client",
     "launch-client-website", "maintain-client-website", "website-operations", "inspect-client-infrastructure",
     "migrate-managed-website", "deploy-managed-website", "configure-managed-forms", "operate-managed-website",
-    "manage-client-portfolio", "agency-continuous-improvement"
+    "manage-client-portfolio", "agency-continuous-improvement", "project-transformation-showcase", "business-discovery-and-website-research"
 }
 
 
