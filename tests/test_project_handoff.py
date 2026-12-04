@@ -3,8 +3,9 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from scripts import project_handoff as handoff, project_workflow as project
+from scripts import project_completion, project_handoff as handoff, project_workflow as project
 
 NOW = dt.datetime(2026, 12, 4, 16, tzinfo=dt.timezone.utc)
 
@@ -60,6 +61,14 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(result["commit"], subprocess.check_output([*env, "rev-parse", "HEAD"], text=True).strip())
         self.assertFalse(result["tracked_changes"])
         self.assertNotIn("synthetic", str(result))
+        project.save(self.workspace, self.state)
+        local = handoff.manifest(self.workspace, self.state, now=NOW)
+        self.assertFalse(local["source"]["ledger_matches_commit"])
+        self.assertIn("Transfer the current ledger", handoff.markdown(local))
+        subprocess.run([*env, "add", "--", project.STATE], check=True)
+        subprocess.run([*env, "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                        "commit", "-qm", "Save private fixture ledger"], check=True)
+        self.assertTrue(handoff.manifest(self.workspace, self.state, now=NOW)["source"]["ledger_matches_commit"])
 
     def test_no_outreach_routing_before_verified_preview_and_reviewed_draft(self):
         self.state["scope"]["outreach_requested"] = True
@@ -95,6 +104,49 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(result["revision_scope"], {"affected_routes": ["/"], "changed_paths": ["site/index.html"]})
         self.assertNotIn("research", {row["stage"] for row in result["remaining"]})
         self.assertIn("Changed paths: site/index.html.", handoff.markdown(result))
+
+    def test_launch_handoff_withholds_build_proof_until_changed_output_is_restored(self):
+        site = self.workspace / "site"
+        site.mkdir()
+        homepage = site / "index.html"
+        original = "<h1>Reviewed fixture</h1>"
+        homepage.write_text(original, encoding="utf-8")
+        (self.workspace / "source.txt").write_text("Fixture source", encoding="utf-8")
+        evidence = self.workspace / "evidence"
+        evidence.mkdir()
+        (evidence / "qa-report.json").write_text("{}", encoding="utf-8")
+        (evidence / "preview.json").write_text("{}", encoding="utf-8")
+        self.state["implementation"].update(output_dir="site", source_files=["source.txt"], routes=["/"])
+        self.state["resource_reuse"]["review"] = {"access": "private-unavailable", "features": [], "reason": "Fictional"}
+        for gate in ("links", "navigation", "functionality"):
+            self.state["qa"]["gates"][gate] = {"status": "pass", "evidence": ["evidence/qa-report.json"]}
+        self.state["qa"]["dimensions"]["mobile_accessibility"] = {"points": 1, "kind": "judgment", "evidence": ["evidence/qa-report.json"]}
+        self.state["preview"].update(method="authenticated", review_status="approved")
+        project.record_stage(self.state, self.workspace, "build", today=NOW.date())
+        project.record_stage(self.state, self.workspace, "qa", today=NOW.date())
+        project.record_stage(self.state, self.workspace, "preview", extras=("evidence/preview.json",), today=NOW.date())
+        self.state["task"] = "launch"
+        self.state["scope"]["outreach_requested"] = True
+        checked_share = {"url": "https://fixture.example/", "commit": "a" * 40, "deployment_id": "fictional"}
+        with patch.object(handoff, "recorded_share", return_value=checked_share) as probe, patch(
+                "scripts.project_completion.outreach_status", return_value={"status": "verified Gmail draft"}) as draft:
+            original_result = handoff.manifest(self.workspace, self.state, now=NOW)
+            self.assertEqual(original_result["current_qa_gates"]["links"], "pass")
+            self.assertEqual(original_result["verified_customer_share"], checked_share)
+            self.assertEqual(project_completion.report(self.workspace, self.state)["qa"]["desktop"], "passed")
+            probe.reset_mock()
+            draft.reset_mock()
+            homepage.write_text("<h1>Edited outside the prepared release</h1>", encoding="utf-8")
+            changed = handoff.manifest(self.workspace, self.state, now=NOW)
+            self.assertEqual(changed["current_qa_gates"], {})
+            self.assertIsNone(changed["verified_customer_share"])
+            self.assertFalse({"build", "qa", "preview"} & {row["stage"] for row in changed["completed"]})
+            self.assertIn("output or evidence changed", changed["build_recovery"])
+            probe.assert_not_called()
+            draft.assert_not_called()
+            self.assertEqual(project_completion.report(self.workspace, self.state)["qa"]["desktop"], "unverified")
+            homepage.write_text(original, encoding="utf-8")
+            self.assertEqual(handoff.manifest(self.workspace, self.state, now=NOW), original_result)
 
 
 if __name__ == "__main__":

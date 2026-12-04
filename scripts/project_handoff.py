@@ -34,6 +34,7 @@ STAGE_NEEDS = {
     "closeout": ("terminal",),
 }
 HIGHER_EFFORT = {"baseline", "build", "qa", "preview", "handoff"}
+BUILD_EVIDENCE_STAGES = {"critique", "qa", "preview"}
 RUNTIME_KINDS = {"local", "chat", "work", "codex", "muse", "github-actions"}
 CAPABILITIES = {PROJECT_READ, PROJECT_WRITE, "authorized_source_research", "terminal", "browser", "provider_access",
                 "gmail_draft", "github_write"}
@@ -63,8 +64,11 @@ def git_info(workspace):
     name = GITHUB_PATH.fullmatch(uri.path.removesuffix(".git")) if uri and uri.hostname == "github.com" else None
     safe_url = f"https://github.com/{name[1]}" if name else None
     tracked = query("status", "--porcelain", "--untracked-files=no")
+    committed_ledger = query("rev-parse", "--verify", f"HEAD:{project.STATE}")
+    working_ledger = query("hash-object", "--no-filters", "--", project.STATE)
     return {"status": "exact local checkout", "repository": safe_url, "branch": branch,
-            "commit": commit, "tracked_changes": bool(tracked) if tracked is not None else None}
+            "commit": commit, "tracked_changes": bool(tracked) if tracked is not None else None,
+            "ledger_matches_commit": bool(committed_ledger and working_ledger == committed_ledger)}
 
 
 def runtime_records(payload, now, project_id):
@@ -131,16 +135,24 @@ def manifest(workspace, state, observations=None, now=None):
     records = runtime_records(observations, now, state["project"]["id"])
     done = []
     remaining = []
-    planned_stages = {row["stage"] for row in plan["steps"]}
+    planned_stages = {row["stage"]: row for row in plan["steps"]}
+    build_step = planned_stages.get("build")
+    if build_step:
+        build_current, build_reason = build_step["action"] == "reuse", build_step["reason"]
+    else:
+        build_current, build_reason = project.status_of(state, workspace, "build", state["mode"], now.date())
+    withheld = BUILD_EVIDENCE_STAGES if not build_current else set()
     for step in plan["steps"]:
-        stage = step["stage"]
-        if step["action"] == "reuse":
+        stage, action, why = step["stage"], step["action"], step["reason"]
+        if action == "reuse" and stage in withheld:
+            action, why = "recheck", "after restoring or rebuilding the changed build evidence"
+        if action == "reuse":
             done.append({"stage": stage, "artifacts": state["stages"][stage].get("artifacts", {})})
             continue
-        required, approval, status = next_requirements(state, stage, step["action"])
-        recommendation, options = choose_runtime(records, required) if step["action"] != "blocked" else (None, [])
+        required, approval, status = next_requirements(state, stage, action)
+        recommendation, options = choose_runtime(records, required) if action != "blocked" else (None, [])
         remaining.append({
-            "stage": stage, "action": step["action"], "why": step["reason"], "status": "runtime matched" if recommendation else status,
+            "stage": stage, "action": action, "why": why, "status": "runtime matched" if recommendation else status,
             "required_capabilities": required, "approval_boundary": approval,
             "recommended_runtime": recommendation, "observed_runtime_options": options,
             "reasoning": "moderate" if stage in HIGHER_EFFORT else "low",
@@ -148,17 +160,19 @@ def manifest(workspace, state, observations=None, now=None):
         })
     # Include reusable evidence outside a narrow revision's selected stages.
     for stage, record in state["stages"].items():
-        if stage in project.STAGES and stage not in planned_stages and project.status_of(
+        if stage in project.STAGES and stage not in planned_stages and stage not in withheld and project.status_of(
                 state, workspace, stage, state["mode"], now.date())[0]:
             done.append({"stage": stage, "artifacts": record.get("artifacts", {})})
-    share = recorded_share(workspace, state) if any(row["stage"] == "preview" for row in done) else None
+    completed = {row["stage"] for row in done}
     qa_bound = state["qa"].get("build_hash") and state["qa"]["build_hash"] == state["stages"].get("build", {}).get("output_hash")
-    qa = project.score_status(state["qa"]) if qa_bound and any(row["stage"] == "qa" for row in done) else {}
+    qa = project.score_status(state["qa"]) if qa_bound and "qa" in completed else {}
+    share = recorded_share(workspace, state) if qa and "preview" in completed else None
     handoff = {
         "version": 1, "project_id": state["project"]["id"], "package": state["scope"].get("package"),
         "intent": plan["task"], "plan_mode": plan["mode"], "source": git_info(workspace),
         "completed": done, "remaining": remaining, "next_stage": remaining[0]["stage"] if remaining else None,
         "current_qa_gates": qa,
+        "build_recovery": build_reason if withheld and state["stages"].get("build", {}).get("status") == "complete" else None,
         "launch_blockers": plan["launch_blockers"],
         "verified_customer_share": {k: share[k] for k in ("url", "commit", "deployment_id")} if share else None,
         "work_proxies": {"unit": "recorded workflow counts, not AI credits or cost",
@@ -193,10 +207,15 @@ def markdown(payload):
                      f'on {safe(source.get("branch") or "the detached checkout")} at {safe(source["commit"])}.')
         if source.get("tracked_changes"):
             lines.append("The source checkout has tracked changes. Preserve and reconcile them before depending on the commit alone.")
+        if not source["ledger_matches_commit"]:
+            lines.append("Transfer the current ledger by an authorized private method. The source commit does not contain its exact bytes.")
     if payload["completed"]:
         lines.extend(["", "Reuse verified stages: " + ", ".join(safe(item["stage"]) for item in payload["completed"]) + "."])
     if payload["next_stage"]:
         lines.append(f'First remaining stage: {safe(payload["next_stage"])}.')
+    if payload["build_recovery"]:
+        lines.extend(["", f'Review the saved build evidence: {safe(payload["build_recovery"])}.',
+                      "Restore the verified files or record a new build and recheck its QA and preview before using the release evidence."])
     if payload.get("revision_scope"):
         routes = payload["revision_scope"]["affected_routes"]
         changed = payload["revision_scope"]["changed_paths"]
