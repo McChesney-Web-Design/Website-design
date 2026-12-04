@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "project_id": "FILL_EXACT_PRIVATE_PROJECT_ID",
+  "runtimes": [
+    {
+      "name": "Private Cloud checkout",
+      "kind": "codex",
+      "observed_at": "2026-12-04T14:00:00Z",
+      "valid_until": "2026-12-04T15:00:00Z",
+      "verified_capabilities": [],
+      "zero_additional_spend_verified": false,
+      "evidence_reference": "FILL_REVIEWED_PRIVATE_TEST_OR_ACCOUNT_EVIDENCE"
+    }
+  ]
+}

@@ -32,4 +32,9 @@ For an existing site, use the [preservation and SEO staging checks](../workflows
 
 ## Agent handoff
 
-Preserve the exact repo, branch, commit, package, populated private project ledger, evidence files, completed and blocked stages, approvals, and next verification in the private progress record. Resume the existing plan and rerun affected or stale stages only. Use scripts for build, QA, hashing, assets and banner composition. Use a coding agent for implementation, a research-capable tool for verified business discovery, and approved provider tools for deployment. Verify tool access and cost before handoff. See the [checkpoint and continuation prompt](agency-production-review.md).
+Preserve the exact repo, branch, commit, package, populated private project ledger, evidence files, completed and blocked stages, approvals, and next verification in the private progress record. Resume the existing plan and rerun affected or stale stages only. Use scripts for build, QA, hashing, assets and banner composition. The handoff command emits a copyable prompt or JSON:
+
+    python3 scripts/project_handoff.py --workspace "$project_dir"
+    python3 scripts/project_handoff.py --workspace "$project_dir" --observations .agency/runtime-capabilities.json --format json
+
+Supply only current, dated capability evidence for that exact private project using the [example](../templates/runtime-capabilities.example.json). Put the preferred verified host first. The command recommends a host only if it matches the stage, private project access and verified zero additional spending. Unavailable or stale checks remain visible. A Gmail connector match additionally requires an existing reviewed draft artifact and verified signed-out preview. A handoff does not grant approval to change a provider or send anything. See the [checkpoint](agency-production-review.md) for the entire workflow.
