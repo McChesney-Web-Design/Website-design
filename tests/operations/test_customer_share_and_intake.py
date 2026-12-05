@@ -65,6 +65,22 @@ class CustShareTests(unittest.TestCase):
                 customer_share.verify_release(plan, {}, {}, self.workspace, self.workspace / "output")
             probe.assert_not_called()
 
+    def test_standing_approval_binds_exact_plan_and_respects_private_scope(self):
+        with patch.object(project, "sales_ready_issues", return_value=[]):
+            plan = customer_share.release_plan(self.workspace, self.state, self.review)
+            with self.assertRaisesRegex(ValueError, "standing approval"):
+                customer_share.standing_approval_record(plan, self.state)
+            self.state["project"]["purpose"] = "presales"
+            self.state["scope"].update(customer_share_requested=True, agency_owner_build_request={
+                "project_id": "fixture", "evidence": "Dan directed this public demo", "public_preview_approved": True})
+            approval = customer_share.standing_approval_record(plan, self.state)
+            self.assertTrue(ops.approval(plan, approval))
+            with self.assertRaisesRegex(ValueError, "exact plan"):
+                ops.approval({**plan, "commit": "d" * 40}, approval)
+            self.state["scope"]["internal_only"] = True
+            with self.assertRaisesRegex(ValueError, "opts out"):
+                customer_share.release_plan(self.workspace, self.state, self.review)
+
     def test_recorded_proof_fails_if_capture_or_release_changes(self):
         directory = self.workspace / ".agency" / "share"
         directory.mkdir(parents=True)

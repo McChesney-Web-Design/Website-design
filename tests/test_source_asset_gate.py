@@ -96,6 +96,26 @@ class SourceAssetGateTests(unittest.TestCase):
         photo["use_scope"] = "protected"
         self.assertFalse(self.problems())
 
+    def test_dan_standing_public_preview_is_project_bound_and_never_production(self):
+        self.s["scope"].update(customer_share_requested=True, agency_owner_build_request={
+            "project_id": "example-tree", "evidence": "Dan requested the named demo", "public_preview_approved": True})
+        a = self.s["assets"][1]
+        a.update(source_control="company-owned", origin_evidence="Company business gallery")
+        a["company_permission"].update(basis=gate.PUBLIC_PREVIEW_BASIS, evidence="Dan requested the named demo")
+        self.assertFalse(self.problems())
+        self.assertFalse(gate.issues(self.s, self.root, public=True, customer_preview=True))
+        self.assertIn("permission from this company", self.problems(public=True))
+        for flag in ("preview_opt_out", "internal_only", "public_preview_opt_out"):
+            with self.subTest(flag=flag):
+                self.s["scope"][flag] = True
+                self.assertTrue(gate.issues(self.s, self.root, public=True, customer_preview=True))
+                self.s["scope"].pop(flag)
+        a["source_control"] = "unverified-third-party"
+        self.assertTrue(gate.issues(self.s, self.root, public=True, customer_preview=True))
+        a["source_control"] = "company-owned"
+        self.s["scope"]["agency_owner_build_request"]["project_id"] = "different-company"
+        self.assertTrue(gate.issues(self.s, self.root, public=True, customer_preview=True))
+
     def test_dan_direct_default_applies_to_company_owned_protected_assets_only(self):
         a = self.s["assets"][1]
         a.update(use_scope="protected", source_control="company-owned", origin_evidence="Company-supplied original")

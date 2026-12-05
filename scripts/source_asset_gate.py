@@ -80,7 +80,24 @@ def referenced(path, out, image):
     return False
 
 
-def company_authorized(asset, state, *, public):
+PUBLIC_PREVIEW_BASIS = "agency-owner-public-preview"
+
+
+def standing_public_preview(state):
+    """Return project-bound approval evidence, never inferred from a ZIP or site."""
+    project = state.get("project", {})
+    scope = state.get("scope", {})
+    request = scope.get("agency_owner_build_request")
+    if (project.get("purpose") == "fictional" or not nonempty(project.get("id"))
+            or scope.get("customer_share_requested") is not True
+            or any(scope.get(flag) is True for flag in ("preview_opt_out", "public_preview_opt_out", "internal_only"))
+            or not isinstance(request, dict) or request.get("project_id") != project["id"]
+            or request.get("public_preview_approved") is not True or not nonempty(request.get("evidence"))):
+        return None
+    return request["evidence"]
+
+
+def company_authorized(asset, state, *, public, customer_preview=False):
     project_id = state["project"].get("id")
     permission = asset.get("company_permission")
     if not nonempty(project_id) or not isinstance(permission, dict):
@@ -90,6 +107,13 @@ def company_authorized(asset, state, *, public):
     if (permission.get("project_id") != project_id or scope not in allowed_scopes
             or not nonempty(permission.get("evidence"))):
         return False
+    if permission.get("basis") == PUBLIC_PREVIEW_BASIS:
+        evidence = standing_public_preview(state)
+        return (bool(evidence) and permission.get("evidence") == evidence
+                and (not public or customer_preview) and scope == "public"
+                and asset.get("use_scope") == "public"
+                and asset.get("source_control") == "company-owned"
+                and nonempty(asset.get("origin_evidence")))
     if permission.get("basis") == "agency-owner-standing":
         request = state.get("scope", {}).get("agency_owner_build_request")
         return (not public and scope == "protected" and asset.get("use_scope") == "protected"
@@ -111,7 +135,7 @@ def authorized(asset, *, public):
             and asset.get("rights") in PUBLIC_RIGHTS | {"unknown"})
 
 
-def issues(state, workspace, *, public=False):
+def issues(state, workspace, *, public=False, customer_preview=False):
     brand = state.get("brand", {})
     if not required(state) and not (public and state["project"]["purpose"] != "fictional") and "source_assets" not in brand:
         return []
@@ -153,7 +177,7 @@ def issues(state, workspace, *, public=False):
                     or not authorized(asset, public=public)):
                 problems.append(f"Source assets: {name} lacks authentic media or rights for this audience.")
                 continue
-            if not company_authorized(asset, state, public=public):
+            if not company_authorized(asset, state, public=public, customer_preview=customer_preview):
                 problems.append(f"Source assets: {name} needs documented permission from this company for this project and audience.")
                 continue
             image = local(out, asset.get("render_path"))

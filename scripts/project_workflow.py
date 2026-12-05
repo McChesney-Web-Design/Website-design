@@ -559,14 +559,16 @@ def launch_issues(state, workspace):
     return problems
 
 
-def sales_ready_issues(state, workspace, *, include_delivery=True):
+def sales_ready_issues(state, workspace, *, include_delivery=True, preview_only=False):
     """Check recorded evidence, not live provider facts; missing evidence fails closed."""
     problems = issue_list(state)
     if problems:
         return problems
-    problems.extend(source_asset_gate.issues(state, workspace, public=True))
+    problems.extend(source_asset_gate.issues(state, workspace, public=True, customer_preview=True))
     required = ("intake", "research", "industry", "brand", "discovery", "seo", "direction",
-                "content", "build", "critique", "qa", "preview", "pitch", "closeout")
+                "content", "build", "critique", "qa", "preview")
+    if not preview_only:
+        required += ("pitch", "closeout")
     if state["project"]["kind"] == "existing":
         required += ("audit",)
         if state["project"]["redesign_level"] in {"preserve", "refinement"}:
@@ -610,6 +612,10 @@ def sales_ready_issues(state, workspace, *, include_delivery=True):
             return True
         except (ValueError, OSError, TypeError):
             return False
+    if preview_only:
+        if not recorded_file(cloud.get("evidence"), "preview"):
+            problems.append("Missing current recorded protected preview artifact.")
+        return problems
     for path, stage in ((cloud.get("evidence"), "preview"), (".agency/sales-evidence.json", "pitch"),
                         ("sales-kit/manifest.json", "pitch"), (state["sales"].get("handover"), "pitch")):
         if not recorded_file(path, stage):
