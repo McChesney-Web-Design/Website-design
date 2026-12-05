@@ -30,6 +30,14 @@ Professional and Signature can use the guided inquiry example. It reuses the ver
 
 For an existing site, use the [preservation and SEO staging checks](../workflows/seo-and-claims.md#preservation-and-approved-indexing) against the authorized original and the revised output. For an approved paid project, the static builder's `--target paid-candidate` generates a still-noindex candidate with an explicitly approved verified phone or email instead of the demonstration inquiry. Select `production_contact_fact` in the private site configuration and record `approvals.production_contact` with the approved fact ID and its exact project ledger digest. The builder does not connect a form provider. Approval for production indexing and release still applies to the exact reviewed candidate.
 
+## Full fictional rehearsal
+
+Use the authorized local resource-library checkout, Chromium, the locked browser dependencies, Pillow and a sans-serif font. Run from Website-design with a fresh output directory outside the repository.
+
+    CHROMIUM_PATH="$(command -v chromium)" python3 examples/production/check.py "$fixture_root" --library "$resource_library" --sales
+
+The runner builds and tests Starter, Professional and Signature. It passes the exact signed-out loopback captures to the internal sales kit and private banner composer. Each package gets a simulated HTML and plain-text email artifact, a closed preview dry-run and an owner report. Chromium checks the fixture email at 390 and 600 pixels, including the image link and the text fallback with images disabled. The run also checks that the real outreach gate rejects the simulated draft and that the preview planner stops when the test snapshot lacks zero-spend proof. Outputs stay outside the served site and use reserved `.invalid` destinations. Use `rehearsal-report.json` to find the artifact fingerprints and `sales-rehearsal` inside each package to inspect the files.
+
 ## Agent handoff
 
 Preserve the exact repo, branch, commit, package, populated private project ledger, evidence files, completed and blocked stages, approvals, and next verification in the private progress record. Resume the existing plan and rerun affected or stale stages only. Use scripts for build, QA, hashing, assets and banner composition. Use a coding agent for implementation, a research-capable tool for verified business discovery, and approved provider tools for deployment. Verify tool access and cost before handoff. See the [checkpoint and continuation prompt](agency-production-review.md).

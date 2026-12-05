@@ -14,7 +14,7 @@ from threading import Thread
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from examples.production import rehearse, rehearse_handoff
+from examples.production import rehearse, rehearse_handoff, rehearse_sales
 from operations.customer_share import page_identity
 from scripts import check_private_demo, project_workflow as project
 
@@ -34,7 +34,7 @@ def node(script, args=(), data=None):
                           text=True, check=True, stdout=subprocess.PIPE, timeout=100).stdout
 
 
-def check(root, library):
+def check(root, library, *, include_sales=False):
     builds = rehearse.rehearse(root, library)
     results = {"mode": "fictional-loopback", "builds": builds, "packages": {}, "provider_changes": False}
     for package in builds:
@@ -59,6 +59,7 @@ def check(root, library):
                 anonymous = json.loads(node("operations/verify_customer_share.mjs", [
                     workspace / "share-fixture", "--fixture",
                 ], json.dumps(plan)))
+                anonymous["homepage_sha256"] = plan["homepage_sha256"]
             finally:
                 server.shutdown()
                 worker.join()
@@ -66,6 +67,8 @@ def check(root, library):
             raise ValueError(f"Browser verification failed for {package}")
         results["packages"][package] = {"structural": offline, "browser": qa, "temporal": temporal.strip(),
                                         "anonymous_fixture": anonymous}
+        if include_sales:
+            results["packages"][package]["sales_rehearsal"] = rehearse_sales.run(workspace, library, builds[package], qa, anonymous)
     results["maintenance"] = rehearse_handoff.run(root / "starter", root / "fictional-attachments")
     save(root / "rehearsal-report.json", results)
     return results
@@ -75,11 +78,15 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output", type=Path, help="Fresh directory outside the toolkit")
     cli.add_argument("--library", type=Path, required=True, help="Authorized local resource library checkout")
+    cli.add_argument("--sales", action="store_true", help="Include fictional sales rendering and preview dry-run (requires Pillow and fonts)")
     args = cli.parse_args()
     try:
         root = project.private_workspace(args.output)
-        root.mkdir(parents=True, exist_ok=False)
-        results = check(root, args.library)
+        library = args.library.expanduser().resolve()
+        if args.sales and root.is_relative_to(library):
+            raise ValueError("Keep rendered sales fixtures outside both repositories")
+        root.mkdir(mode=0o700, parents=True, exist_ok=False)
+        results = check(root, library, include_sales=args.sales)
         checks = sum(package["browser"]["page_viewport_checks"] for package in results["packages"].values())
         print(json.dumps({"mode": results["mode"], "page_viewport_checks": checks,
                           "packages": list(results["packages"]), "report": str(root / "rehearsal-report.json")}, indent=2))
