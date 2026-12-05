@@ -95,3 +95,20 @@ class SourceAssetGateTests(unittest.TestCase):
         self.assertIn("permission from this company", self.problems(public=True))
         photo["use_scope"] = "protected"
         self.assertFalse(self.problems())
+
+    def test_dan_direct_default_applies_to_company_owned_protected_assets_only(self):
+        a = self.s["assets"][1]
+        a.update(use_scope="protected", source_control="company-owned", origin_evidence="Company-supplied original")
+        a["company_permission"].update(scope="protected", basis="agency-owner-standing")
+        self.assertIn("permission from this company", self.problems())
+        self.s["scope"]["agency_owner_build_request"] = {"project_id": "example-tree", "evidence": "Dan's direct build request"}
+        self.assertFalse(self.problems())
+        self.assertIn("rights for this audience", self.problems(public=True))
+        a["company_permission"]["scope"] = a["use_scope"] = "public"
+        self.assertIn("permission from this company", self.problems(public=True))
+        a["company_permission"]["scope"] = a["use_scope"] = "protected"
+        a["source_control"] = "customer-upload"
+        self.assertIn("permission from this company", self.problems())
+        a["source_control"] = "company-owned"
+        self.s["scope"]["agency_owner_build_request"]["project_id"] = "other-company"
+        self.assertIn("permission from this company", self.problems())

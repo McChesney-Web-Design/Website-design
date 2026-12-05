@@ -80,14 +80,24 @@ def referenced(path, out, image):
     return False
 
 
-def company_authorized(asset, project_id, *, public):
+def company_authorized(asset, state, *, public):
+    project_id = state["project"].get("id")
     permission = asset.get("company_permission")
     if not nonempty(project_id) or not isinstance(permission, dict):
         return False
     scope = permission.get("scope")
     allowed_scopes = ("public",) if public or asset.get("use_scope") == "public" else ("protected", "public")
-    return (permission.get("project_id") == project_id and scope in allowed_scopes
-            and nonempty(permission.get("evidence")))
+    if (permission.get("project_id") != project_id or scope not in allowed_scopes
+            or not nonempty(permission.get("evidence"))):
+        return False
+    if permission.get("basis") == "agency-owner-standing":
+        request = state.get("scope", {}).get("agency_owner_build_request")
+        return (not public and scope == "protected" and asset.get("use_scope") == "protected"
+                and isinstance(request, dict) and request.get("project_id") == project_id
+                and nonempty(request.get("evidence"))
+                and asset.get("source_control") == "company-owned"
+                and nonempty(asset.get("origin_evidence")))
+    return permission.get("basis") in (None, "explicit-company")
 
 
 def authorized(asset, *, public):
@@ -113,11 +123,10 @@ def issues(state, workspace, *, public=False):
         return ["Source assets: configure the actual served build directory first."]
     problems = []
     checked_paths = {}
-    project_id = state["project"].get("id")
     for role in ROLES:
         rows = [a for a in state["assets"] if a.get("brand_role") == role]
         usable = [a for a in rows if a.get("authenticity") == "company" and authorized(a, public=False)
-                  and company_authorized(a, project_id, public=False)]
+                  and company_authorized(a, state, public=False)]
         used = [a for a in rows if a.get("used") is True]
         check = report.get(role)
         if not isinstance(check, dict) or not isinstance(check.get("checked"), list) or not check["checked"] or not all(map(nonempty, check["checked"])):
@@ -144,7 +153,7 @@ def issues(state, workspace, *, public=False):
                     or not authorized(asset, public=public)):
                 problems.append(f"Source assets: {name} lacks authentic media or rights for this audience.")
                 continue
-            if not company_authorized(asset, project_id, public=public):
+            if not company_authorized(asset, state, public=public):
                 problems.append(f"Source assets: {name} needs documented permission from this company for this project and audience.")
                 continue
             image = local(out, asset.get("render_path"))
