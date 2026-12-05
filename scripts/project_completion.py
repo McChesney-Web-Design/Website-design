@@ -64,7 +64,7 @@ def report(workspace, state):
         valid, reason = project.status_of(state, workspace, name, mode)
         stages[name] = "complete" if valid else "blocked" if row.get("status") == "blocked" else "failed" if row.get("status") == "failed" else "unverified"
     qa_status = project.score_status(state["qa"])
-    current_qa = (stages["qa"] == "complete" and state["qa"].get("build_hash") and
+    current_qa = (stages["build"] == stages["qa"] == "complete" and state["qa"].get("build_hash") and
                   state["qa"].get("build_hash") == state["stages"].get("build", {}).get("output_hash"))
     qa = {}
     for label, keys in (("desktop", ("navigation", "functionality")), ("mobile", ("overflow", "responsive_motion")),
@@ -72,7 +72,7 @@ def report(workspace, state):
         statuses = {qa_status[key] for key in keys}
         qa[label] = "failed" if current_qa and "fail" in statuses else "passed" if current_qa and statuses == {"pass"} else "unverified"
     protected_problems = project.sales_ready_issues(state, workspace, include_delivery=False)
-    deployment_only = stages["preview"] == "complete" and state["preview"].get("method") == "authenticated"
+    deployment_only = current_qa and stages["preview"] == "complete" and state["preview"].get("method") == "authenticated"
     cloud = state["preview"].get("cloud", {})
     build_hash = state["stages"].get("build", {}).get("output_hash")
     deployment = {"status": "unverified"}

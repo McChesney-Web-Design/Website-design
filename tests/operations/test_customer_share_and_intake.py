@@ -65,7 +65,7 @@ class CustShareTests(unittest.TestCase):
                 customer_share.verify_release(plan, {}, {}, self.workspace, self.workspace / "output")
             probe.assert_not_called()
 
-    def test_recorded_proof_fails_if_capture_or_release_changes(self):
+    def test_recorded_proof_fails_if_build_capture_or_release_changes(self):
         directory = self.workspace / ".agency" / "share"
         directory.mkdir(parents=True)
         captures = []
@@ -81,6 +81,11 @@ class CustShareTests(unittest.TestCase):
                                      "browser": {"mode": "live-signed-out", "verified": True, "url": FAKE_WORKER,
                                                  "screenshots": captures}}))
         self.state["customer_share"] = {"evidence": ".agency/share/verification.json", "evidence_sha256": project.hash_file(proof)}
+        self.assertEqual(customer_share.recorded_share(self.workspace, self.state)["url"], FAKE_WORKER)
+        rendered = self.workspace / "dist/index.html"
+        rendered.write_bytes(BEFORE + b"\n")
+        self.assertIsNone(customer_share.recorded_share(self.workspace, self.state))
+        rendered.write_bytes(BEFORE)
         self.assertEqual(customer_share.recorded_share(self.workspace, self.state)["url"], FAKE_WORKER)
         self.state["preview"]["cloud"]["deployment_id"] = "deploy-2"
         self.assertIsNone(customer_share.recorded_share(self.workspace, self.state))

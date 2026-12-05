@@ -151,8 +151,12 @@ def recorded_share(workspace, state):
         if not path.is_file() or project.hash_file(path) != ref["evidence_sha256"]:
             return None
         record = ops.read(path)
+        build = state["stages"]["build"]
+        artifact = state["implementation"]["output_dir"]
+        if project.hash_artifact(workspace, artifact) != build["artifacts"][artifact]:
+            return None
         actual = {"commit": cloud["commit"], "deployment_id": cloud["deployment_id"], "worker_id": cloud["worker_id"],
-                  "project_id": state["project"]["id"], "build_hash": state["stages"]["build"]["output_hash"],
+                  "project_id": state["project"]["id"], "build_hash": build["output_hash"],
                   "url": stable_url(cloud["url"])}
         if any(record.get(k) != v for k, v in actual.items()):
             return None
