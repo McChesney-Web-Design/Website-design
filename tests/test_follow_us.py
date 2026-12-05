@@ -1,6 +1,6 @@
 """The shared social feature consumes reviewed facts without a second manual setup."""
 import unittest
-from scripts.build_client_site import follow_strip, verified_social_fact_ids
+from scripts.build_client_site import apply_social_art, follow_strip, verified_social_fact_ids
 
 
 class FollowStripTests(unittest.TestCase):
@@ -25,3 +25,16 @@ class FollowStripTests(unittest.TestCase):
         self.assertIn("Find us on Google", out)
         self.assertIn('data-trigger="load"', out)
         self.assertNotIn("data-replay", out)
+
+
+    def test_local_brand_art_preserves_accessible_label_and_destination(self):
+        url = "https://www.instagram.com/fixture/"
+        links = ('<nav><a class="mwd-social-link" href="' + url
+                 + '" aria-label="Visit Instagram"><svg></svg></a></nav>')
+        rendered = apply_social_art(links, [(url, "/assets/approved-instagram.png")])
+        self.assertIn('href="' + url + '"', rendered)
+        self.assertIn('aria-label="Visit Instagram"', rendered)
+        self.assertIn('src="/assets/approved-instagram.png"', rendered)
+        self.assertIn('alt=""', rendered)
+        self.assertNotIn('<svg', rendered)
+        self.assertEqual(apply_social_art(links, [("https://instagram.com/another/", "x")]), links)
