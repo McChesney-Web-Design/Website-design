@@ -19,3 +19,10 @@ Before selecting a layout, record the visitor's main task, the intended action a
 Use the [design benchmarks](../knowledge/design/benchmarks.md) to pick one comparable trade reference and one useful craft reference. Capture the first view, proof section and contact path at phone and desktop widths. Record the source, what the page actually does and the principle worth adapting. Keep observed behavior, visual judgment and measured outcomes distinct.
 
 In the existing asset ledger, identify the best authorized hero subject, a mobile crop, and the photo or credential that supports each priority service. Mark photo rights, claim verification and captions. Record useful incumbent features the owner wants to keep. With weak photo coverage, brief a text-led hero and a smaller proof section using the best verified evidence.
+
+
+## Starter is a complete real-company page
+
+Starter limits **scope to one polished page**, not the depth of evidence or the quality of the finish. Research the actual business first: verify its name, main trade and services, service area, contact or estimate route, and the best first-party project or team evidence you can find. Use its authentic logo and job photography under [source-asset intake](source-assets.md). Search primary and approved sources before recording a gap. No stock illustration, synthetic project, or made-up business claim stands in for a real asset. If an original or critical fact still cannot be found, keep the unfinished draft private, state exactly what is missing, and do not call it a delivery-ready Starter. Fictional sites are internal test fixtures only.
+
+Select **one primary journey**. Urgent service needs a verified number and coverage; verify hours and response claims before using them. Planned work needs a clear service/coverage match, job examples, and a short estimate route. Record why, which evidence earns the action, one strong opening photo with its phone crop, and the supporting proof that belongs directly after the opening. Use that brief to decide hierarchy; the approved company's work and factual offer should drive the design, not a stock shell or compulsory animation.
