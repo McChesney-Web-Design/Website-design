@@ -52,6 +52,16 @@ def verified_social_fact_ids(configured, facts):
     return selected
 
 
+def apply_social_art(link_group, icon_entries):
+    """Replace only the decorative interior of already-reviewed native anchors."""
+    for destination, image_src in icon_entries:
+        key = re.escape(ui.e(destination))
+        marker = r'(<a class="mwd-social-link" href="' + key + r'"[^>]*>).*?(</a>)'
+        icon = f'<img class="assembly-social-brand-icon" src="{ui.e(image_src)}" width="30" height="30" alt="">'
+        link_group = re.sub(marker, lambda m: m[1] + icon + m[2], link_group, count=1, flags=re.DOTALL)
+    return link_group
+
+
 def follow_strip(link_group, position, only_google=False):
     """Use the reviewed component's native links and the existing reveal engine."""
     if not link_group:
@@ -317,8 +327,18 @@ class SiteBuild:
         self.vendored.pop("render_social.py")
         self.component("animated-social-links", "1.0.0", "social.css")
         self.feature_notes.append("Shared animated social groups use one profile mapping")
-        return tuple(follow_strip(namespace["render"](self.profiles, placement), placement,
-                                  only_google=set(self.profiles) == {"google"})
+        icon_map = self.config.get("social_icon_assets") or {}
+        if not isinstance(icon_map, dict) or not icon_map.keys() <= self.profiles.keys():
+            raise ValueError("Social brand icons must be mapped to verified profile links")
+        icon_entries = []
+        for platform, asset_id in icon_map.items():
+            asset = self.evidence_assets.get(asset_id, {})
+            if (asset.get("brand_role") != "social-icon" or asset.get("platform") != platform
+                    or asset.get("rights") not in {"owner-approved", "licensed", "original"}):
+                raise ValueError(f"{platform}: approved platform art must be recorded in the project ledger")
+            icon_entries.append((self.profiles[platform], self.image(asset_id)))
+        return tuple(follow_strip(apply_social_art(namespace["render"](self.profiles, placement), icon_entries),
+                                  placement, only_google=set(self.profiles) == {"google"})
                      for placement in ("header", "footer"))
 
     def inquiry(self, section):
