@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from components import site_parts as ui, starter_parts
+from components import page_plan_parts, site_parts as ui, starter_parts
 from scripts import commercial_packages, project_workflow as project, site_inventory
 
 ROOT = project.ROOT
@@ -106,6 +106,21 @@ class SiteBuild:
                               contact=self.paid_contact[1] if self.paid_contact else "/#estimate")
         elif self.starter:
             self.brand["cta"] = "Request an estimate"
+        self.page_plan = page_plan_parts.compile_plan(config.get("page_plan"), self.routes,
+                                                     config["inquiry_route"], self.fact, self.starter_original)
+        self.page_plan_phone = ""
+        if self.page_plan:
+            self.starter_original(config.get("logo"), "company-logo")
+            self.brand["cta"] = self.page_plan["cta"]
+            if self.page_plan["journey"] == "urgent-service":
+                self.page_plan_phone = self.fact(config["page_plan"].get("phone_fact"), "phone")
+                if not CONTACT_PHONE.fullmatch(self.page_plan_phone):
+                    raise ValueError("Urgent page plan needs a verified international-format phone number")
+                if self.paid_contact and self.paid_contact[1] != "tel:" + self.page_plan_phone:
+                    raise ValueError("Urgent page plan phone must match the approved live contact")
+                if self.paid_contact:
+                    self.brand["contact"] = self.paid_contact[1]
+            self.feature_notes.append("Evidence-led page plan: " + self.page_plan["journey"])
         if self.starter:
             self.navigation = [("/#work", "Our work")]
             if any(section["type"] == "services" for section in self.pages[0].get("sections", [])):
@@ -285,17 +300,21 @@ class SiteBuild:
         return tuple(namespace["render"](self.profiles, placement) for placement in ("header", "footer"))
 
     def inquiry(self, section):
-        if self.starter and self.starter["journey"] == "urgent-service":
+        plan = getattr(self, "page_plan", None)
+        if plan and self.page_plan_phone:
+            return starter_parts.starter_call_panel(self.page_plan_phone, href=self.paid_contact[1] if self.paid_contact else "")
+        if self.starter and not plan and self.starter["journey"] == "urgent-service":
             return starter_parts.starter_call_panel(self.starter["phone"], href=self.paid_contact[1] if self.paid_contact else "")
         if self.paid_contact:
             label, address, display = self.paid_contact
-            return (f'<section class="assembly-section" id="estimate"><h2>Contact</h2>'
+            return (f'<section class="assembly-section" id="estimate"><h2>{ui.e(plan["cta"] if plan else "Contact")}</h2>'
                     f'<a class="primary" href="{ui.e(address)}">{ui.e(label)} <span>{ui.e(display)}</span></a></section>')
         choices = [self.fact(fact) for fact in section["options"]]
         if len(choices) < 2:
             raise ValueError("The demonstration inquiry needs at least two reviewed example choices")
         if section.get("style", "simple") == "simple":
-            return ui.estimate_panel(choices)
+            panel = ui.estimate_panel(choices)
+            return panel.replace("<h2>Project inquiry</h2>", f'<h2>{ui.e(plan["cta"])}</h2>', 1) if plan else panel
         if section.get("style") != "guided" or "custom_estimate" not in self.package["features"]:
             raise ValueError("Guided inquiry requires Professional or Signature scope")
         self.component("business-interactions", "1.0.0", "business.css")
@@ -314,7 +333,8 @@ class SiteBuild:
         if section.get("budget_options"):
             fields += step("Example budget range", "guided-budget", [self.fact(fact) for fact in section["budget_options"]])
         self.feature_notes.append("Guided example reuses the verified business interactions component without a form or personal data")
-        return ('<section class="assembly-section" id="estimate"><h2>Project inquiry</h2>'
+        title = ui.e(plan["cta"] if plan else "Project inquiry")
+        return (f'<section class="assembly-section" id="estimate"><h2>{title}</h2>'
                 '<p>Try these preset choices. This demonstration does not request personal information or send anything.</p>'
                 '<div class="mwd-estimate" data-preview-estimate><progress aria-label="Inquiry example progress"></progress>'
                 f'<p role="status" data-estimate-status></p>{fields}'
@@ -418,11 +438,17 @@ class SiteBuild:
         head = self.fact(row["headline_fact"])
         hero = ui.hero(self.brand["tagline"], head, self.fact(row["summary_fact"]),
                        self.brand["cta"], self.brand["contact"], hero_media, "editorial" if self.skin == "garden" else "split")
-        if self.starter:
+        plan = getattr(self, "page_plan", None)
+        plan_route = plan["routes"][route] if plan else None
+        if plan_route:
+            layout = plan_route["layout"]
+            hero = hero.replace('class="hero ', f'class="hero page-plan-hero page-plan-{layout} ', 1)
+            hero = hero.replace('</h1>', '</h1><p class="page-plan-coverage">' + ui.e(plan["coverage"]) + '</p>', 1)
+        elif self.starter:
             hero = hero.replace('class="hero ', 'class="hero starter-hero ', 1)
             hero = hero.replace('</h1>', '</h1><p class="starter-coverage">'
                                 + ui.e(self.starter["coverage"]) + '</p>', 1)
-        if not self.starter or self.starter["journey"] != "urgent-service":
+        if not plan and (not self.starter or self.starter["journey"] != "urgent-service"):
             hero = hero.replace("<h1>", '<h1 class="mwd-reveal" data-effect="up" data-trigger="load">', 1)
         primary = ui.nav(self.brand, self.navigation, route, self.skin)
         if self.starter:
@@ -437,10 +463,21 @@ class SiteBuild:
         footer += "</footer>"
         seo = self.seo[route]
         sections = self.sections(row)
-        if self.starter:
+        if plan_route:
+            if plan_route["proof"]:
+                sections = page_plan_parts.proof_section(plan_route["proof"], self.figure) + sections
+            if route != self.config["inquiry_route"]:
+                destination = plan_route["next_route"]
+                if destination == self.config["inquiry_route"]:
+                    label, href = self.brand["cta"], self.brand["contact"]
+                else:
+                    destination_label = next(page["label"] for page in self.pages if page["path"] == destination)
+                    label, href = "Continue to " + destination_label, destination
+                sections += page_plan_parts.end_section(label, href)
+        elif self.starter:
             photo = self.starter["proof_image"]
             sections = starter_parts.starter_proof(self.starter["proof"], self.figure(photo) if photo else "") + sections
-        page_skin = self.skin + (" starter-page" if self.starter else "")
+        page_skin = self.skin + (" starter-page" if self.starter else "") + (" page-plan-site" if plan_route else "")
         extra_css = "".join(f'<link rel="stylesheet" href="/assets/{name}">' for name in ("social.css", "media.css", "business.css")
                             if name in self.vendored)
         extra_js = "".join(f'<script defer src="/assets/{name}"></script>' for name in ("media.js", "business.js", "preview-estimate.js")
@@ -475,6 +512,8 @@ class SiteBuild:
             for name in static:
                 shutil.copyfile(ROOT / "components" / name, assets / name)
             css = (ROOT / "components" / "assembly.css").read_text()
+            if getattr(self, "page_plan", None):
+                css += "\n" + (ROOT / "components" / "page-plan.css").read_text()
             if self.accent:
                 css += f"\nbody {{ --accent: {self.accent}; }}\n"
             (assets / "assembly.css").write_text(css)
@@ -503,6 +542,9 @@ class SiteBuild:
                 "feature_notes": sorted(set(self.feature_notes)),
                 "qa_status": "required", "deployment_status": "not-deployed",
             }
+            if getattr(self, "page_plan", None):
+                canonical_json = json.dumps(self.config["page_plan"], sort_keys=True, separators=(",", ":"))
+                manifest["page_plan_sha256"] = hashlib.sha256(canonical_json.encode("utf-8")).hexdigest()
             staged.rename(output_dir)
         return manifest
 
