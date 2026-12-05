@@ -14,9 +14,9 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 try:
-    from . import commercial_packages as packages
+    from . import commercial_packages as packages, source_asset_gate
 except ImportError:
-    import commercial_packages as packages
+    import commercial_packages as packages, source_asset_gate
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, "") and str(ROOT) not in sys.path:
@@ -369,6 +369,8 @@ def inputs_hash(state, stage):
     fields = snapshot(state, stage["inputs"])
     if stage["id"] == "build" and state.get("resource_reuse", {}).get("review"):
         fields["resource_reuse"] = state["resource_reuse"]
+    if stage["id"] == "build" and "source_assets" in state.get("brand", {}):
+        fields["source_assets"] = state["brand"]["source_assets"]
     package = state.get("scope", {}).get("package")
     if package and stage["id"] in {"intake", "research", "discovery", "seo", "direction", "content", "build", "qa", "pitch", "handoff"}:
         fields["commercial_package"] = packages.specification(package)
@@ -451,6 +453,9 @@ def record_stage(state, workspace, name, mode=None, status="complete", extras=()
         output = within(workspace, state["implementation"]["output_dir"])
         if not output.is_dir() or not (output / "index.html").is_file():
             raise ValueError("Build output must contain index.html")
+        asset_errors = source_asset_gate.issues(state, workspace)
+        if asset_errors:
+            raise ValueError("; ".join(asset_errors))
     if name == "preview" and state["preview"]["method"] not in {"loopback", "authenticated", "not-available"}:
         raise ValueError("Preview must be loopback/authenticated, or explicitly unavailable")
     paths = evidence_paths(state, stage, extras)
@@ -509,6 +514,7 @@ def launch_issues(state, workspace):
     problems = issue_list(state)
     if problems:
         return problems
+    problems.extend(source_asset_gate.issues(state, workspace, public=True))
     if state["project"]["purpose"] != "paid":
         problems.append("Only a paid, approved client project enters launch.")
     if not state["project"].get("production_origin"):
@@ -558,6 +564,7 @@ def sales_ready_issues(state, workspace, *, include_delivery=True):
     problems = issue_list(state)
     if problems:
         return problems
+    problems.extend(source_asset_gate.issues(state, workspace, public=True))
     required = ("intake", "research", "industry", "brand", "discovery", "seo", "direction",
                 "content", "build", "critique", "qa", "preview", "pitch", "closeout")
     if state["project"]["kind"] == "existing":
@@ -748,6 +755,9 @@ def make_plan(state, workspace, task=None, mode=None, category=None, changed=(),
             if name in reuse_policy["applies_to"] and (task != "revision" or category in reuse_policy["revision_categories"]):
                 step["reuse_first"] = "Before new assets/features, search public and authorized private catalog; record reuse/adapt/create decisions in private manifest. See workflows/resource-reuse.md."
                 step["references"] = [*references, reuse_policy["reference"]]
+            if name in {"research", "brand", "direction", "build", "qa"} and source_asset_gate.required(state):
+                step["references"] = [*step["references"], "workflows/source-assets.md"]
+                step["source_assets"] = "Resolve original company logo and photos before design. Transfer approved media and verify it in actual served markup. Record precise gaps and do not silently substitute."
             if name == "industry" and not references:
                 step["industry_note"] = "No matching trade profile; use focused authoritative industry research, never unrelated construction knowledge."
             if stage.get("optional_skills"):
@@ -852,6 +862,8 @@ def main():
     validation_mode = validate.add_mutually_exclusive_group()
     validation_mode.add_argument("--launch", action="store_true")
     validation_mode.add_argument("--sales-ready", action="store_true")
+    validation_mode.add_argument("--source-assets-ready", action="store_true",
+                                 help="Check scoped authentic logo/photo delivery against served HTML.")
     validation_mode.add_argument("--customer-share-ready", action="store_true")
     sub.add_parser("questions")
     sub.add_parser("score")
@@ -920,7 +932,9 @@ def main():
                 result = revision_scope.record(state, workspace, args.id, args.kind, args.status, args.summary, args.evidence)
                 save(workspace, state)
             elif args.command == "validate":
-                if args.customer_share_ready:
+                if args.source_assets_ready:
+                    errors = source_asset_gate.issues(state, workspace)
+                elif args.customer_share_ready:
                     from operations.customer_share import recorded_share
 
                     errors = sales_ready_issues(state, workspace, include_delivery=False)
