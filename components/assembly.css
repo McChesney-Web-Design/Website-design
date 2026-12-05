@@ -36,3 +36,25 @@
   border-block-start: 1px solid currentColor;
 }
 .assembled-footer p { max-width: 64ch; }
+
+
+/* Optional evidence-led Starter composition; leave existing skins unchanged elsewhere. */
+.starter-coverage { margin-block: .25rem 0; font-weight: 650; }
+.starter-hero .visual { min-width: 0; }
+.starter-hero picture, .starter-hero img { display: block; width: 100%; }
+.starter-proof { display: grid; gap: clamp(1rem, 4vw, 3rem); align-items: center; border-block: 1px solid currentColor; }
+.starter-proof > div { min-width: 0; }
+.starter-proof p { max-width: 52ch; }
+.starter-phone { font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 700; overflow-wrap: anywhere; }
+.starter-hero .primary, .starter-contact .primary, .starter-header .header-cta {
+  display: inline-flex; align-items: center; min-height: 44px; flex-wrap: wrap; gap: .35em;
+}
+.starter-page #estimate { scroll-margin-block-start: 6rem; }
+@media (min-width: 48rem) {
+  .starter-proof:has(figure) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+}
+@media (max-width: 40rem) {
+  .starter-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .starter-hero .hero-copy { grid-column: 1; grid-row: 1; }
+  .starter-hero .visual { grid-column: 1; grid-row: 2; }
+}

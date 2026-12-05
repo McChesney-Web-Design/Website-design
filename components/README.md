@@ -16,3 +16,10 @@ Use only what serves the client's identity. All files here are original agency r
 Copy base.css and choose/modify or replace a skin. Reuse behavior, not brand or visual sameness. For a genuine before/after comparison show authorized matched images side by side with equivalent captions; avoid heavy sliders unless useful. Add trust detail only from verified fact ledger. No external resources/trackers or new dependencies. Use local static check, browser axe, responsive screenshots and relevant QA. Existing operations forms remain the approved paid production baseline. Example builds: examples/agency-v2/build.py.
 
 Rendered review lesson: avoid fixed narrow heading measures at medium widths; let longer service labels wrap naturally and use specific link text. The same semantic list and process components can use distinct editorial vs numbered/grid composition; compare declared design traits and actual screenshots before reusing a visual skin.
+
+
+### Evidence-led one-page Starter
+
+In a one-page Starter configuration for `scripts/build_client_site.py`, set `starter_experience` with `journey` (`urgent-service` or `planned-project`), verified `coverage_fact` (field `service_area`) and short verified `proof_fact`. Set the actual company `logo` and a standard `pages[0].image` with authentic asset ledger entries. Optionally add a `proof_image` figure and a local `mobile_asset` referencing a verified mobile crop. Urgent mode also takes a verified `phone_fact` in international format. Review calls never dial; the approved live contact can dial in a paid candidate. Planned review retains the existing no-send example. Existing configurations remain readable.
+
+Use the [Starter research standard](../workflows/discovery.md#starter-is-a-complete-real-company-page) and [rendered acceptance checklist](../workflows/quality-and-creative.md#starter-delivery-checklist). An internal fixture demonstrates behavior, not client delivery.
