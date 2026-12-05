@@ -196,6 +196,7 @@ class PlannerTests(unittest.TestCase):
             wf.evaluate_scorecard(q)
 
     def test_build_digest_and_launch_gate(self):
+        self.state["project"]["purpose"] = "fictional"
         site = self.workspace / "site"
         site.mkdir()
         (site / "index.html").write_text("<h1>Example</h1>")
