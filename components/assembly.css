@@ -58,3 +58,12 @@
   .starter-hero .hero-copy { grid-column: 1; grid-row: 1; }
   .starter-hero .visual { grid-column: 1; grid-row: 2; }
 }
+
+/* Shared social labels: flow with header/footer, never over the page action. */
+.assembly-follow{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .75rem;min-width:0;padding-block:.35rem .6rem}
+.assembly-follow-header{justify-content:flex-end}
+.assembly-follow-label{margin:0;font-size:.76rem;line-height:1.25;font-weight:750;letter-spacing:.06em;--mwd-delay:700ms;--mwd-y:6px}
+.assembly-follow-footer .assembly-follow-label{--mwd-delay:850ms}
+.assembly-follow:focus-within .assembly-follow-label .mwd-unit{opacity:1;animation:none;transform:none}
+@media(max-width:640px){.assembly-follow-header{justify-content:flex-end;padding-block:.15rem .55rem}.assembly-follow{gap:.3rem .55rem}}
+@media(prefers-reduced-motion:reduce){.assembly-follow-label{--mwd-delay:0ms}}
