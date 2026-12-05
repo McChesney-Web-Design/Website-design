@@ -68,23 +68,3 @@ def page(brand, routes, current, title, description, content, skin):
 <meta name="robots" content="noindex,nofollow"><title>{e(title)}</title><meta name="description" content="{e(description)}">
 <link rel="icon" type="image/svg+xml" href="/assets/mark.svg"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/{e(skin)}.css"><script defer src="/assets/estimate.js"></script></head>
 <body class="{e(skin)}">{nav(brand, routes, current, skin)}<main id="main" tabindex="-1">{content}</main>{footer(brand, routes)}</body></html>'''
-
-
-
-def starter_proof(text, visual=""):
-    """Compact verified job context for a one-page site, not a dedicated gallery."""
-    return ('<section class="assembly-section starter-proof" aria-labelledby="starter-proof-title">'
-            '<div><p class="eyebrow">Company proof</p><h2 id="starter-proof-title">From the field</h2>'
-            f'<p>{e(text)}</p></div>{visual}</section>')
-
-
-def starter_call_panel(phone, *, href=""):
-    """Show verified contact in demos without triggering or simulating a real call."""
-    if href:
-        action = f'<a class="primary" href="{e(href)}">Call the team <span>{e(phone)}</span></a>'
-    else:
-        action = (f'<p class="starter-phone">{e(phone)}</p>'
-                  '<p>Contact example only. This demo does not place calls.</p>')
-    return ('<section class="assembly-section starter-contact" id="estimate">'
-            '<p class="eyebrow">Next step</p><h2>Call the team</h2>'
-            f'{action}</section>')

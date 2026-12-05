@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from components import site_parts as ui
+from components import site_parts as ui, starter_parts
 from scripts import commercial_packages, project_workflow as project, site_inventory
 
 ROOT = project.ROOT
@@ -28,6 +28,14 @@ PROJECT_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,95}\Z")
 SECTION_TYPES = {"services", "copy", "testimonials", "faq", "gallery", "comparison", "inquiry"}
 CONTACT_EMAIL = re.compile(r"[A-Za-z0-9._+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\Z")
 CONTACT_PHONE = re.compile(r"\+[1-9][0-9]{6,14}\Z")
+
+
+
+def requires_starter_experience(state, package, target):
+    """Require the modern experience for new real review builds, not old paid candidates."""
+    return (package["id"] == "starter" and target == "offline-review"
+            and state["project"]["purpose"] != "fictional"
+            and state["task"] in {"new", "redesign", "demo"})
 
 
 class SiteBuild:
@@ -89,12 +97,19 @@ class SiteBuild:
         self.profiles = {kind: self.profile(kind, fact_id) for kind, fact_id in config.get("social_facts", {}).items()}
         self.vendored = dict()
         self.paid_contact = self.production_contact() if target == "paid-candidate" else None
-        self.starter = self.starter_experience(config.get("starter_experience"))
+        starter = config.get("starter_experience")
+        if starter is None and requires_starter_experience(self.state, self.package, self.target):
+            raise ValueError("A real Starter review needs an evidence-led starter_experience configuration")
+        self.starter = self.starter_experience(starter)
         if self.starter and self.starter["journey"] == "urgent-service":
             self.brand.update(cta="Call the team",
                               contact=self.paid_contact[1] if self.paid_contact else "/#estimate")
         elif self.starter:
             self.brand["cta"] = "Request an estimate"
+        if self.starter:
+            self.navigation = [("/#work", "Our work")]
+            if any(section["type"] == "services" for section in self.pages[0].get("sections", [])):
+                self.navigation.append(("/#services", "Services"))
 
     def starter_experience(self, raw):
         if raw is None:
@@ -229,9 +244,10 @@ class SiteBuild:
         rendered = ui.figure(src, alt, caption, width, height)
         if row.get("mobile_asset"):
             mobile = self.image(row["mobile_asset"])
-            rendered = (rendered.replace("<img ", '<picture><source media="(max-width: 640px)" '
-                                         f'srcset="{ui.e(mobile)}"><img ', 1)
-                        .replace("><figcaption>", "></picture><figcaption>", 1))
+            prior, _, tag_and_rest = rendered.partition("<img ")
+            tag, _, rest = tag_and_rest.partition(">")
+            rendered = (prior + '<picture><source media="(max-width: 640px)" '
+                        f'srcset="{ui.e(mobile)}"><img {tag}></picture>' + rest)
         return rendered
 
     def component(self, resource_id, version, filename):
@@ -270,7 +286,7 @@ class SiteBuild:
 
     def inquiry(self, section):
         if self.starter and self.starter["journey"] == "urgent-service":
-            return ui.starter_call_panel(self.starter["phone"], href=self.paid_contact[1] if self.paid_contact else "")
+            return starter_parts.starter_call_panel(self.starter["phone"], href=self.paid_contact[1] if self.paid_contact else "")
         if self.paid_contact:
             label, address, display = self.paid_contact
             return (f'<section class="assembly-section" id="estimate"><h2>Contact</h2>'
@@ -423,7 +439,7 @@ class SiteBuild:
         sections = self.sections(row)
         if self.starter:
             photo = self.starter["proof_image"]
-            sections = ui.starter_proof(self.starter["proof"], self.figure(photo) if photo else "") + sections
+            sections = starter_parts.starter_proof(self.starter["proof"], self.figure(photo) if photo else "") + sections
         page_skin = self.skin + (" starter-page" if self.starter else "")
         extra_css = "".join(f'<link rel="stylesheet" href="/assets/{name}">' for name in ("social.css", "media.css", "business.css")
                             if name in self.vendored)

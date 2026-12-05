@@ -2,8 +2,8 @@
 from unittest import TestCase
 from unittest.mock import Mock
 
-from components import site_parts
-from scripts.build_client_site import SiteBuild
+from components import starter_parts
+from scripts.build_client_site import SiteBuild, requires_starter_experience
 
 
 class StarterExperienceTests(TestCase):
@@ -31,6 +31,14 @@ class StarterExperienceTests(TestCase):
         b.feature_notes = []
         self.planned = {"journey": "planned-project", "coverage_fact": "area", "proof_fact": "proof"}
         self.urgent = {**self.planned, "journey": "urgent-service", "phone_fact": "phone"}
+
+    def test_new_real_review_requires_evidence_led_experience(self):
+        state = {"project": {"purpose": "presales"}, "task": "new"}
+        self.assertTrue(requires_starter_experience(state, self.site.package, "offline-review"))
+        self.assertFalse(requires_starter_experience(state, self.site.package, "paid-candidate"))
+        self.assertFalse(requires_starter_experience(state, {"id": "professional"}, "offline-review"))
+        state["project"]["purpose"] = "fictional"
+        self.assertFalse(requires_starter_experience(state, self.site.package, "offline-review"))
 
     def test_planned_keeps_no_send_estimate_while_urgent_uses_stable_call_panel(self):
         self.site.starter = self.site.starter_experience(self.planned)
@@ -79,6 +87,6 @@ class StarterExperienceTests(TestCase):
         self.assertIn("</picture><figcaption>Verified work context</figcaption>", markup)
 
     def test_proof_escapes_private_ledger_text(self):
-        markup = site_parts.starter_proof("A < B & C")
+        markup = starter_parts.starter_proof("A < B & C")
         self.assertIn("A &lt; B &amp; C", markup)
         self.assertIn('aria-labelledby="starter-proof-title"', markup)
