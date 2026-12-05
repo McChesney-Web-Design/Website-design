@@ -11,7 +11,7 @@
     "deliverables": ["responsive site", "QA evidence", "approved launch handoff"],
     "qa": ["build", "links", "claims", "images", "overflow", "navigation", "forms", "metadata", "accessibility", "responsive_motion"],
     "conditional_deliverables": ["sales artifacts for presales", "maintenance manifest after approved launch"],
-    "separate_scope": ["CRM", "custom database", "booking", "e-commerce", "paid software", "substantial bespoke features"]
+    "separate_scope": ["CRM", "custom database", "booking", "e-commerce", "paid software", "substantial bespoke features", "Optional local photo capture (quoted separately for any tier): one planned visit to a safe, client-approved location; 12–20 edited, web-ready team, equipment and job photos; one batch of website placements. Confirm access, image permissions and delivery before booking. Additional visits, travel, video and ongoing photo refreshes are separately scoped."]
   },
   "packages": {
     "starter": {
