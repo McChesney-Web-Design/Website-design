@@ -13,13 +13,34 @@
 .page-plan-end .primary { display: inline-flex; align-items: center; min-height: 44px; }
 .page-plan-site #estimate { scroll-margin-block-start: 6rem; }
 .page-plan-hero .hero-copy, .page-plan-hero .visual { min-width: 0; }
+.page-plan-site .page-plan-hero {
+  gap: clamp(1.25rem, 3vw, 3rem);
+  padding-block: clamp(1.65rem, 4vw, 3.5rem);
+}
+.page-plan-site .page-plan-hero h1 {
+  font-size: clamp(2.65rem, 4.1vw, 4.6rem);
+  line-height: 1.03;
+  margin-block-end: .75rem;
+}
+.page-plan-site .page-plan-hero .eyebrow { margin-block-end: .65rem; }
+.page-plan-site .page-plan-hero .intro { margin-block-end: .95rem; }
+.page-plan-editorial .visual img {
+  max-height: clamp(19rem, 33vw, 29rem);
+  object-fit: cover;
+}
 @media (min-width: 48rem) {
   .page-plan-proof:has(figure) { grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr); }
-  .page-plan-editorial:has(.visual) { grid-template-columns: minmax(0, .75fr) minmax(0, 1.35fr); }
+  .page-plan-editorial:has(.visual) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .page-plan-site .page-plan-editorial:has(.visual) { text-align: left; align-items: start; }
+  .page-plan-site .page-plan-editorial .intro { margin-inline: 0; }
   .page-plan-capability:has(.visual) { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
 }
 @media (max-width: 40rem) {
   .page-plan-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* The same contact action is immediately visible in the hero; avoid a duplicate header row. */
+  .page-plan-site .header-cta { display: none; }
+  .page-plan-site .header-inner { min-height: 0; }
+  .page-plan-site .page-plan-hero h1 { font-size: clamp(2.4rem, 9vw, 3.15rem); }
   .page-plan-hero .hero-copy { grid-column: 1; grid-row: 1; }
   .page-plan-hero .visual { grid-column: 1; grid-row: 2; }
 }
