@@ -9,7 +9,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -36,6 +36,35 @@ def requires_starter_experience(state, package, target):
     return (package["id"] == "starter" and target == "offline-review"
             and state["project"]["purpose"] != "fictional"
             and state["task"] in {"new", "redesign", "demo"})
+
+
+def verified_social_fact_ids(configured, facts):
+    """Use explicit choices or discover unique profile facts already reviewed."""
+    if configured is not None and not isinstance(configured, dict):
+        raise ValueError("Social mappings must be keyed by platform")
+    selected = dict(configured or {})
+    for platform in ("facebook", "instagram", "google"):
+        candidates = {f["value"].rstrip("/"): fid for fid, f in facts.items()
+                      if f.get("field") == f"social.{platform}" and f.get("status") == "verified"
+                      and isinstance(f.get("value"), str) and f["value"].strip()}
+        if platform not in selected and len(candidates) == 1:
+            selected[platform] = next(iter(candidates.values()))
+    return selected
+
+
+def follow_strip(link_group, position, only_google=False):
+    """Use the reviewed component's native links and the existing reveal engine."""
+    if not link_group:
+        return ""
+    title = "Find us on Google" if only_google else "Follow us"
+    trigger = "load" if position == "header" else "scroll"
+    replay = ''
+    if position == "footer":
+        replay = ' data-replay="true"'
+        link_group = link_group.replace('data-trigger="scroll"', 'data-trigger="scroll" data-replay="true"', 1)
+    return (f'<div class="assembly-follow assembly-follow-{position}">'
+            f'<p class="assembly-follow-label mwd-reveal" data-effect="up" data-split="whole" data-trigger="{trigger}"{replay}>'
+            f'{title}</p>{link_group}</div>')
 
 
 class SiteBuild:
@@ -94,7 +123,8 @@ class SiteBuild:
                           if section["type"] == "inquiry"]
         if self.inquiries != [config["inquiry_route"]]:
             raise ValueError("Include one inquiry section on the configured inquiry route")
-        self.profiles = {kind: self.profile(kind, fact_id) for kind, fact_id in config.get("social_facts", {}).items()}
+        social_ids = verified_social_fact_ids(config.get("social_facts"), self.facts)
+        self.profiles = {kind: self.profile(kind, fact_id) for kind, fact_id in social_ids.items()}
         self.vendored = dict()
         self.paid_contact = self.production_contact() if target == "paid-candidate" else None
         starter = config.get("starter_experience")
@@ -212,6 +242,11 @@ class SiteBuild:
         parsed = urlsplit(value)
         if not project.https_url(value) or not parsed.path.strip("/") or parsed.path.strip("/") == "search":
             raise ValueError(f"Profile must lead to the source-confirmed business listing: {kind}")
+        if kind == "google":
+            path = parsed.path.rstrip("/").lower()
+            query = parse_qs(parsed.query)
+            if path.endswith("/maps/search") and not (query.get("query_place_id") or query.get("place_id")):
+                raise ValueError("Google links must point to the exact Business Profile, not general Maps search")
         return value
 
     def media(self, asset_id, extensions):
@@ -282,7 +317,9 @@ class SiteBuild:
         self.vendored.pop("render_social.py")
         self.component("animated-social-links", "1.0.0", "social.css")
         self.feature_notes.append("Shared animated social groups use one profile mapping")
-        return tuple(namespace["render"](self.profiles, placement) for placement in ("header", "footer"))
+        return tuple(follow_strip(namespace["render"](self.profiles, placement), placement,
+                                  only_google=set(self.profiles) == {"google"})
+                     for placement in ("header", "footer"))
 
     def inquiry(self, section):
         if self.starter and self.starter["journey"] == "urgent-service":
