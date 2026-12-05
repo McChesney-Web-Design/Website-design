@@ -2,6 +2,7 @@
 """Plan exact customer-share approval and verify an already shared Worker. Never changes Cloudflare."""
 
 import argparse
+from datetime import timedelta
 import hashlib
 import json
 import re
@@ -17,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from operations import ops
-from scripts import check_private_demo, project_workflow as project
+from scripts import check_private_demo, project_workflow as project, source_asset_gate
 
 WORKER_HOST = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){2}workers\.dev\Z")
 PUBLIC_REVIEW = ("unofficial_demo_verified", "public_copy_and_asset_rights", "no_private_content",
@@ -38,7 +39,9 @@ def stable_url(value):
 
 def release_plan(workspace, state, reviewed):
     """Bind an already protected and tested artifact to an owner-reviewable plan."""
-    issues = project.sales_ready_issues(state, workspace, include_delivery=False)
+    if any(state.get("scope", {}).get(flag) is True for flag in ("preview_opt_out", "public_preview_opt_out", "internal_only")):
+        raise ValueError("This project explicitly opts out of a public preview")
+    issues = project.sales_ready_issues(state, workspace, include_delivery=False, preview_only=True)
     if issues:
         raise ValueError("Protected review is incomplete: " + "; ".join(issues))
     cloud = state["preview"]["cloud"]
@@ -111,6 +114,16 @@ def verify_http(plan):
         raise ValueError("Anonymous Worker request failed. Check the exact runtime allow rule or provider access.") from error
 
 
+def standing_approval_record(plan, state):
+    evidence = source_asset_gate.standing_public_preview(state)
+    if (not evidence or plan.get("project_id") != state.get("project", {}).get("id")
+            or plan.get("operation") != "verify-customer-share" or plan.get("scope") != "stable-demo-url-only"):
+        raise ValueError("No project-matched standing approval for this public preview")
+    return {"approved": True, "approved_by": "Agency owner (standing public-preview approval)",
+            "evidence": evidence, "plan_sha256": ops.digest(plan),
+            "expires_at": (ops.now() + timedelta(hours=1)).isoformat()}
+
+
 def verify_release(plan, approval_record, provider, workspace, output):
     ops.approval(plan, approval_record)
     identifiers = ("worker_id", "deployment_id", "commit", "url")
@@ -175,7 +188,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", required=True, type=Path)
     parser.add_argument("--review", required=True, help="Workspace-relative public-content review JSON")
-    parser.add_argument("--approval", help="Workspace-relative approval of the exact plan hash")
+    approval = parser.add_mutually_exclusive_group()
+    approval.add_argument("--approval", help="Workspace-relative approval of the exact plan hash")
+    approval.add_argument("--standing-approval", action="store_true", help="Bind recorded owner approval to this exact public-demo plan")
     parser.add_argument("--provider", help="Workspace-relative post-release Cloudflare observation JSON")
     parser.add_argument("--output", help="New workspace-relative .agency directory for verification artifacts")
     parser.add_argument("--probe", action="store_true", help="Perform read-only anonymous HTTP/browser verification")
@@ -187,13 +202,18 @@ def main():
         plan = release_plan(workspace, state, ops.read(project.within(workspace, args.review)))
         if args.record and not args.probe:
             raise ValueError("Only successful independent verification can be recorded")
+        approval_record = standing_approval_record(plan, state) if args.standing_approval else None
         if not args.probe:
             result = {"mode": "dry-run", "plan": plan, "plan_sha256": ops.digest(plan)}
+            if approval_record:
+                result["approval"] = approval_record
         else:
-            if not all((args.approval, args.provider, args.output)):
+            if not ((args.approval or approval_record) and args.provider and args.output):
                 raise ValueError("Probe requires exact approval, post-change provider evidence and private output")
             output = project.within(workspace, args.output)
-            result = verify_release(plan, ops.read(project.within(workspace, args.approval)),
+            if approval_record is None:
+                approval_record = ops.read(project.within(workspace, args.approval))
+            result = verify_release(plan, approval_record,
                                     ops.read(project.within(workspace, args.provider)), workspace, output)
             if args.record:
                 latest = project.read(workspace)
@@ -203,6 +223,10 @@ def main():
                 evidence = output / "verification.json"
                 latest["customer_share"] = {"evidence": evidence.relative_to(workspace).as_posix(),
                                             "evidence_sha256": project.hash_file(evidence)}
+                if args.standing_approval:
+                    if source_asset_gate.standing_public_preview(latest) != approval_record["evidence"]:
+                        raise ValueError("Standing approval changed during verification")
+                    latest["customer_share"]["approval_basis"] = "agency-owner-public-preview"
                 project.save(workspace, latest)
         print(json.dumps(result, indent=2))
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as error:
