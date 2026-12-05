@@ -114,5 +114,5 @@ def end_section(label, href):
     return (
         '<section class="assembly-section page-plan-end" aria-label="Next step">'
         f'<a class="primary" href="{escape(href, quote=True)}">{escape(label)}'
-        ' <span aria-hidden="true">↗</span></a></section>'
+        '</a></section>'
     )

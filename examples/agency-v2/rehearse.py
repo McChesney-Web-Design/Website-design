@@ -43,16 +43,16 @@ def rehearse(workspace, browser_report=None):
     # The fictional CI fixture intentionally has no private library access.
     wf.save(ws, s)
     matches = resources.search([resources.PUBLIC], "hero", "construction", "python-static")
-    assert any(row["id"] == "original-static-starter" and row["version"] == "1.0.0" for row in matches)
-    selected = resources.vendor([resources.PUBLIC], "original-static-starter", "1.0.0",
+    assert any(row["id"] == "original-static-starter" and row["version"] == "1.0.1" for row in matches)
+    selected = resources.vendor([resources.PUBLIC], "original-static-starter", "1.0.1",
                                 ws, "vendor/agency", "python-static")
     for item in selected["files"]:
-        original = Path(item["path"]).relative_to("vendor/agency/original-static-starter/1.0.0")
+        original = Path(item["path"]).relative_to("vendor/agency/original-static-starter/1.0.1")
         assert wf.hash_file(source / original) == item["sha256"]
     resources.review(ws, {"access": "private-unavailable", "features": [{
         "feature": "static site components", "query": "hero", "decision": "reuse",
         "reason": "The fixture uses the same hash-verified original component files.",
-        "resource_id": "original-static-starter", "version": "1.0.0"
+        "resource_id": "original-static-starter", "version": "1.0.1"
     }]})
     s = wf.read(ws)
     seo = build(ws / "site", "field")

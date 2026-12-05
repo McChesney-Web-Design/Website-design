@@ -1,6 +1,6 @@
 """Internal route-plan unit tests, not evidence about a real client's conversions."""
 import unittest
-from components import page_plan_parts
+from components import page_plan_parts, site_parts
 
 
 class PagePlanTests(unittest.TestCase):
@@ -28,6 +28,22 @@ class PagePlanTests(unittest.TestCase):
     def compile(self, config=None):
         return page_plan_parts.compile_plan(self.config if config is None else config,
                                             self.routes, "/contact/", self.fact, self.asset)
+
+    def test_ctas_are_text_only_and_keep_destinations(self):
+        brand = {"mark": "X", "name": "Fixture", "tagline": "Local work",
+                 "contact": "/contact/#estimate", "cta": "Request an estimate"}
+        cases = (
+            site_parts.nav(brand, [("/", "Home")], "/", "field"),
+            site_parts.hero("Local", "Work", "Details", "Request an estimate", "/contact/#estimate", ""),
+            site_parts.service_rows([{"title": "Turf", "description": "Details", "href": "/work/"}]),
+            site_parts.estimate_panel(["Turf"]),
+            site_parts.cta("Contact", "Details", "Request an estimate", "/contact/#estimate"),
+            page_plan_parts.end_section("Request an estimate", "/contact/#estimate"),
+        )
+        for markup in cases:
+            self.assertNotIn("↗", markup)
+        self.assertIn('href="/contact/#estimate"', cases[-1])
+        self.assertIn('id="estimate-action"', cases[3])
 
     def test_legacy_has_no_plan(self):
         self.assertIsNone(page_plan_parts.compile_plan(None, self.routes, "/contact/", self.fact, self.asset))

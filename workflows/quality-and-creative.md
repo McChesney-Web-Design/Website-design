@@ -24,6 +24,8 @@ Use the customer task and asset evidence from `workflows/discovery.md` to decide
 
 For multipage sites, carry the same visual system into each buyer route and verify proof and action per page type. Use the [all-tier blueprint](evidence-led-website-blueprints.md) for route and component decisions.
 
+**Button labels:** Use clear text without decorative arrows in calls to action, service links, and estimate buttons on mobile and desktop. Keep icons or chevrons only where they explain a real control, such as disclosure or carousel direction. Check reused components as well as new markup.
+
 ### Starter delivery checklist
 
 - Build one substantive page using the real logo, authentic company work imagery, sourced trade/location, and the [discovery brief](discovery.md#starter-is-a-complete-real-company-page). Reserve space for a strong work photo and place one useful proof item immediately after the opening. Add a short service section and a clear closing action. A text-led opening may be right for the evidence, but it is not an exemption from providing authentic project imagery on the page.
