@@ -11,3 +11,11 @@ Guide discovery toward customer outcomes: which ideal job is worth an inquiry, w
 ## Asset-led creative discovery
 
 During authorized website/social/owner-media research, use `.agents/skills/project-transformation-showcase/SKILL.md` to classify photographs, video and captions in the private asset ledger. Explicitly inspect for before/after pairs, project galleries, hero media, people/process proof and genuine review opportunities. Rerun the planner after collection; include suitable transformations by default within build scope, or document why excluded. Missing permission or source access is a blocker to use, not a reason to invent proof.
+
+## Contractor research handoff
+
+Before selecting a layout, record the visitor's main task, the intended action and the first piece of proof that earns it. For urgent repair, verify availability, coverage and the call route. For scheduled or recurring work, verify service fit, coverage and how to ask about service. For residential projects, identify work that matches the buyer's job. For commercial or civil work, verify scope, scale, qualifications and the estimating route.
+
+Use the [design benchmarks](../knowledge/design/benchmarks.md) to pick one comparable trade reference and one useful craft reference. Capture the first view, proof section and contact path at phone and desktop widths. Record the source, what the page actually does and the principle worth adapting. Keep observed behavior, visual judgment and measured outcomes distinct.
+
+In the existing asset ledger, identify the best authorized hero subject, a mobile crop, and the photo or credential that supports each priority service. Mark photo rights, claim verification and captions. Record useful incumbent features the owner wants to keep. With weak photo coverage, brief a text-led hero and a smaller proof section using the best verified evidence.
