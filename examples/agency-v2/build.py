@@ -38,7 +38,7 @@ def field_pages():
     pages = {
         "/": ("Ridge & Grade | Sitework design concept", "Fictional contractor website practice: excavation, grading and septic installation with a clear inquiry path.",
               ui.hero("Site preparation / Local contractor concept", "Good ground changes everything.", "Excavation, grading and septic installation — three example services shaped around the questions that matter before the first machine arrives.",
-                      "Explore the work", "/services/", picture)
+                      FIELD_BRAND["cta"], FIELD_BRAND["contact"], picture)
               + ui.service_rows(FIELD_SERVICES, "From first cut to ready ground.")
               + ui.process(FIELD_PROCESS, "A clearer path to the first day.", "An example customer journey for a sitework inquiry.")
               + ui.cta("Tell us about the site.", "Explore a qualified project inquiry without sharing personal information.", "Try the inquiry", "/contact/")),
