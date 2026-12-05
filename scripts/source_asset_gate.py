@@ -80,6 +80,16 @@ def referenced(path, out, image):
     return False
 
 
+def company_authorized(asset, project_id, *, public):
+    permission = asset.get("company_permission")
+    if not nonempty(project_id) or not isinstance(permission, dict):
+        return False
+    scope = permission.get("scope")
+    allowed_scopes = ("public",) if public or asset.get("use_scope") == "public" else ("protected", "public")
+    return (permission.get("project_id") == project_id and scope in allowed_scopes
+            and nonempty(permission.get("evidence")))
+
+
 def authorized(asset, *, public):
     if not all(nonempty(asset.get(key)) for key in ("reference", "rights_evidence")):
         return False
@@ -103,9 +113,11 @@ def issues(state, workspace, *, public=False):
         return ["Source assets: configure the actual served build directory first."]
     problems = []
     checked_paths = {}
+    project_id = state["project"].get("id")
     for role in ROLES:
         rows = [a for a in state["assets"] if a.get("brand_role") == role]
-        usable = [a for a in rows if a.get("authenticity") == "company" and authorized(a, public=False)]
+        usable = [a for a in rows if a.get("authenticity") == "company" and authorized(a, public=False)
+                  and company_authorized(a, project_id, public=False)]
         used = [a for a in rows if a.get("used") is True]
         check = report.get(role)
         if not isinstance(check, dict) or not isinstance(check.get("checked"), list) or not check["checked"] or not all(map(nonempty, check["checked"])):
@@ -131,6 +143,9 @@ def issues(state, workspace, *, public=False):
             if (asset.get("authenticity") != "company" or asset.get("kind") in {"illustration", "generated"}
                     or not authorized(asset, public=public)):
                 problems.append(f"Source assets: {name} lacks authentic media or rights for this audience.")
+                continue
+            if not company_authorized(asset, project_id, public=public):
+                problems.append(f"Source assets: {name} needs documented permission from this company for this project and audience.")
                 continue
             image = local(out, asset.get("render_path"))
             if image is None or image.suffix.lower() not in IMAGE_SUFFIXES or not image.is_file():

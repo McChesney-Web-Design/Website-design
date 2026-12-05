@@ -25,6 +25,7 @@ class SourceAssetGateTests(unittest.TestCase):
                 "id": aid, "brand_role": role, "kind": "logo" if aid == "logo" else "photo",
                 "authenticity": "company", "rights": "owner-approved", "use_scope": "public",
                 "reference": "private brand kit", "rights_evidence": "Permission record 1", "used": True,
+                "company_permission": {"project_id": "example-tree", "scope": "public", "evidence": "Client sign-off"},
                 "render_path": rel, "render_sha256": sha256(payload).hexdigest(), "render_pages": ["index.html"],
             })
         self.s["brand"]["source_assets"] = {r: {"status": "included", "checked": ["private brand kit"]} for r in gate.ROLES}
@@ -82,4 +83,15 @@ class SourceAssetGateTests(unittest.TestCase):
         self.s["assets"].append({**self.s["assets"][1], "id": "spare", "used": False})
         self.assertIn("approved spare is unused", self.problems())
         self.s["assets"][-1]["exclusion_reason"] = "Duplicate angle"
+        self.assertFalse(self.problems())
+
+    def test_company_authorization_is_required_and_cannot_travel_between_projects(self):
+        photo = self.s["assets"][1]
+        saved = photo.pop("company_permission")
+        self.assertIn("permission from this company", self.problems())
+        photo["company_permission"] = {**saved, "project_id": "other-company"}
+        self.assertIn("permission from this company", self.problems())
+        photo["company_permission"] = {**saved, "scope": "protected"}
+        self.assertIn("permission from this company", self.problems(public=True))
+        photo["use_scope"] = "protected"
         self.assertFalse(self.problems())
