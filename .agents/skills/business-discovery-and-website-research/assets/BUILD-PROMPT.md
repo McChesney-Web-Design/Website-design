@@ -3,5 +3,8 @@ Read the entire research package, especially verification report, source/claims 
 ## Company-specific handoff
 Append verified priorities, source IDs, exact component references, rights gaps, scope, exclusions and owner questions here.
 
+## Art direction inputs
+Carry forward the researched visual evidence and use the agency creative workflow to choose a distinct composition before building. Compare two quick same-asset approaches, choose the best type hierarchy and phone/desktop crops, then check the actual before/after renders. Avoid a common theme across tiers or replacing genuine photos to make an easy layout work.
+
 ## Asset-led design requirements
 Use the researched asset ledger and planner's asset_feature_plan rather than forcing a template. Carry forward the verified same-project pair metadata and rights; use the project-transformation-showcase skill and approved library resources when available. Matched angles: one featured reveal after meaningful viewport visibility (about 1.2s delay, 2.8s scan), replay/manual controls; secondary desktop hover and staggered mobile scroll reveals. Different angles: labeled crossfade or side-by-side. Select video hero, project gallery/slideshow, authentic caption-backed stories, team/equipment proof, testimonials and social links where supported. Test actual temporal behavior on desktop/mobile, touch, keyboard, no-JS and reduced motion; do not use unverified candidate code as an approved component. Include specific evidence-backed company praise and 2–3 practical improvements for outreach in the private handoff. Do not expose rights-blocked assets.
