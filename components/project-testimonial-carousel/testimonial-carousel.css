@@ -1,0 +1,12 @@
+.review-carousel{list-style:none;margin:0;padding:0 2px 12px;display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,32rem);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:thin;scroll-padding-inline:2px}
+.review-carousel>li{scroll-snap-align:start;border:1px solid var(--review-line,#d6d8ce);background:var(--review-card,#fff);border-radius:10px;padding:clamp(16px,3vw,32px);min-width:0}
+.review-carousel blockquote{margin:0;font-size:clamp(1.05rem,1.75vw,1.45rem);line-height:1.45}
+.review-carousel .review-cite{margin-top:15px;font-size:.86rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.review-carousel .review-cite a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.review-carousel[data-single]>li{max-width:36rem}
+.review-controls{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.review-controls[hidden]{display:none}
+.review-controls button{border:1px solid currentColor;border-radius:100px;padding:0 14px;min-height:44px;color:inherit;background:transparent;font:inherit;font-weight:700;cursor:pointer}
+.review-controls button[aria-disabled="true"]{opacity:.55;cursor:default}
+.review-carousel:focus-visible,.review-controls button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:560px){.review-carousel{grid-auto-columns:90%}}
