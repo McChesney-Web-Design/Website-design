@@ -31,3 +31,15 @@ Apply these choices in creative direction when the homepage covers several servi
 
 - Test a short case study when approved, full-resolution photos and verified job details are available. Record the starting condition, the work performed and the visible outcome. Put the strongest example near its matching service. Use a captioned single photo when there is no verified pair.
 - Test service-specific inquiry wording after confirming what the person answering inquiries needs to respond. Keep the shared contact route and carry the service context forward when the existing form supports it. Add a required question only when it changes triage or the response. Check the mobile route and compare qualified inquiries before making it a default.
+
+## Rendered premium references: what to borrow
+
+These observations come from the archived December contractor study (paired browser captures and selected motion traces). Use this small menu to answer a design question, not as a ranking, a visual template, or evidence of lead results.
+
+| If the site needs… | Borrow the principle | Leave behind |
+|---|---|---|
+| One standout residential project | [Dancer & Co.](https://www.dancerandcompany.com/) gives a strong scene most of the frame and uses understated editorial type. Design a tall phone crop and a separate wide crop around what the image must show. | A rotating first screen or overlaid copy if the supplied assets don't support it. |
+| A confident brand voice and obvious service fit | [The Outside Group](https://theoutsidegroup.co/) separates an expressive headline from practical fit copy. Set those elements in different sizes, roles and positions. | Text over busy photos, competing overlays or a hard-to-find action. |
+| More visual rhythm with few photos | [Ryan Hughes Design](https://ryanhughesdesign.com/) alternates rich project imagery and quieter space. Let one dark or differently paced chapter carry the proof, then release back to a calmer surface. | Autoplay video, 3D effects or long reveal sequences just to look expensive. |
+| Project proof or a transformation | [Choate](https://www.choateco.com/projects/) shows the value of identifying the job and its scope, not just listing images. Pair an owned image with the place, work and visible result when verified. | Oversized galleries, filters or corporate claims that a small contractor can't support. |
+| Few good photos or a service decision first | [Watson Exterior Cleaning](https://watsonexteriorcleaning.com/) uses real owner proof and a calm hierarchy. [Dry Otter](https://dryotterwaterproofing.com/) makes a technical service legible through symptoms and a clear inspection path. Consider a text-led opening with one honest supporting image. | Generic promises, synthetic work shots, or making people scroll to discover what you do. |
