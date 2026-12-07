@@ -4,6 +4,8 @@ description: "Own a client website project from one URL or business brief: new s
 ---
 # Website project operating workflow
 
+Before client source changes, promotion or deployment, apply [release continuity](../../../workflows/release-continuity.md): resolve the permanent branch and Worker, use fresh remote baseline, preserve approved features, and require candidate-bound QA and exact active release evidence before completion. Preserve existing approval and no-deploy gates.
+
 Read root AGENTS.md and standards/agency-standards.md. Choose intent (redesign, new, audit, demo, discovery, seo, visual, revision, production, launch). Professional is the default for a complete site; Express is for quick concepts/audits/revisions; Flagship requires an explicit need and approval for substantial optional work. A URL alone in this agency context means a preservation-first private redesign. Build/redesign/demo requests automatically include a separate protected Cloudflare preview; do not wait for a second deployment request. Explicit audit-only/local-only/code-only/no-deploy requests opt out; record `scope.preview_opt_out: true` only on explicit owner direction. Audit alone never builds; no source site means skip reconstruction.
 
 For an explicit asset-only upload/replacement request, use [verified binary asset transfer](references/verified-binary-asset-transfer.md) directly on the authorized existing branch, without initiating a full redesign or unrelated edits. For any other build/revision that needs new binary assets, invoke that reference before committing them.
