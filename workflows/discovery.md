@@ -21,6 +21,8 @@ Use the [design benchmarks](../knowledge/design/benchmarks.md) to pick one compa
 In the existing asset ledger, identify the best authorized hero subject, a mobile crop, and the photo or credential that supports each priority service. Mark photo rights, claim verification and captions. Record useful incumbent features the owner wants to keep. With weak photo coverage, brief a text-led hero and a smaller proof section using the best verified evidence.
 
 
+For buyer-specific routes and how to scale the same design standard across packages, use the [evidence-led website blueprint](evidence-led-website-blueprints.md).
+
 ## Starter is a complete real-company page
 
 Starter limits **scope to one polished page**, not the depth of evidence or the quality of the finish. Research the actual business first: verify its name, main trade and services, service area, contact or estimate route, and the best first-party project or team evidence you can find. Use its authentic logo and job photography under [source-asset intake](source-assets.md). Search primary and approved sources before recording a gap. No stock illustration, synthetic project, or made-up business claim stands in for a real asset. If an original or critical fact still cannot be found, keep the unfinished draft private, state exactly what is missing, and do not call it a delivery-ready Starter. Fictional sites are internal test fixtures only.
