@@ -1,4 +1,5 @@
 import copy
+from contextlib import ExitStack
 import datetime as dt
 import json
 from pathlib import Path
@@ -194,37 +195,6 @@ class OperationsTest(unittest.TestCase):
             with self.assertRaises(ops.OpsError):
                 release.verify_provider_target(pages, "0"*32, "mock")
 
-    def test_release_default_dry_run_and_missing_credentials(self):
-        argv = ["release.py"]
-        for k in ("registry","client","repo","build","commit","plan","approval","backup"):
-            argv.extend(["--"+k, "synthetic"])
-        plan = {"target":ops.target(CLIENT)}
-        with patch("release.read", return_value=plan), patch("release.select", return_value=CLIENT), \
-             patch("release.deploy_plan", return_value=plan), patch("release.approval", return_value=True), \
-             patch("ops.verify_backup", return_value={"plan":{"operation":"deploy-production","commit":"mock"}}), \
-             patch("release.command", return_value=["deploy"]), patch("release.subprocess.run") as run, \
-             patch("release.print", create=True):
-            with patch.object(sys,"argv",argv):
-                self.assertEqual(release.main(),0)
-            with patch.object(sys,"argv",argv+["--execute"]), patch.dict("os.environ",{},clear=True):
-                self.assertEqual(release.main(),2)
-            run.assert_not_called()
-
-    def test_release_failure_does_not_smoke(self):
-        argv = ["release.py","--execute"]
-        for k in ("registry","client","repo","build","commit","plan","approval","backup"):
-            argv.extend(["--"+k, "synthetic"])
-        plan = {"target":ops.target(CLIENT)}
-        with patch("release.read", return_value=plan), patch("release.select", return_value=CLIENT), \
-             patch("release.deploy_plan", return_value=plan), patch("release.approval", return_value=True), \
-             patch("ops.verify_backup", return_value={"plan":{"operation":"deploy-production","commit":"mock"}}), \
-             patch("release.command", return_value=["deploy"]), patch("release.verify_cli", return_value="/mock"), \
-             patch("release.verify_provider_target"), patch("release.subprocess.run",side_effect=subprocess.CalledProcessError(1,["mock"])), \
-             patch("release.check") as smoke, patch("release.print", create=True):
-            with patch.object(sys,"argv",argv), patch.dict("os.environ",{"CLOUDFLARE_API_TOKEN":"mock","CLOUDFLARE_ACCOUNT_ID":CLIENT["hosting"]["account"]},clear=True):
-                self.assertEqual(release.main(),2)
-            smoke.assert_not_called()
-
     def test_dashboard_escapes_fields_and_reports_missing(self):
         registry = copy.deepcopy(REGISTRY)
         registry["clients"][0]["operations"]["outstanding_tasks"] = ["<script>mock</script>"]
@@ -274,6 +244,197 @@ class OperationsTest(unittest.TestCase):
             p = Path(tmp)
             (p / "index.html").write_text('<html lang="en"><head><title>Test</title><meta name="description" content="test"><meta name="viewport" content="width=device-width"></head><body><a href="/missing">missing</a></body></html>')
             self.assertTrue(any("missing local" in x for x in static_qa.check(p)))
+
+
+class OperatorReleaseTest(unittest.TestCase):
+    commit = "a" * 40
+
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        root = Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.repo = root / "checkout"
+        self.build = self.repo / "dist"
+        self.build.mkdir(parents=True)
+        ops.write(self.repo / "wrangler.json", ops.read(ROOT / "templates/operations/wrangler.worker.example.json"))
+        self.plan = {"operation": "deploy-production", "target": ops.target(CLIENT),
+                     "commit": self.commit, "build_sha256": "b" * 64}
+        target = {"repository": CLIENT["repository"], "branch": "main",
+                  "worker": CLIENT["hosting"]["project"], "url": f"https://{CLIENT['domain']}/",
+                  "account": CLIENT["hosting"]["account"], "kind": CLIENT["hosting"]["kind"]}
+        self.pre = {"expected": target, "observed": target.copy(), "candidate_sha": self.commit,
+                    "tested_sha": self.commit, "baseline_sha": self.commit, "remote_head_sha": self.commit,
+                    "build_sha256": self.plan["build_sha256"], "approval_granted": True,
+                    "preservation_passed": True, "qa_passed": True, "ancestry_verified": True}
+        self.start = ops.now()
+        self.approval = {"approved": True, "approved_by": "Fictional Owner",
+                         "plan_sha256": ops.digest(self.plan),
+                         "expires_at": (self.start + dt.timedelta(hours=1)).isoformat()}
+        self.registry_path, self.plan_path, self.approval_path = (
+            root / name for name in ("registry.json", "plan.json", "approval.json")
+        )
+        self.evidence = root / "observation.json"
+        self.receipt = root / "receipt.json"
+        for path, data in ((self.registry_path, REGISTRY), (self.plan_path, self.plan),
+                           (self.approval_path, self.approval), (self.evidence, self.pre)):
+            ops.write(path, data)
+        self.argv = ["release.py", "--registry", str(self.registry_path), "--client", CLIENT["id"],
+                     "--repo", str(self.repo), "--build", str(self.build), "--commit", self.commit,
+                     "--plan", str(self.plan_path), "--approval", str(self.approval_path),
+                     "--backup", str(root / "backup")]
+        self.flags = ["--observation", str(self.evidence), "--receipt", str(self.receipt)]
+        stack.enter_context(patch.dict("os.environ", {"CLOUDFLARE_API_TOKEN": "fictional",
+                            "CLOUDFLARE_ACCOUNT_ID": CLIENT["hosting"]["account"]}, clear=True))
+        self.plan_check = stack.enter_context(patch("release.deploy_plan", return_value=self.plan))
+        stack.enter_context(patch("ops.verify_backup", return_value={"plan": self.plan}))
+        stack.enter_context(patch("release.verify_cli", return_value=Path("/fictional/wrangler")))
+        stack.enter_context(patch("release.print", create=True))
+        self.provider = stack.enter_context(patch("release.verify_provider_target"))
+        self.remote = stack.enter_context(patch("release.git", return_value=f"{self.commit}\trefs/heads/main"))
+        self.promote = stack.enter_context(patch("release.subprocess.run"))
+        self.smoke = stack.enter_context(patch("release.check", return_value={"ok": True}))
+        self.clock = stack.enter_context(patch("release.now", return_value=self.start))
+
+    def invoke(self, *flags):
+        with patch.object(sys, "argv", [*self.argv, *flags]):
+            return release.main()
+
+    def assert_pre_blocked(self):
+        self.assertEqual(self.invoke("--execute", *self.flags), 2)
+        self.promote.assert_not_called()
+        self.smoke.assert_not_called()
+        self.assertFalse(self.receipt.exists())
+
+    def post(self):
+        self.clock.return_value = self.start + dt.timedelta(minutes=2)
+        return {**self.pre, "intended_release_sha": self.commit, "active_sha": self.commit,
+                "active_version": "fictional-version", "deployment_id": "fictional-deployment",
+                "observed_at": (self.start + dt.timedelta(minutes=1)).isoformat(), "build_status": "ready",
+                "active_traffic_percent": 100, "live_qa_passed": True, "access_passed": True,
+                "indexing_passed": True}
+
+    def test_dry_run_still_works_without_continuity_evidence(self):
+        self.evidence.unlink()
+        self.assertEqual(self.invoke(), 0)
+        self.provider.assert_not_called()
+        self.promote.assert_not_called()
+
+    def test_missing_credentials_still_block(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assert_pre_blocked()
+        self.provider.assert_not_called()
+
+    def test_missing_pre_observation_blocks(self):
+        self.evidence.unlink()
+        self.assert_pre_blocked()
+
+    def test_mismatched_release_target_blocks_even_when_both_target_objects_agree(self):
+        for key in ("repository", "branch", "worker", "url", "account", "kind"):
+            with self.subTest(key=key):
+                evidence = copy.deepcopy(self.pre)
+                evidence["expected"][key] = evidence["observed"][key] = "unexpected"
+                ops.write(self.evidence, evidence)
+                self.assert_pre_blocked()
+
+    def test_inconsistent_observations_block(self):
+        for key, value in (("candidate_sha", "c" * 40), ("tested_sha", "c" * 40),
+                           ("build_sha256", "c" * 64), ("baseline_sha", "c" * 40),
+                           ("qa_passed", False), ("approval_granted", False), ("no_deploy", True)):
+            with self.subTest(key=key):
+                ops.write(self.evidence, {**self.pre, key: value})
+                self.assert_pre_blocked()
+
+    def test_remote_main_move_blocks(self):
+        self.remote.return_value = f"{'c' * 40}\trefs/heads/main"
+        self.assert_pre_blocked()
+
+    def test_build_change_after_initial_plan_blocks(self):
+        self.plan_check.side_effect = [self.plan, {**self.plan, "build_sha256": "c" * 64}]
+        self.assert_pre_blocked()
+
+    def test_mismatched_provider_target_blocks(self):
+        self.provider.side_effect = ops.OpsError("fictional target mismatch")
+        self.assert_pre_blocked()
+
+    def test_missing_wrong_scope_and_expired_authorization_block(self):
+        self.approval_path.unlink()
+        self.assert_pre_blocked()
+        demo_plan = {**self.plan, "operation": "share-public-demo"}
+        wrong_scope = {**self.approval, "plan_sha256": ops.digest(demo_plan)}
+        expired = {**self.approval, "expires_at": (self.start - dt.timedelta(minutes=1)).isoformat()}
+        for record in (wrong_scope, expired):
+            ops.write(self.approval_path, record)
+            self.assert_pre_blocked()
+
+    def test_project_no_deployment_blocks_even_with_exact_approval(self):
+        ops.write(self.repo / ".agency/project.json", {"scope": {"preview_opt_out": True}})
+        self.assert_pre_blocked()
+
+    def test_success_requires_a_separate_post_verification(self):
+        self.assertEqual(self.invoke("--execute", *self.flags), 3)
+        self.promote.assert_called_once()
+        self.smoke.assert_not_called()
+        self.assertEqual(ops.read(self.receipt)["status"], "awaiting-verification")
+        ops.write(self.evidence, self.post())
+        self.assertEqual(self.invoke("--verify-release", *self.flags), 0)
+        self.promote.assert_called_once()
+        self.smoke.assert_called_once_with(CLIENT)
+        receipt = ops.read(self.receipt)
+        self.assertEqual(receipt["status"], "verified")
+        self.assertEqual(receipt["active_sha"], self.commit)
+        self.assertEqual(receipt["deployment_id"], "fictional-deployment")
+
+    def test_pages_direct_upload_keeps_the_same_operator_gates(self):
+        registry = copy.deepcopy(REGISTRY)
+        pages = registry["clients"][0]
+        pages["hosting"]["kind"] = "pages"
+        self.plan["target"] = ops.target(pages)
+        self.pre["expected"]["kind"] = self.pre["observed"]["kind"] = "pages"
+        self.approval["plan_sha256"] = ops.digest(self.plan)
+        for path, data in ((self.registry_path, registry), (self.plan_path, self.plan),
+                           (self.approval_path, self.approval), (self.evidence, self.pre)):
+            ops.write(path, data)
+        self.assertEqual(self.invoke("--execute", *self.flags), 3)
+        self.assertEqual(self.promote.call_args.args[0], [
+            "/fictional/wrangler", "pages", "deploy", str(self.build),
+            "--project-name", pages["hosting"]["project"], "--branch", "main",
+        ])
+        self.provider.assert_called_once_with(pages, pages["hosting"]["account"], "fictional")
+        ops.write(self.evidence, self.post())
+        self.assertEqual(self.invoke("--verify-release", *self.flags), 0)
+        self.promote.assert_called_once()
+        self.smoke.assert_called_once_with(pages)
+
+    def test_unverified_post_cannot_complete_or_repeat_the_promotion(self):
+        self.assertEqual(self.invoke("--execute", *self.flags), 3)
+        original = self.receipt.read_bytes()
+        self.assertEqual(self.invoke("--verify-release", *self.flags), 2)
+        post = self.post()
+        for key, value in (("active_sha", "c" * 40), ("active_traffic_percent", 99),
+                           ("deployment_id", ""), ("build_status", "pending"),
+                           ("observed_at", (self.start - dt.timedelta(seconds=1)).isoformat()),
+                           ("access_passed", False), ("indexing_passed", False), ("live_qa_passed", False)):
+            with self.subTest(key=key):
+                ops.write(self.evidence, {**post, key: value})
+                self.assertEqual(self.invoke("--verify-release", *self.flags), 2)
+                self.assertEqual(self.receipt.read_bytes(), original)
+        self.smoke.assert_not_called()
+        ops.write(self.evidence, post)
+        self.smoke.return_value = {"ok": False}
+        self.assertEqual(self.invoke("--verify-release", *self.flags), 2)
+        self.assertEqual(self.receipt.read_bytes(), original)
+        self.promote.assert_called_once()
+
+    def test_failed_provider_command_cannot_be_verified_or_retried_with_same_receipt(self):
+        self.promote.side_effect = subprocess.CalledProcessError(1, ["fictional"])
+        self.assertEqual(self.invoke("--execute", *self.flags), 2)
+        self.assertEqual(ops.read(self.receipt)["status"], "promotion-started")
+        self.assertEqual(self.invoke("--execute", *self.flags), 2)
+        self.promote.assert_called_once()
+        ops.write(self.evidence, self.post())
+        self.assertEqual(self.invoke("--verify-release", *self.flags), 2)
+        self.assertEqual(ops.read(self.receipt)["status"], "promotion-started")
+        self.smoke.assert_not_called()
 
 
 if __name__ == "__main__":
