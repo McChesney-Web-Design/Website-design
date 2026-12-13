@@ -4,6 +4,7 @@ on:
     paths:
       - 'operations/**'
       - 'scripts/care_plans.py'
+      - 'scripts/release_continuity.py'
       - 'workflows/care-plans.json'
       - 'tests/operations/**'
       - 'examples/practice-deployment/**'
@@ -15,6 +16,7 @@ on:
     paths:
       - 'operations/**'
       - 'scripts/care_plans.py'
+      - 'scripts/release_continuity.py'
       - 'workflows/care-plans.json'
       - 'tests/operations/**'
       - 'examples/practice-deployment/**'

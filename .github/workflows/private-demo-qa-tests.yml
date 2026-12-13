@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/check_private_demo.py'
       - 'scripts/project_workflow.py'
+      - 'scripts/release_continuity.py'
       - 'scripts/commercial_packages.py'
       - 'scripts/build_client_site.py'
       - 'scripts/import_reviewed_research.py'
@@ -34,6 +35,7 @@ on:
     paths:
       - 'scripts/check_private_demo.py'
       - 'scripts/project_workflow.py'
+      - 'scripts/release_continuity.py'
       - 'scripts/commercial_packages.py'
       - 'scripts/build_client_site.py'
       - 'scripts/import_reviewed_research.py'
