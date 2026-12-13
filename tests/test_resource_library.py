@@ -53,6 +53,36 @@ class ReuseTests(unittest.TestCase):
         self.entry['status']='deprecated';self.write_catalog([self.entry]);self.assertEqual(rl.search([self.catalog],'gallery'),[])
         paths,warning=rl.catalogs(self.root/'missing');self.assertEqual(paths,[rl.PUBLIC]);self.assertIn('unavailable',warning)
 
+    def test_reserved_demo_contact_exception_is_limited_to_labeled_js_payloads(self):
+        example = "'Demo only · hello@sample.example'"
+        blocked = (
+            ('demo.js', "'hello@sample.example'"),
+            ('demo.js', "'Demo only · name@sample.example'"),
+            ('demo.js', "'Demo only · hello@sample.example.com'"),
+            ('demo.js', "'Demo only · hello@sample.examples'"),
+            ('demo.js', f"{example}; 'office@sample.com'"),
+            ('demo.js', f"{example}; '202-555-0100'"),
+            ('demo.js', f"{example}; 'ghp_fictional_fixture'"),
+            ('demo.html', example),
+        )
+
+        def entry_for(name, text):
+            payload = self.collection / name
+            payload.write_text(text, encoding='utf-8')
+            return {**self.entry, 'files': [{'path': name, 'sha256': wf.hash_file(payload)}]}
+
+        entry = entry_for('demo.js', example)
+        rl.validate_entry(entry, self.collection)
+        with self.assertRaisesRegex(ValueError, 'private'):
+            rl.validate_entry({**entry, 'description': example}, self.collection)
+        for name, content in blocked:
+            with self.subTest(name=name, content=content):
+                with self.assertRaisesRegex(ValueError, 'private'):
+                    rl.validate_entry(entry_for(name, content), self.collection)
+        (self.collection / 'demo.js').write_text(example, encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            rl.validate_entry({**entry, 'files': [{'path': 'demo.js', 'sha256': '0' * 64}]}, self.collection)
+
     def test_nonduplicate_candidate_registration_and_review(self):
         self.write_catalog([]);candidate=copy.deepcopy(self.entry);candidate['status']='candidate';rl.register(self.catalog,candidate)
         self.assertEqual(rl.load(self.catalog)['resources'][0]['status'],'candidate')
