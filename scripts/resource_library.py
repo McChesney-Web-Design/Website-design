@@ -21,6 +21,10 @@ MAX_BYTES = 2 * 1024 * 1024
 SAFE_ID = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 VERSION = re.compile(r'^\d+\.\d+\.\d+$')
 PRIVATE_FIELDS = {'client', 'client_name', 'client_id', 'project_id', 'credentials', 'personal_data', 'private_evidence'}
+DEMO_CONTACT = re.compile(
+    r'Demo only · hello@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.example(?![a-z0-9._%+@-])',
+    re.I,
+)
 SENSITIVE = re.compile(r'\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+1[ .-]?)?\d{3}[ .-]\d{3}[ .-]\d{4}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_)[A-Za-z0-9_]+', re.I)
 
 
@@ -72,8 +76,14 @@ def validate_entry(entry, root, check_files=True):
         if check_files:
             if not p.is_file() or p.stat().st_size > MAX_BYTES or project.hash_file(p) != checksum:
                 raise ValueError(f'Missing, oversized or changed file: {rel}')
-            if p.suffix.lower() in {'.html', '.js', '.css', '.json', '.md', '.py', '.svg', '.txt'} and SENSITIVE.search(p.read_text(encoding='utf-8')):
-                raise ValueError(f'Potential private information: {rel}')
+            suffix = p.suffix.lower()
+            if suffix in {'.html', '.js', '.css', '.json', '.md', '.py', '.svg', '.txt'}:
+                content = p.read_text(encoding='utf-8')
+                if suffix == '.js':
+                    # An explicitly labeled generic mailbox on the RFC 2606 .example TLD is demo copy.
+                    content = DEMO_CONTACT.sub('Demo only', content)
+                if SENSITIVE.search(content):
+                    raise ValueError(f'Potential private information: {rel}')
     if entry.get('preview'):
         preview = asset_path(root, entry['preview'])
         if check_files and not preview.is_file():
