@@ -377,7 +377,7 @@
         "creative.tokens"
       ],
       "artifact": [],
-      "completion": "Selected distinctive design thesis, mobile system, typography/color/spacing, and justified alternatives when useful. Document desktop/tablet/mobile motion intent, touch alternatives, reduced-motion and no-JS fallbacks before implementation. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions.",
+      "completion": "For new builds or substantial visual redesigns, choose one distinctive thesis from two quick same-asset sketches; record type roles, surface rhythm, signature composition, and separate 390px/1440px crop decisions. Document desktop/tablet/mobile motion intent, touch alternatives, reduced-motion and no-JS fallbacks before implementation. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions. Plan the evidence-scaled proof panel, service-photo destinations, and intentional motion and contact flow.",
       "rerun": "Design brief, brand, audience, imagery or consequential feedback changed.",
       "skills": [
         "impeccable"
@@ -388,7 +388,8 @@
       "references": [
         "workflows/quality-and-creative.md",
         "knowledge/design/benchmarks.md",
-        ".agents/skills/project-transformation-showcase/SKILL.md"
+        ".agents/skills/project-transformation-showcase/SKILL.md",
+        "workflows/homepage-proof-and-motion.md"
       ]
     },
     {
@@ -413,13 +414,14 @@
         "claims"
       ],
       "artifact": [],
-      "completion": "Original page content tied to verified facts or labeled general information; claim ledger and owner approval gaps.",
+      "completion": "Original page content tied to verified facts or labeled general information; claim ledger and owner approval gaps. Capture checked rating and review count, BBB status, and independently supported tenure; omit unsupported credentials.",
       "rerun": "Material facts, page briefs, audience, or verified claims change.",
       "skills": [
         "copywriting"
       ],
       "references": [
-        "workflows/seo-and-claims.md"
+        "workflows/seo-and-claims.md",
+        "workflows/homepage-proof-and-motion.md"
       ]
     },
     {
@@ -479,14 +481,15 @@
       ],
       "artifact": [],
       "scope_sensitive": true,
-      "completion": "Runnable build of all agreed routes and preserved features, explicit exceptions; build directory hashed. Reuse suitable validated motion components and retain usable default content. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions.",
+      "completion": "Runnable build of all agreed routes and preserved features, explicit exceptions; build directory hashed. Reuse suitable validated motion components and retain usable default content. Assess asset-led feature opportunities and carry eligible project transformations into the creative/build plan, documenting rights and exclusions. Implement company-specific type, photo contact with verified hours, short sourced testimonials, a distinct final invitation and practical footer. Implement scoped homepage flow, mobile Call now / Contact us, qualifying photo features and icons-before-label motion using verified resources.",
       "rerun": "Source/output files, component dependencies, requirements or page coverage changed.",
       "skills": [
         "business-website"
       ],
       "references": [
         "components/README.md",
-        ".agents/skills/project-transformation-showcase/SKILL.md"
+        ".agents/skills/project-transformation-showcase/SKILL.md",
+        "workflows/homepage-proof-and-motion.md"
       ],
       "optional_skills": [
         "project-transformation-showcase"
@@ -511,13 +514,14 @@
         "critique.archetypes"
       ],
       "artifact": [],
-      "completion": "Actual rendered representative views and issue/fix review; no invented visual observations.",
+      "completion": "Actual rendered representative views and issue/fix review. For substantial visual work compare same-state 390px/1440px opening, proof and close; distinguish visible design improvements from reorder-only or recolor-only changes. Capture real motion at both viewport sizes for each company. Add matched full-scroll views and note verified proof relative to the final footer contact action.",
       "rerun": "Affected visual surface changed or meaningful feedback remains.",
       "skills": [
         "impeccable"
       ],
       "references": [
-        "workflows/quality-and-creative.md"
+        "workflows/quality-and-creative.md",
+        "workflows/homepage-proof-and-motion.md"
       ]
     },
     {
@@ -543,7 +547,7 @@
         "evidence/qa-report.json"
       ],
       "scope_sensitive": true,
-      "completion": "Batch build/static/browser/SEO/form/axe/performance checks and evidence-based score; failures remain visible. Include mandatory responsive_motion gate with temporal verification at 320, 375, 390, 430, 768, 1024, 1440px.",
+      "completion": "Batch build/static/browser/SEO/form/axe/performance checks and evidence-based score; failures remain visible. Include mandatory responsive_motion gate with temporal verification at 320, 375, 390, 430, 768, 1024, 1440px. Check proof stacking, social-pill containment, testimonial swipe/buttons and static fallback, action routing, safe-area visibility, header/footer icon and label order, and qualified slideshow and comparison behavior.",
       "rerun": "Relevant build, tests, metadata, claims or acceptance requirements changed.",
       "skills": [],
       "optional_skills": [
@@ -553,7 +557,8 @@
       ],
       "references": [
         "workflows/quality-and-creative.md",
-        ".agents/skills/redesign-website/references/qa-and-pitch.md"
+        ".agents/skills/redesign-website/references/qa-and-pitch.md",
+        "workflows/homepage-proof-and-motion.md"
       ]
     },
     {
