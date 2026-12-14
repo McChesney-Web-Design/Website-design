@@ -22,6 +22,8 @@ Use the customer task and asset evidence from `workflows/discovery.md` to decide
 - **Review.** Compare first view, proof and final CTA at matched phone and desktop widths. Check crops, text contrast, contact, focus, overflow and reduced motion in the rendered build. If photo placement changes, compare cold mobile image requests, transfer and timing. Report browser behavior separately from lead impact.
 
 
+For multipage sites, carry the same visual system into each buyer route and verify proof and action per page type. Use the [all-tier blueprint](evidence-led-website-blueprints.md) for route and component decisions.
+
 ### Starter delivery checklist
 
 - Build one substantive page using the real logo, authentic company work imagery, sourced trade/location, and the [discovery brief](discovery.md#starter-is-a-complete-real-company-page). Reserve space for a strong work photo and place one useful proof item immediately after the opening. Add a short service section and a clear closing action. A text-led opening may be right for the evidence, but it is not an exemption from providing authentic project imagery on the page.
