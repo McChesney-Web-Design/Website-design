@@ -17,7 +17,7 @@ def nav(brand, routes, current, skin):
     return f'''<a class="skip" href="#main">Skip to content</a><header class="site-header">
       <div class="header-inner"><a href="/" class="wordmark"><span class="mark" aria-hidden="true">{e(brand["mark"])}</span>
       <span>{e(brand["name"])}<small>{e(brand["tagline"])}</small></span></a>
-      <nav aria-label="Primary">{links}</nav><a class="header-cta" href="{e(brand["contact"])}">{e(brand["cta"])} <span aria-hidden="true">↗</span></a></div>
+      <nav aria-label="Primary">{links}</nav><a class="header-cta" href="{e(brand["contact"])}">{e(brand["cta"])}</a></div>
       </header>'''
 
 
@@ -28,12 +28,12 @@ def figure(image, alt, caption, width=960, height=630):
 def hero(eyebrow, title, description, cta, href, visual, variant="split"):
     return f'''<section class="hero hero-{e(variant)}"><div class="hero-copy">
     <p class="eyebrow">{e(eyebrow)}</p><h1>{e(title)}</h1><p class="intro">{e(description)}</p>
-    <a class="primary" href="{e(href)}">{e(cta)} <span aria-hidden="true">↗</span></a></div>{visual}</section>'''
+    <a class="primary" href="{e(href)}">{e(cta)}</a></div>{visual}</section>'''
 
 
 def service_rows(services, heading="What we do", variant="index"):
     items = "".join(f'<li><span class="number" aria-hidden="true">{i:02}</span><div><h3>{e(s["title"])}</h3><p>{e(s["description"])}</p></div>'
-                    + (f'<a class="text-link" href="{e(s["href"])}">View {e(s["title"])} <span aria-hidden="true">↗</span></a>' if s.get("href") else "")
+                    + (f'<a class="text-link" href="{e(s["href"])}">View {e(s["title"])}</a>' if s.get("href") else "")
                     + "</li>" for i, s in enumerate(services, 1))
     return f'<section class="services services-{e(variant)}" id="services"><div class="section-heading"><p class="eyebrow">Capabilities</p><h2>{e(heading)}</h2></div><ol>{items}</ol></section>'
 
@@ -48,12 +48,12 @@ def estimate_panel(options):
     return f'''<section class="estimate-panel" id="estimate"><div><p class="eyebrow">Private concept</p><h2>Project inquiry</h2>
     <p>Try the inquiry flow with a preset example. This demonstration does not request personal information or send anything.</p></div>
     <div class="estimate-controls"><label for="project-type">Example project type</label><select id="project-type">{choices}</select>
-    <button id="estimate-action" class="primary" type="button">Preview next step <span aria-hidden="true">↗</span></button>
+    <button id="estimate-action" class="primary" type="button">Preview next step</button>
     <p id="estimate-status" role="status" aria-live="polite"></p></div></section>'''
 
 
 def cta(title, body, label, href):
-    return f'<section class="cta"><div><p class="eyebrow">Next step</p><h2>{e(title)}</h2><p>{e(body)}</p></div><a class="primary" href="{e(href)}">{e(label)} <span aria-hidden="true">↗</span></a></section>'
+    return f'<section class="cta"><div><p class="eyebrow">Next step</p><h2>{e(title)}</h2><p>{e(body)}</p></div><a class="primary" href="{e(href)}">{e(label)}</a></section>'
 
 
 def footer(brand, routes):
