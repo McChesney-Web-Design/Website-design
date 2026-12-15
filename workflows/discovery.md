@@ -14,7 +14,21 @@ During authorized website/social/owner-media research, use `.agents/skills/proje
 
 ## Contractor research handoff
 
-Before selecting a layout, record the visitor's main task, the intended action and the first piece of proof that earns it. For urgent repair, verify availability, coverage and the call route. For scheduled or recurring work, verify service fit, coverage and how to ask about service. For residential projects, identify work that matches the buyer's job. For commercial or civil work, verify scope, scale, qualifications and the estimating route.
+### Evidence-led blueprint brief
+
+Record one brief in the existing private project progress record before choosing a layout. Reference the project state, evidence ledger and approved routes. Use the [commercial package limits](commercial-packages.json) and reviewed SEO to keep scope explicit.
+
+- **Buyer and task.** Name the primary buyer and the decision they need to make. Give each approved route or anchor a purpose and record any incumbent behavior it must preserve.
+- **Proof and fallback.** Cite the verified fact and authorized asset IDs that answer the buyer's main question. Record evidence gaps, justified omissions and a usable fallback.
+- **Action.** Record the intended next step and its approved destination. Keep the route usable with native links or controls, including on phones and without JavaScript.
+
+| Journey | Evidence and next step |
+| --- | --- |
+| Urgent service | Verify coverage and any claimed hours or availability. Keep the verified call path easy to reach and follow the approved contact scope. |
+| Planned residential work | Show relevant finished work and service fit. Give buyers a clear estimate or consultation route. |
+| Recurring service | Verify coverage, inclusions and frequency. Show how to ask about service. |
+| Inspection | Explain what the inspection covers, which questions it can answer and how to request one. |
+| Commercial or civil work | Verify scope, capacity and qualifications. Pair relevant project evidence with the estimating route. |
 
 Use the [design benchmarks](../knowledge/design/benchmarks.md) to pick one comparable trade reference and one useful craft reference. Capture the first view, proof section and contact path at phone and desktop widths. Record the source, what the page actually does and the principle worth adapting. Keep observed behavior, visual judgment and measured outcomes distinct.
 
